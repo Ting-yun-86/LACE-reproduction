@@ -1,0 +1,37 @@
+{
+  "upload_type": "software",
+  "title": "LACE: LLM-driven Algorithm Construction via Complementary Evolution for Combinatorial Optimization",
+  "description": "<p>Reference implementation accompanying the paper <em>\"Large Language Models Discover Complementary Heuristics for Combinatorial Optimization\"</em> (<em>Nature Machine Intelligence</em>).</p><p>LACE decomposes automated heuristic design for combinatorial optimization into an input schema, an output schema, a tool library and a heuristic portfolio (the I-O-T-H interface), and refines the portfolio through time-constrained complementary evolution. The repository contains the framework, the 40 benchmark problems (36 from CO-Bench plus 4 newly formulated container-terminal problems), all evolved heuristic portfolios, the per-instance results, and a one-click Colab notebook that reproduces the reported results.</p>",
+  "license": "MIT",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Gong, Huatian",
+      "affiliation": "School of Civil and Environmental Engineering, Nanyang Technological University, Singapore; Alpha Z, Singapore"
+    },
+    {
+      "name": "Wang, Shuaian",
+      "affiliation": "Department of Logistics and Maritime Studies, Faculty of Business, The Hong Kong Polytechnic University, Hong Kong SAR, China"
+    },
+    {
+      "name": "Song, Dongping",
+      "affiliation": "Management School, University of Liverpool, Liverpool, United Kingdom"
+    },
+    {
+      "name": "Sheu, Jiuh-Biing",
+      "affiliation": "Department of Business Administration, National Taiwan University, Taipei, Taiwan"
+    },
+    {
+      "name": "Yan, Ran",
+      "affiliation": "School of Civil and Environmental Engineering, Nanyang Technological University, Singapore"
+    }
+  ],
+  "keywords": [
+    "combinatorial optimization",
+    "large language models",
+    "automated heuristic design",
+    "algorithm portfolios",
+    "complementary evolution"
+  ],
+  "language": "eng"
+}
