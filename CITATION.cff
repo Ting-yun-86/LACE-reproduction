@@ -2,8 +2,22 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the accompanying paper."
 title: "LACE: LLM-driven Algorithm Construction via Complementary Evolution for Combinatorial Optimization"
 authors:
-  - family-names: "<TODO>"
-    given-names: "<TODO>"
+  - family-names: "Gong"
+    given-names: "Huatian"
+    affiliation: "School of Civil and Environmental Engineering, Nanyang Technological University, Singapore; Alpha Z"
+  - family-names: "Wang"
+    given-names: "Shuaian"
+    affiliation: "Department of Logistics and Maritime Studies, Faculty of Business, The Hong Kong Polytechnic University, Hong Kong SAR, China"
+  - family-names: "Song"
+    given-names: "Dongping"
+    affiliation: "Management School, University of Liverpool, Liverpool, United Kingdom"
+  - family-names: "Sheu"
+    given-names: "Jiuh-Biing"
+    affiliation: "Department of Business Administration, National Taiwan University, Taipei, Taiwan"
+  - family-names: "Yan"
+    given-names: "Ran"
+    affiliation: "School of Civil and Environmental Engineering, Nanyang Technological University, Singapore"
+    email: "ran.yan@ntu.edu.sg"
 abstract: >-
   LACE is a framework that decomposes automated heuristic design for
   combinatorial optimization into an input schema, output schema, tool library,
@@ -15,10 +29,20 @@ keywords:
   - heuristic design
   - automated algorithm design
 license: MIT
+repository-code: "https://github.com/PJ-NTU/LACE"
 preferred-citation:
   type: article
   title: "Large Language Models Discover Complementary Heuristics for Combinatorial Optimization"
   authors:
-    - family-names: "<TODO>"
-      given-names: "<TODO>"
+    - family-names: "Gong"
+      given-names: "Huatian"
+    - family-names: "Wang"
+      given-names: "Shuaian"
+    - family-names: "Song"
+      given-names: "Dongping"
+    - family-names: "Sheu"
+      given-names: "Jiuh-Biing"
+    - family-names: "Yan"
+      given-names: "Ran"
+  journal: "Nature Machine Intelligence"
   year: 2026
