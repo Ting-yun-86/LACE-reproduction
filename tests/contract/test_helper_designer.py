@@ -1,5 +1,5 @@
-from mace.contract.helper_designer import design_helpers
-from mace.contract.context import ContractContext
+from lace.contract.helper_designer import design_helpers
+from lace.contract.context import ContractContext
 
 
 def _ctx():

@@ -1,4 +1,4 @@
-# MACE evolved heuristic 06/10 for problem: equitable_partitioning_problem
+# LACE evolved heuristic 06/10 for problem: equitable_partitioning_problem
 import time
 import random
 

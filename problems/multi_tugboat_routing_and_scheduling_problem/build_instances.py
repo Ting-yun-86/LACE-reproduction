@@ -24,7 +24,7 @@ Examples:
     # Ad-hoc custom (n K area T)
     python -m problems.cobench.multi_tugboat_routing_and_scheduling_problem.build_instances --custom 12 6 35 24
 
-Design choices (in contrast to the upstream MACE ipynb generator):
+Design choices (in contrast to the upstream LACE ipynb generator):
 
   * Single difficulty preset (medium) — multi-difficulty would obscure
     Stage-2 evolution signals.

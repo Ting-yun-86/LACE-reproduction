@@ -1,4 +1,4 @@
-# MACE evolved heuristic 02/10 for problem: assignment_problem
+# LACE evolved heuristic 02/10 for problem: assignment_problem
 import time
 import numpy as np
 import random

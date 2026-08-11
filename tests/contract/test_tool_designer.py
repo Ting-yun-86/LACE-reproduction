@@ -1,5 +1,5 @@
-from mace.contract.tool_designer import design_tools
-from mace.contract.context import ContractContext
+from lace.contract.tool_designer import design_tools
+from lace.contract.context import ContractContext
 
 # T core: is_feasible + objective (no eval_func)
 T_GEN = '''```python

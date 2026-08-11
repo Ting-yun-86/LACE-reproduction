@@ -1,4 +1,4 @@
-# MACE evolved heuristic 08/10 for problem: unconstrained_guillotine_cutting
+# LACE evolved heuristic 08/10 for problem: unconstrained_guillotine_cutting
 import time
 import random
 import numpy as np

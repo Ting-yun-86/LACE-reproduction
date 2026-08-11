@@ -1,6 +1,6 @@
-# MACE vs. AFL on TSPLIB
+# LACE vs. AFL on TSPLIB
 
-Reproduction package for the head-to-head comparison between **MACE** and
+Reproduction package for the head-to-head comparison between **LACE** and
 **AFL** ([An Agentic Framework with LLMs for Solving Complex Vehicle Routing
 Problems](https://github.com/ZHANG-NI/AFL), ICLR 2026), reported in our response
 to Reviewer 1, Comment 2.
@@ -11,8 +11,8 @@ length and its gap to the known optimum (lower is better).
 
 ## Result
 
-Averaged over the 16 instances, MACE's gap to the optimum is **1.36%** versus
-AFL's **3.92%**; MACE produces a shorter tour on 15 of the 16 instances, with
+Averaged over the 16 instances, LACE's gap to the optimum is **1.36%** versus
+AFL's **3.92%**; LACE produces a shorter tour on 15 of the 16 instances, with
 `pr144` a tie (15 W / 1 T / 0 L). Per-instance numbers are in
 [`results.json`](results.json).
 
@@ -28,9 +28,9 @@ AFL's **3.92%**; MACE produces a shorter tour on 15 of the 16 instances, with
 ## Reproduce
 
 ```bash
-# from a checkout of this repository (https://github.com/PJ-NTU/MACE)
+# from a checkout of this repository (https://github.com/PJ-NTU/LACE)
 cd comparisons/afl_tsp
-python run_comparison.py --mace-repo /path/to/MACE
+python run_comparison.py --lace-repo /path/to/LACE
 ```
 
 Requirements: `numpy`, `scipy`. No API key is needed; both solvers are already

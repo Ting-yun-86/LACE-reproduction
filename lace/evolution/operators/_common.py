@@ -6,7 +6,7 @@
 - SYSTEM_PREAMBLE: stylistic header explaining the role.
 - format_heuristic(code, **stats): pretty wrap a heuristic for prompts.
 
-NO-TOOLS MODE: when env var MACE_NO_TOOLS=1, prompts instruct the LLM that
+NO-TOOLS MODE: when env var LACE_NO_TOOLS=1, prompts instruct the LLM that
 the `tools` dict will be EMPTY at runtime and to implement all logic from
 scratch. The 3-arg `solve(instance, tools, time_limit_s)` signature is kept
 for API compatibility; framework.run_solve passes `tools={}`.
@@ -16,7 +16,7 @@ import os
 import re
 from typing import Optional
 
-_NO_TOOLS = os.environ.get("MACE_NO_TOOLS") == "1"
+_NO_TOOLS = os.environ.get("LACE_NO_TOOLS") == "1"
 
 _NO_TOOLS_WARNING = """\
 **IMPORTANT — NO-TOOLS MODE.** The `tools` dict will be **empty `{}`** when
@@ -133,7 +133,7 @@ def build_prompt(spec, body: str) -> str:
       2. Problem name + description
       3. Feasibility check (from spec.feasibility_doc)
       4. Available tools (from spec.tools_description, with optional-use prologue)
-         -- SKIPPED entirely when MACE_NO_TOOLS=1
+         -- SKIPPED entirely when LACE_NO_TOOLS=1
       5. Heuristic interface (spec.starter_code)
       6. Operator-specific task body
       7. Output rules + available-imports hint

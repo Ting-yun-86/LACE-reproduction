@@ -1,4 +1,4 @@
-# MACE evolved heuristic 09/10 for problem: assortment_problem
+# LACE evolved heuristic 09/10 for problem: assortment_problem
 import time
 import random
 import itertools

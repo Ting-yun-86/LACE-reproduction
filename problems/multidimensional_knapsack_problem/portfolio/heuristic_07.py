@@ -1,4 +1,4 @@
-# MACE evolved heuristic 07/10 for problem: multidimensional_knapsack_problem
+# LACE evolved heuristic 07/10 for problem: multidimensional_knapsack_problem
 import time
 import random
 

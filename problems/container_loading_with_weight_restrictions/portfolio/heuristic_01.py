@@ -1,4 +1,4 @@
-# MACE evolved heuristic 01/10 for problem: container_loading_with_weight_restrictions
+# LACE evolved heuristic 01/10 for problem: container_loading_with_weight_restrictions
 import time
 import random
 import math

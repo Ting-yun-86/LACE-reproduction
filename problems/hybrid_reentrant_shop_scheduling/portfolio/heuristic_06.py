@@ -1,4 +1,4 @@
-# MACE evolved heuristic 06/10 for problem: hybrid_reentrant_shop_scheduling
+# LACE evolved heuristic 06/10 for problem: hybrid_reentrant_shop_scheduling
 import time
 import random
 import math

@@ -1,4 +1,4 @@
-# MACE evolved heuristic 02/10 for problem: set_partitioning
+# LACE evolved heuristic 02/10 for problem: set_partitioning
 import time
 import random
 

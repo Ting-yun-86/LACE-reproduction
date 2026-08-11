@@ -1,4 +1,4 @@
-# MACE evolved heuristic 10/10 for problem: uncapacitated_warehouse_location
+# LACE evolved heuristic 10/10 for problem: uncapacitated_warehouse_location
 import time
 import random
 

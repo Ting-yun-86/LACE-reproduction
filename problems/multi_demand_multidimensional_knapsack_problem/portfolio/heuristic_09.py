@@ -1,4 +1,4 @@
-# MACE evolved heuristic 09/10 for problem: multi_demand_multidimensional_knapsack_problem
+# LACE evolved heuristic 09/10 for problem: multi_demand_multidimensional_knapsack_problem
 import time
 import random
 import numpy as np

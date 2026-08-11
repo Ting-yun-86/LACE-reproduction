@@ -24,7 +24,7 @@ Design choices:
 
   * 0-indexed throughout (tasks 0..n-1, tugs 0..m-1).
   * Distances stored as three structures (depot↔task, task↔task) — replaces
-    the MACE "i_j" string-key dict so the LLM sees plain Python lists.
+    the LACE "i_j" string-key dict so the LLM sees plain Python lists.
   * Continuous time on [0, T_max=24], NOT discrete periods (unlike PSP).
   * Multi-tug probability ramps up at smaller n (more interesting scheduling).
   * Per-instance sanity check: every task's HP req must be servable by some

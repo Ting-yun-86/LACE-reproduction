@@ -1,5 +1,5 @@
-from mace.contract.output_designer import design_output
-from mace.contract.context import ContractContext
+from lace.contract.output_designer import design_output
+from lace.contract.context import ContractContext
 
 O_GEN = '''```python
 OUTPUT_SCHEMA = "dict with key 'picked': list[int] of selected item indices"

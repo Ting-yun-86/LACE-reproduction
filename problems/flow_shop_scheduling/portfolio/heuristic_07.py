@@ -1,4 +1,4 @@
-# MACE evolved heuristic 07/10 for problem: flow_shop_scheduling
+# LACE evolved heuristic 07/10 for problem: flow_shop_scheduling
 import time
 import random
 import numpy as np

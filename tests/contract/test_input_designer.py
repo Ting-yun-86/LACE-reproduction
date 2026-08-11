@@ -1,5 +1,5 @@
-from mace.contract.input_designer import design_input
-from mace.contract.context import ContractContext
+from lace.contract.input_designer import design_input
+from lace.contract.context import ContractContext
 
 I_GEN = '''```python
 # n: int, number of items

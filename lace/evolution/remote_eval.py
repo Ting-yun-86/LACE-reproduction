@@ -3,7 +3,7 @@ remote SSH host running _eval_worker_batch.
 
 Usage:
 
-    from mace.evolution.remote_eval import RemoteEvalConfig, remote_evaluate_code_on_instances
+    from lace.evolution.remote_eval import RemoteEvalConfig, remote_evaluate_code_on_instances
 
     cfg = RemoteEvalConfig(
         host="root@153.0.134.134", port=53023, key_path="~/.ssh/cn_id",
@@ -88,7 +88,7 @@ def remote_evaluate_code_on_instances(
     timeout = batches * T_max * cfg.hard_kill_slack + cfg.extra_timeout_s
 
     ssh_cmd = cfg.ssh_cmd_prefix() + [
-        f"{cfg.remote_python} -m mace.evolution._eval_worker_batch"
+        f"{cfg.remote_python} -m lace.evolution._eval_worker_batch"
     ]
     try:
         result = subprocess.run(

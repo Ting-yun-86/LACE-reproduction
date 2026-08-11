@@ -1,4 +1,4 @@
-from mace.contract.validate import run_stage, smoke_input
+from lace.contract.validate import run_stage, smoke_input
 
 
 def test_run_stage_passes_first_try(fake_llm):

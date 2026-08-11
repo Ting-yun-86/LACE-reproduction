@@ -1,4 +1,4 @@
-"""MILP-based portfolio selection (MACE-v1 Eq. 8, rank-based).
+"""MILP-based portfolio selection (LACE-v1 Eq. 8, rank-based).
 
 Given F_pool (M_train x P), pick `n_select` heuristic indices minimizing
 the average per-instance rank-of-the-best heuristic chosen from the

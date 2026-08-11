@@ -1,4 +1,4 @@
-# Reproducing MACE — step by step
+# Reproducing LACE — step by step
 
 This guide reproduces the paper's results. There are four levels, from
 zero-effort to a full from-scratch run. **The first three need no API key**;
@@ -16,7 +16,7 @@ levels 1–2 need no installation at all.
 
 Open the interactive Supplementary Information page:
 
-**https://pj-ntu.github.io/MACE/mace_supplementary_information.html**
+**https://pj-ntu.github.io/LACE/lace_supplementary_information.html**
 
 It exposes, for all 40 problems: the problem specifications, the seven operator
 prompt templates with rendered examples, the 400 final heuristic programs
@@ -28,7 +28,7 @@ prompt templates with rendered examples, the 400 final heuristic programs
 
 Open the reproduction notebook in Google Colab and choose **Runtime ▸ Run all**:
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PJ-NTU/MACE/blob/main/notebooks/reproduce.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PJ-NTU/LACE/blob/main/notebooks/reproduce.ipynb)
 
 In about 5 minutes, entirely in your browser, it clones the repository, installs
 the dependencies, and runs Levels 2's two no-key checks below. No local setup
@@ -41,8 +41,8 @@ and no API key are required.
 Prerequisite: Python ≥ 3.10.
 
 ```bash
-git clone https://github.com/PJ-NTU/MACE.git
-cd MACE
+git clone https://github.com/PJ-NTU/LACE.git
+cd LACE
 pip install -r requirements.txt
 ```
 
@@ -104,10 +104,10 @@ export OPENROUTER_API_KEY=sk-or-...
 # $env:OPENROUTER_API_KEY = "sk-or-..."
 
 # small demo (~minutes): a 3-heuristic portfolio, 1 evolution iteration
-python scripts/run_mace.py --problem aircraft_landing --N 3 --I-iter 1 --T-max 6 --n-train 3 --n-test 2
+python scripts/run_lace.py --problem aircraft_landing --N 3 --I-iter 1 --T-max 6 --n-train 3 --n-test 2
 
 # paper-scale settings:
-# python scripts/run_mace.py --problem aircraft_landing --N 10 --I-iter 8 --T-max 10
+# python scripts/run_lace.py --problem aircraft_landing --N 10 --I-iter 8 --T-max 10
 ```
 
 Expected (last lines): Stage One builds an initial portfolio, Stage Two evolves
@@ -133,7 +133,7 @@ size, `--I-iter` evolution iterations, `--T-max` per-instance runtime budget (s)
 - Some classical problems pack several instances per file; an instance is
   addressed as `path::idx`. `instances.json` is the authoritative list of the
   7109 instances. See [docs/DATA.md](docs/DATA.md).
-- Heuristics in each `problems/<slug>/portfolio/` are preserved exactly as MACE
+- Heuristics in each `problems/<slug>/portfolio/` are preserved exactly as LACE
   evolved them; an individual heuristic may error on some inputs — the
   complementary portfolio is designed so at least one heuristic covers each
   instance, and `run_solve` scores a raising heuristic as infeasible rather than
@@ -146,7 +146,7 @@ size, `--I-iter` evolution iterations, `--T-max` per-instance runtime budget (s)
 Given a problem's natural-language description, its **known input data contract**
 (`load_data` — for a CO problem the input format is already known, e.g. provided
 by the benchmark or by the problem designer), and a few instance files,
-`mace/contract/` automatically constructs the rest of the I-O-T contract: the
+`lace/contract/` automatically constructs the rest of the I-O-T contract: the
 output schema, the tool library T (`is_feasible` + `objective`, plus a few domain
 helpers — no `eval_func`), validated end to end by real LLM-written heuristics.
 
@@ -164,7 +164,7 @@ The pipeline:
   (the placeholder solver's strategy is not reviewed — its feasibility is checked
   later by T).
 - **T core — `is_feasible(instance, solution)` + `objective(instance, solution)`**
-  (no `eval_func`). MANDATORY: validated the way MACE actually uses a contract — an
+  (no `eval_func`). MANDATORY: validated the way LACE actually uses a contract — an
   LLM writes a real heuristic that runs through I → O → T; it must produce a
   feasible, scored solution. Repaired up to the budget; if it cannot pass, the
   contract is rejected.
@@ -188,7 +188,7 @@ python scripts/generate_contract.py \
 ```
 
 Scope of the automation: the input data contract is taken as known (it always is
-for a real CO problem); MACE then **automatically constructs the output schema,
+for a real CO problem); LACE then **automatically constructs the output schema,
 the tool library T, and the heuristic portfolio H** on top of it. Validating that
 a heuristic runs through the contract proves it is usable and self-consistent; the
 semantic correctness of `is_feasible`/`objective` for a brand-new problem (no

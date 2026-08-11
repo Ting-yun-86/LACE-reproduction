@@ -1,4 +1,4 @@
-# MACE evolved heuristic 01/10 for problem: container_loading
+# LACE evolved heuristic 01/10 for problem: container_loading
 def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
     """Solve a CO-Bench 'Container loading' instance under the ISTH interface.
 

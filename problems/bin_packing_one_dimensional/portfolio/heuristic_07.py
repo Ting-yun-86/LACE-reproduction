@@ -1,4 +1,4 @@
-# MACE evolved heuristic 07/10 for problem: bin_packing_one_dimensional
+# LACE evolved heuristic 07/10 for problem: bin_packing_one_dimensional
 import time
 import random
 

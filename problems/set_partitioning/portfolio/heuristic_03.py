@@ -1,4 +1,4 @@
-# MACE evolved heuristic 03/10 for problem: set_partitioning
+# LACE evolved heuristic 03/10 for problem: set_partitioning
 import time
 
 def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:

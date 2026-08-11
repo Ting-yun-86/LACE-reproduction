@@ -1,4 +1,4 @@
-# MACE evolved heuristic 04/10 for problem: corporate_structuring
+# LACE evolved heuristic 04/10 for problem: corporate_structuring
 import time
 import random
 

@@ -45,7 +45,7 @@ def main():
         return
 
     try:
-        from mace.evolution.evolve import evaluate_one
+        from lace.evolution.evolve import evaluate_one
     except Exception as e:
         print(json.dumps({"cost": PENALTY,
                           "info": {"status": "evolve_import_error",

@@ -16,7 +16,7 @@ import tempfile
 from dataclasses import replace
 from pathlib import Path
 
-from mace.evolution.operators._common import extract_python
+from lace.evolution.operators._common import extract_python
 from .assemble import build_spec
 from .heuristic_check import heuristic_passes
 

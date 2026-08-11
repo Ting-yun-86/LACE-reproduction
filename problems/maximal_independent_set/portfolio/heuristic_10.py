@@ -1,4 +1,4 @@
-# MACE evolved heuristic 10/10 for problem: maximal_independent_set
+# LACE evolved heuristic 10/10 for problem: maximal_independent_set
 import time
 import random
 

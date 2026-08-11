@@ -19,7 +19,7 @@ Writes JSON to stdout (last line is a single-line JSON array):
   [{"cost": float, "info": dict, "tag": str (or None)}, ...]   (preserves cell order)
 
 Designed to be invoked over SSH from another machine: the parent ssh's the
-remote `python -m mace.evolution._eval_worker_batch`, pipes JSON in, reads JSON out.
+remote `python -m lace.evolution._eval_worker_batch`, pipes JSON in, reads JSON out.
 """
 from __future__ import annotations
 import sys
@@ -48,7 +48,7 @@ def _eval_one_worker(args):
         return (PENALTY, {"status": "spec_import_error",
                             "msg": f"{type(e).__name__}: {e}"})
     try:
-        from mace.evolution.evolve import evaluate_one
+        from lace.evolution.evolve import evaluate_one
         cost, info = evaluate_one(spec, code, instance_path, T_max)
         # Coerce info to JSON-safe
         safe_info = {}

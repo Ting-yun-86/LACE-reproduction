@@ -17,9 +17,9 @@ import importlib.util
 import json
 from pathlib import Path
 
-# When MACE_NO_TOOLS=1, run_solve passes an empty dict instead of the spec's
+# When LACE_NO_TOOLS=1, run_solve passes an empty dict instead of the spec's
 # real tools. Used by the no-tools sensitivity experiment. Default off.
-_NO_TOOLS = os.environ.get("MACE_NO_TOOLS") == "1"
+_NO_TOOLS = os.environ.get("LACE_NO_TOOLS") == "1"
 
 
 # ============== problem spec ABC ==============
@@ -79,7 +79,7 @@ def run_solve(
 ) -> RunResult:
     """Execute one (spec, instance, solve) triple. Returns scored result.
 
-    NO-TOOLS MODE (env MACE_NO_TOOLS=1): pass empty dict to solve_fn but still
+    NO-TOOLS MODE (env LACE_NO_TOOLS=1): pass empty dict to solve_fn but still
     use spec.tools(instance) internally for is_feasible/objective scoring.
     """
     real_tools = spec.tools(instance)

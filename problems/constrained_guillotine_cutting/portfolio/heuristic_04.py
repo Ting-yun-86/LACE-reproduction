@@ -1,4 +1,4 @@
-# MACE evolved heuristic 04/10 for problem: constrained_guillotine_cutting
+# LACE evolved heuristic 04/10 for problem: constrained_guillotine_cutting
 import time
 import random
 

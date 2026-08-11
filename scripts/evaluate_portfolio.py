@@ -25,7 +25,7 @@ try:
 except Exception:
     pass
 
-from mace.framework import run_solve, load_heuristic
+from lace.framework import run_solve, load_heuristic
 
 
 def list_instances(slug: str) -> list[Path]:

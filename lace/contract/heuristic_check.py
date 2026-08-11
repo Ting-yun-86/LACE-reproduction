@@ -1,11 +1,11 @@
-"""Validate a contract the way MACE actually uses it: generate a real heuristic
+"""Validate a contract the way LACE actually uses it: generate a real heuristic
 and run it through the framework. If a solver can read an instance (I), return a
 solution of the right shape (O), and have it scored by the tools (T), the
 contract works end to end. This is the 'write a heuristic and run it' check."""
 from __future__ import annotations
 
-from mace.evolution.operators._common import build_prompt, extract_python
-from mace.evolution.smoke_test import smoke_test
+from lace.evolution.operators._common import build_prompt, extract_python
+from lace.evolution.smoke_test import smoke_test
 
 
 def _gen_heuristic(llm_client, spec, hint: str = "") -> str:

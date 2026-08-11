@@ -1,4 +1,4 @@
-from mace.contract.spec_template import render_spec
+from lace.contract.spec_template import render_spec
 
 
 def test_render_native_spec_compiles():

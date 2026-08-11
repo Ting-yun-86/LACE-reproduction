@@ -9,7 +9,7 @@ venv/
 # Secrets
 .env
 
-# MACE run outputs
+# LACE run outputs
 runs/
 _hf_tmp/
 

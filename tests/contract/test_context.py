@@ -1,4 +1,4 @@
-from mace.contract.context import ContractContext
+from lace.contract.context import ContractContext
 
 
 def test_context_defaults_and_thread():

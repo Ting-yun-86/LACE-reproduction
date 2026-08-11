@@ -1,4 +1,4 @@
-# MACE evolved heuristic 03/10 for problem: p_median_capacitated
+# LACE evolved heuristic 03/10 for problem: p_median_capacitated
 import time
 import random
 

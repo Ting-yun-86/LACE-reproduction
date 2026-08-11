@@ -1,4 +1,4 @@
-# MACE evolved heuristic 01/10 for problem: packing_unequal_circles_area
+# LACE evolved heuristic 01/10 for problem: packing_unequal_circles_area
 import time
 import random
 import math

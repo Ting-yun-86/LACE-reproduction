@@ -1,4 +1,4 @@
-# MACE evolved heuristic 08/10 for problem: aircraft_landing
+# LACE evolved heuristic 08/10 for problem: aircraft_landing
 import time
 import random
 

@@ -1,4 +1,4 @@
-# Core MACE runtime
+# Core LACE runtime
 numpy>=1.24
 mip>=1.15          # python-mip; complementary selection + per-problem MILP tools (uses bundled CBC)
 scipy>=1.10

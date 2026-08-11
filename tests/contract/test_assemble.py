@@ -1,7 +1,7 @@
 import importlib.util
 
-from mace.contract.assemble import assemble_contract
-from mace.contract.context import ContractContext
+from lace.contract.assemble import assemble_contract
+from lace.contract.context import ContractContext
 
 
 def _ctx():

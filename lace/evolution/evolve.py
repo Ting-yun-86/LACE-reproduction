@@ -32,7 +32,7 @@ from .operators import (
     o6_error_repair,
     o7_efficiency_repair,
 )
-from mace.framework import run_solve
+from lace.framework import run_solve
 
 logger = logging.getLogger(__name__)
 
@@ -108,7 +108,7 @@ def evaluate_one_subprocess(
         "T_max": T_max,
     })
     timeout = max(5.0, T_max * hard_kill_slack)
-    cmd = [sys.executable, "-m", "mace.evolution._eval_worker_subprocess"]
+    cmd = [sys.executable, "-m", "lace.evolution._eval_worker_subprocess"]
     try:
         result = subprocess.run(
             cmd, input=payload, capture_output=True, text=True,

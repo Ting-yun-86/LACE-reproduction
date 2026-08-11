@@ -84,7 +84,7 @@ def _eval_worker_task(
         return PENALTY, {"status": "spec_import_error", "msg": f"{type(e).__name__}: {e}"}
 
     try:
-        from mace.evolution.evolve import evaluate_one
+        from lace.evolution.evolve import evaluate_one
     except Exception as e:
         return PENALTY, {"status": "evolve_import_error", "msg": f"{type(e).__name__}: {e}"}
 

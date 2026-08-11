@@ -1,4 +1,4 @@
-# MACE evolved heuristic 01/10 for problem: resource_constrained_shortest_path
+# LACE evolved heuristic 01/10 for problem: resource_constrained_shortest_path
 import time
 import heapq
 

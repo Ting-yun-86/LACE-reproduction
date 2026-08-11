@@ -12,7 +12,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from mace.framework import ProblemSpec, run_solve  # noqa: E402
+from lace.framework import ProblemSpec, run_solve  # noqa: E402
 
 
 def smoke_test(
@@ -35,7 +35,7 @@ def smoke_test(
     """
     if use_subprocess and spec_module_path:
         # Lazy import to avoid circular dep (evolve imports from smoke_test? no, but be safe).
-        from mace.evolution.evolve import evaluate_one_subprocess
+        from lace.evolution.evolve import evaluate_one_subprocess
         cost, info = evaluate_one_subprocess(
             spec_module_path, solve_code, smoke_instance_path,
             T_max=time_limit_s, hard_kill_slack=hard_kill_slack,

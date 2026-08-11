@@ -1,4 +1,4 @@
-# MACE evolved heuristic 08/10 for problem: set_covering
+# LACE evolved heuristic 08/10 for problem: set_covering
 import time
 import random
 import heapq

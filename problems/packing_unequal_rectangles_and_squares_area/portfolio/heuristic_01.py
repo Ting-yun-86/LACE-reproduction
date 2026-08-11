@@ -1,4 +1,4 @@
-# MACE evolved heuristic 01/10 for problem: packing_unequal_rectangles_and_squares_area
+# LACE evolved heuristic 01/10 for problem: packing_unequal_rectangles_and_squares_area
 import time
 import random
 import math

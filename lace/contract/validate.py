@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 from typing import Callable, Optional
 
-from mace.evolution.operators._common import extract_python
+from lace.evolution.operators._common import extract_python
 
 logger = logging.getLogger(__name__)
 

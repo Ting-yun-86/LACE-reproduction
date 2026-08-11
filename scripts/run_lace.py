@@ -1,4 +1,4 @@
-"""Run MACE end-to-end on a single problem (Stage One + Stage Two).
+"""Run LACE end-to-end on a single problem (Stage One + Stage Two).
 
 This generates a *fresh* heuristic portfolio with the LLM. It needs an
 OpenRouter API key in the environment:
@@ -7,8 +7,8 @@ OpenRouter API key in the environment:
     $env:OPENROUTER_API_KEY = "sk-or-..."      # Windows PowerShell
 
 Usage:
-    python scripts/run_mace.py --problem aircraft_landing
-    python scripts/run_mace.py --problem aircraft_landing --N 10 --I-iter 8 --T-max 10
+    python scripts/run_lace.py --problem aircraft_landing
+    python scripts/run_lace.py --problem aircraft_landing --N 10 --I-iter 8 --T-max 10
 
 `--problem` is the folder name under `problems/` (its slug). Output is
 written to `runs/<problem>/<run-tag>/`.
@@ -36,13 +36,13 @@ try:
 except Exception:
     pass
 
-from mace.evolution.llm_client import OpenRouterClient
-from mace.evolution.initial_generation import build_initial_portfolio
-from mace.evolution.evolve import evolve, evaluate_portfolio, evaluate_on_test
-from mace.evolution.cpi import PENALTY
-from mace.evolution.smoke_test import smoke_test
-from mace.evolution.operators import _bootstrap_random as o5_random_restart
-from mace.evolution.operators import o6_error_repair
+from lace.evolution.llm_client import OpenRouterClient
+from lace.evolution.initial_generation import build_initial_portfolio
+from lace.evolution.evolve import evolve, evaluate_portfolio, evaluate_on_test
+from lace.evolution.cpi import PENALTY
+from lace.evolution.smoke_test import smoke_test
+from lace.evolution.operators import _bootstrap_random as o5_random_restart
+from lace.evolution.operators import o6_error_repair
 
 SKIP_FILENAMES = {"config.py", ".DS_Store", "Thumbs.db", "desktop.ini"}
 DEFAULT_MODEL = "google/gemini-3-flash-preview"
@@ -135,7 +135,7 @@ def _build_all_o5_portfolio(spec, llm, N, smoke_path, smoke_tl, I_rep, log, spec
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Run MACE on one problem.")
+    ap = argparse.ArgumentParser(description="Run LACE on one problem.")
     ap.add_argument("--problem", required=True, help="problem folder name under problems/ (slug)")
     ap.add_argument("--N", type=int, default=10, help="portfolio size")
     ap.add_argument("--I-iter", type=int, default=8, help="Stage Two evolution iterations")
@@ -145,7 +145,7 @@ def main():
     ap.add_argument("--n-train", type=int, default=6)
     ap.add_argument("--n-test", type=int, default=4)
     ap.add_argument("--api-key", default=os.environ.get("OPENROUTER_API_KEY", ""))
-    ap.add_argument("--model", default=os.environ.get("MACE_MODEL", DEFAULT_MODEL))
+    ap.add_argument("--model", default=os.environ.get("LACE_MODEL", DEFAULT_MODEL))
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--max-tokens", type=int, default=8192)
     ap.add_argument("--max-calls", type=int, default=300)
@@ -160,9 +160,9 @@ def main():
     logging.basicConfig(level=logging.INFO,
                         format="%(asctime)s %(levelname)-7s %(name)s :: %(message)s",
                         stream=sys.stdout)
-    log = logging.getLogger("run_mace")
+    log = logging.getLogger("run_lace")
     # keep the console focused: silence HTTP traffic and per-iteration internals
-    for _noisy in ("httpx", "openai", "mace.evolution"):
+    for _noisy in ("httpx", "openai", "lace.evolution"):
         logging.getLogger(_noisy).setLevel(logging.WARNING)
 
     if not args.api_key:
@@ -175,7 +175,7 @@ def main():
     out_dir = REPO_ROOT / "runs" / slug / args.run_tag
     out_dir.mkdir(parents=True, exist_ok=True)
     log.info("=" * 70)
-    log.info("MACE run: %s  (model=%s)", slug, args.model)
+    log.info("LACE run: %s  (model=%s)", slug, args.model)
     log.info("=" * 70)
 
     spec_mod = importlib.import_module(spec_module_path)

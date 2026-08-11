@@ -1,11 +1,11 @@
 # Architecture
 
-MACE decomposes automated heuristic design into a two-stage pipeline. This note
+LACE decomposes automated heuristic design into a two-stage pipeline. This note
 maps the paper's concepts to the code.
 
 ## The I-O-T-H interface (Stage One)
 
-A problem is a `ProblemSpec` (`mace/framework.py`). Each `problems/<slug>/spec.py`
+A problem is a `ProblemSpec` (`lace/framework.py`). Each `problems/<slug>/spec.py`
 defines one, exposed as the module-level `SPEC`:
 
 - **I — Input.** `spec.load_data(path) -> dict`. Parses an instance file into an
@@ -19,17 +19,17 @@ defines one, exposed as the module-level `SPEC`:
 - **H — Heuristic.** A free-form `solve(instance, tools, time_limit_s) -> dict`.
   The shipped, evolved portfolio lives in `problems/<slug>/portfolio/`.
 
-`run_solve` (`mace/framework.py`) executes one `(spec, instance, solve)` triple
+`run_solve` (`lace/framework.py`) executes one `(spec, instance, solve)` triple
 and scores it.
 
 ## Complementary evolution (Stage Two)
 
-`mace/evolution/evolve.py` drives the loop. Each iteration generates `N`
+`lace/evolution/evolve.py` drives the loop. Each iteration generates `N`
 candidates, pools them with the current portfolio (`2N` total), and selects `N`
 back by a ranking-based MILP that minimizes the mean rank of the best-covering
 heuristic per instance.
 
-- **Generation operators** (`mace/evolution/operators/`):
+- **Generation operators** (`lace/evolution/operators/`):
   `o1_weighted_mutation` (LR), `o2_reflective_redesign` (RR),
   `o3_complementary_crossover` (CC), `o4_comparative_synthesis` (CS),
   `o5_diversity_injection` (DI).

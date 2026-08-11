@@ -1,4 +1,4 @@
-from mace.contract.reviewer import review
+from lace.contract.reviewer import review
 
 
 def test_review_approved(fake_llm):

@@ -1,4 +1,4 @@
-# MACE evolved heuristic 05/10 for problem: job_shop_scheduling
+# LACE evolved heuristic 05/10 for problem: job_shop_scheduling
 import time
 import random
 

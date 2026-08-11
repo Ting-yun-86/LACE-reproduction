@@ -1,4 +1,4 @@
-# MACE evolved heuristic 01/10 for problem: graph_colouring
+# LACE evolved heuristic 01/10 for problem: graph_colouring
 import time
 import random
 

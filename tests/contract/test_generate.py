@@ -1,4 +1,4 @@
-from mace.contract.generate import generate_contract
+from lace.contract.generate import generate_contract
 
 I_GEN = '''```python
 # n: int, number of items

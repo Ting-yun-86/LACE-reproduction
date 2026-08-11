@@ -1,14 +1,14 @@
-# MACE — Modular Algorithm Construction and Evolution
+# LACE — LLM-driven Algorithm Construction via Complementary Evolution
 
 Reference implementation of the paper **"Large Language Models Discover
 Complementary Heuristics for Combinatorial Optimization."**
 
 > **Just want to see it run?** Open the one-click Colab notebook
-> [`notebooks/reproduce.ipynb`](https://colab.research.google.com/github/PJ-NTU/MACE/blob/main/notebooks/reproduce.ipynb)
+> [`notebooks/reproduce.ipynb`](https://colab.research.google.com/github/PJ-NTU/LACE/blob/main/notebooks/reproduce.ipynb)
 > — it reproduces the paper's portfolios in your browser with no local install.
 > For a guided local walkthrough see [REPRODUCE.md](REPRODUCE.md).
 
-MACE turns a natural-language description of a combinatorial-optimization (CO)
+LACE turns a natural-language description of a combinatorial-optimization (CO)
 problem into a portfolio of executable heuristics, without per-problem human
 engineering. It works in two stages:
 
@@ -23,8 +23,8 @@ engineering. It works in two stages:
   ranking-based MILP selection that keeps a *complementary* set of specialists
   covering every instance.
 
-The Stage-One I-O-T contract is generated automatically by MACE's contract
-generator (`mace/contract/`, run via `scripts/generate_contract.py`): it turns a
+The Stage-One I-O-T contract is generated automatically by LACE's contract
+generator (`lace/contract/`, run via `scripts/generate_contract.py`): it turns a
 problem's natural-language description and instance files into a drop-in contract
 — the output schema, the tool library (`is_feasible` / `objective`), and a few
 domain helpers — each module validated by smoke testing before heuristic
@@ -38,8 +38,8 @@ contract, instance data, and the evolved 10-heuristic portfolio from the paper.
 ## Repository layout
 
 ```
-MACE/
-├── mace/                     # Framework core
+LACE/
+├── lace/                     # Framework core
 │   ├── framework.py          #   ProblemSpec / run_solve / load_heuristic
 │   ├── contract/             #   Stage One: auto-generate the I-O-T contract from NL
 │   └── evolution/            #   Stage Two: 7 operators, MILP selection, LLM client
@@ -53,7 +53,7 @@ MACE/
 │       └── portfolio/        #   evolved heuristics: heuristic_01..10.py (+ portfolio.json)
 ├── instances.json            # manifest: the exact 7109 instances (per problem)
 ├── scripts/
-│   ├── run_mace.py           # run MACE end-to-end on one problem (needs API key)
+│   ├── run_lace.py           # run LACE end-to-end on one problem (needs API key)
 │   ├── generate_contract.py  # auto-generate a problem's I-O-T contract (optional; needs API key)
 │   ├── evaluate_portfolio.py # score the shipped portfolio (no API key)
 │   └── verify_instances.py   # check the repo supports exactly 7109 instances
@@ -79,7 +79,7 @@ evolved 10 heuristics on a problem's instances and reports the best-per-instance
 python scripts/evaluate_portfolio.py --problem aircraft_landing
 ```
 
-**2. Run MACE from scratch (needs an OpenRouter API key).** Generates a fresh
+**2. Run LACE from scratch (needs an OpenRouter API key).** Generates a fresh
 portfolio via Stage One + Stage Two:
 
 ```bash
@@ -88,7 +88,7 @@ export OPENROUTER_API_KEY=sk-or-...
 # Windows PowerShell
 # $env:OPENROUTER_API_KEY = "sk-or-..."
 
-python scripts/run_mace.py --problem aircraft_landing --N 10 --I-iter 8 --T-max 10
+python scripts/run_lace.py --problem aircraft_landing --N 10 --I-iter 8 --T-max 10
 ```
 
 Output is written to `runs/<problem>/<run-tag>/`. Key flags: `--N` portfolio
@@ -156,8 +156,8 @@ the paper's instances. See [docs/DATA.md](docs/DATA.md) for the data layout.
   `er_*`), all handled automatically by the scripts.
 - **Supplementary information** — interactive page with per-problem results,
   prompt templates, and final portfolios:
-  **[pj-ntu.github.io/MACE/mace_supplementary_information.html](https://pj-ntu.github.io/MACE/mace_supplementary_information.html)**
-  (source: [docs/mace_supplementary_information.html](docs/mace_supplementary_information.html)).
+  **[pj-ntu.github.io/LACE/lace_supplementary_information.html](https://pj-ntu.github.io/LACE/lace_supplementary_information.html)**
+  (source: [docs/lace_supplementary_information.html](docs/lace_supplementary_information.html)).
 
 ## Citation
 
