@@ -4,7 +4,7 @@ title: "LACE: LLM-driven Algorithm Construction via Complementary Evolution for 
 authors:
   - family-names: "Gong"
     given-names: "Huatian"
-    affiliation: "School of Civil and Environmental Engineering, Nanyang Technological University, Singapore; Alpha Z"
+    affiliation: "School of Civil and Environmental Engineering, Nanyang Technological University, Singapore; Alpha Z, Singapore"
   - family-names: "Wang"
     given-names: "Shuaian"
     affiliation: "Department of Logistics and Maritime Studies, Faculty of Business, The Hong Kong Polytechnic University, Hong Kong SAR, China"
@@ -30,6 +30,8 @@ keywords:
   - automated algorithm design
 license: MIT
 repository-code: "https://github.com/PJ-NTU/LACE"
+doi: "10.5281/zenodo.21886438"
+version: "v1.0.0"
 preferred-citation:
   type: article
   title: "Large Language Models Discover Complementary Heuristics for Combinatorial Optimization"
