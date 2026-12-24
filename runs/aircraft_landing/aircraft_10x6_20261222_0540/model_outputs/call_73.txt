@@ -1,0 +1,450 @@
+```python
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    import time
+    import math
+    import random
+
+    start = time.time()
+    time_limit_s = max(0.01, float(time_limit_s))
+    deadline = start + 0.985 * time_limit_s
+
+    n = int(instance["num_planes"])
+    R = int(instance["num_runways"])
+    planes = instance["planes"]
+    sep_mat = instance["separation"]
+
+    rng = random.Random(0)
+
+    def left():
+        return deadline - time.time()
+
+    def info(i):
+        p = planes[i - 1]
+        return (
+            float(p.get("appearance", p["earliest"])),
+            float(p["earliest"]),
+            float(p["target"]),
+            float(p["latest"]),
+            float(p["penalty_early"]),
+            float(p["penalty_late"]),
+        )
+
+    def sep(i, j):
+        return float(sep_mat[i - 1][j - 1])
+
+    def penalty(i, t):
+        _, _, tg, _, pe, pl = info(i)
+        if t < tg:
+            return (tg - t) * pe
+        if t > tg:
+            return (t - tg) * pl
+        return 0.0
+
+    def validate(schedule):
+        if not isinstance(schedule, dict) or len(schedule) != n:
+            return False
+        for i in range(1, n + 1):
+            e = schedule.get(i)
+            if not isinstance(e, dict) or "landing_time" not in e or "runway" not in e:
+                return False
+            rr = e["runway"]
+            if not isinstance(rr, int) or rr < 1 or rr > R:
+                return False
+            t = float(e["landing_time"])
+            _, lo, _, hi, _, _ = info(i)
+            if t < lo - 1e-9 or t > hi + 1e-9:
+                return False
+        for i in range(1, n + 1):
+            ti = float(schedule[i]["landing_time"])
+            ri = int(schedule[i]["runway"])
+            for j in range(i + 1, n + 1):
+                if int(schedule[j]["runway"]) != ri:
+                    continue
+                tj = float(schedule[j]["landing_time"])
+                if ti <= tj:
+                    if tj - ti < sep(i, j) - 1e-9:
+                        return False
+                else:
+                    if ti - tj < sep(j, i) - 1e-9:
+                        return False
+        return True
+
+    def score(schedule):
+        s = 0.0
+        for i in range(1, n + 1):
+            s += penalty(i, float(schedule[i]["landing_time"]))
+        return s
+
+    def runway_loads(schedule):
+        loads = {r: [] for r in range(1, R + 1)}
+        for pid in range(1, n + 1):
+            e = schedule[pid]
+            loads[int(e["runway"])].append((pid, float(e["landing_time"])))
+        for r in loads:
+            loads[r].sort(key=lambda x: (x[1], x[0]))
+        return loads
+
+    def repack_seq(seq):
+        k = len(seq)
+        if k == 0:
+            return []
+        ub = [0.0] * k
+        for idx in range(k - 1, -1, -1):
+            pid = seq[idx][0]
+            _, lo, _, hi, _, _ = info(pid)
+            if idx == k - 1:
+                ub[idx] = hi
+            else:
+                nxt = seq[idx + 1][0]
+                ub[idx] = min(hi, ub[idx + 1] - sep(pid, nxt))
+            if ub[idx] < lo - 1e-12:
+                return None
+        out = []
+        prev_pid = None
+        prev_t = None
+        for idx, (pid, _) in enumerate(seq):
+            _, lo, tg, hi, _, _ = info(pid)
+            lb = lo
+            if prev_pid is not None:
+                lb = max(lb, prev_t + sep(prev_pid, pid))
+            t = tg
+            if t < lb:
+                t = lb
+            if t > ub[idx]:
+                t = ub[idx]
+            if t < lb - 1e-12 or t > hi + 1e-12:
+                return None
+            out.append((pid, float(t)))
+            prev_pid, prev_t = pid, t
+        return out
+
+    def schedule_from_seqs(seqs):
+        out = {}
+        for r in range(1, R + 1):
+            rep = repack_seq(seqs[r])
+            if rep is None:
+                return None
+            for pid, t in rep:
+                out[pid] = {"landing_time": float(t), "runway": int(r)}
+        return out if len(out) == n and validate(out) else None
+
+    def best_insert_into_seq(pid, seq):
+        _, lo, tg, hi, _, _ = info(pid)
+        best = None
+        for pos in range(len(seq) + 1):
+            lb = lo
+            ub = hi
+            if pos > 0:
+                p0, t0 = seq[pos - 1]
+                lb = max(lb, t0 + sep(p0, pid))
+            if pos < len(seq):
+                p1, t1 = seq[pos]
+                ub = min(ub, t1 - sep(pid, p1))
+            if lb <= ub + 1e-12:
+                t = min(max(tg, lb), ub)
+                key = (penalty(pid, t), abs(t - tg), ub - lb, pos)
+                if best is None or key < best[0]:
+                    best = (key, t, pos)
+        return best
+
+    def construct_order(order):
+        seqs = {r: [] for r in range(1, R + 1)}
+        sched = {}
+        for pid in order:
+            best = None
+            for r in range(1, R + 1):
+                res = best_insert_into_seq(pid, seqs[r])
+                if res is None:
+                    continue
+                key, t, pos = res
+                cand_key = (key[0], key[1], key[2], r, pos)
+                if best is None or cand_key < best[0]:
+                    best = (cand_key, r, t, pos)
+            if best is None:
+                return None
+            _, r, t, pos = best
+            seqs[r].insert(pos, (pid, t))
+            sched[pid] = {"landing_time": float(t), "runway": int(r)}
+        return schedule_from_seqs(seqs)
+
+    def greedy_earliest():
+        seqs = {r: [] for r in range(1, R + 1)}
+        sched = {}
+        order = list(range(1, n + 1))
+        order.sort(key=lambda i: (info(i)[1], info(i)[2], i))
+        for pid in order:
+            best = None
+            for r in range(1, R + 1):
+                seq = seqs[r]
+                _, lo, tg, hi, _, _ = info(pid)
+                lb = lo
+                if seq:
+                    p0, t0 = seq[-1]
+                    lb = max(lb, t0 + sep(p0, pid))
+                if lb <= hi + 1e-12:
+                    t = min(max(tg, lb), hi)
+                    key = (penalty(pid, t), abs(t - tg), r)
+                    if best is None or key < best[0]:
+                        best = (key, r, t)
+            if best is None:
+                return None
+            _, r, t = best
+            seqs[r].append((pid, t))
+            sched[pid] = {"landing_time": float(t), "runway": int(r)}
+        return schedule_from_seqs(seqs)
+
+    def criticality(i):
+        _, lo, tg, hi, pe, pl = info(i)
+        width = max(1e-9, hi - lo)
+        slack = max(1e-9, min(tg - lo, hi - tg))
+        return (pe + pl) / width + 0.35 / slack
+
+    def candidate_orders():
+        ids = list(range(1, n + 1))
+        inf = {i: info(i) for i in ids}
+        orders = [
+            sorted(ids, key=lambda i: (inf[i][2], inf[i][1], i)),
+            sorted(ids, key=lambda i: (inf[i][1], inf[i][2], i)),
+            sorted(ids, key=lambda i: (inf[i][3], inf[i][2], i)),
+            sorted(ids, key=lambda i: (inf[i][3] - inf[i][1], inf[i][2], i)),
+            sorted(ids, key=lambda i: (-criticality(i), inf[i][2], i)),
+        ]
+        base = ids[:]
+        for _ in range(4):
+            tmp = base[:]
+            rng.shuffle(tmp)
+            tmp.sort(key=lambda i: (inf[i][2] + 0.05 * rng.random(), inf[i][1], i))
+            orders.append(tmp)
+        return orders
+
+    def move_plane(schedule, pid, new_r):
+        old_r = int(schedule[pid]["runway"])
+        if old_r == new_r:
+            return schedule
+        loads = runway_loads(schedule)
+        loads[old_r] = [(p, t) for p, t in loads[old_r] if p != pid]
+        loads[new_r].append((pid, float(schedule[pid]["landing_time"])))
+        loads[new_r].sort(key=lambda x: (x[1], x[0]))
+        # Try all insertion positions on new runway with exact repack.
+        base_new = [(p, 0.0) for p, _ in loads[new_r] if p != pid]
+        others_new = [p for p, _ in loads[new_r] if p != pid]
+        best = None
+        for pos in range(len(others_new) + 1):
+            cand_new = [(p, 0.0) for p in others_new[:pos] + [pid] + others_new[pos:]]
+            rep_new = repack_seq(cand_new)
+            if rep_new is None:
+                continue
+            cand_seqs = {r: loads[r][:] for r in loads}
+            cand_seqs[new_r] = rep_new
+            rep_old = repack_seq(cand_seqs[old_r])
+            if rep_old is None:
+                continue
+            cand_seqs[old_r] = rep_old
+            sched = schedule_from_seqs(cand_seqs)
+            if sched is None:
+                continue
+            val = score(sched)
+            key = (val, pos)
+            if best is None or key < best[0]:
+                best = (key, sched)
+        return None if best is None else best[1]
+
+    def swap_planes(schedule, i, j):
+        if i == j:
+            return None
+        ri = int(schedule[i]["runway"])
+        rj = int(schedule[j]["runway"])
+        if ri == rj:
+            return None
+        loads = runway_loads(schedule)
+        loads[ri] = [(p, t) for p, t in loads[ri] if p != i]
+        loads[rj] = [(p, t) for p, t in loads[rj] if p != j]
+        best = None
+        seq_i_base = [p for p, _ in loads[ri]]
+        seq_j_base = [p for p, _ in loads[rj]]
+        for pos_i in range(len(seq_j_base) + 1):
+            cand_j = seq_j_base[:pos_i] + [i] + seq_j_base[pos_i:]
+            rep_j = repack_seq([(p, 0.0) for p in cand_j])
+            if rep_j is None:
+                continue
+            for pos_j in range(len(seq_i_base) + 1):
+                cand_i = seq_i_base[:pos_j] + [j] + seq_i_base[pos_j:]
+                rep_i = repack_seq([(p, 0.0) for p in cand_i])
+                if rep_i is None:
+                    continue
+                cand_seqs = {r: loads[r][:] for r in loads}
+                cand_seqs[ri] = rep_i
+                cand_seqs[rj] = rep_j
+                sched = schedule_from_seqs(cand_seqs)
+                if sched is None:
+                    continue
+                val = score(sched)
+                key = (val, pos_i, pos_j)
+                if best is None or key < best[0]:
+                    best = (key, sched)
+        return None if best is None else best[1]
+
+    def local_search(schedule):
+        if schedule is None:
+            return None
+        best = schedule
+        best_val = score(best)
+        rounds = 0
+        while rounds < 6 and left() > 0.03:
+            rounds += 1
+            improved = False
+            ranked = sorted(range(1, n + 1), key=lambda i: penalty(i, best[i]["landing_time"]), reverse=True)
+            # relocation
+            for pid in ranked[: min(n, 14)]:
+                if left() <= 0.03:
+                    break
+                cur_r = int(best[pid]["runway"])
+                for rr in range(1, R + 1):
+                    if rr == cur_r:
+                        continue
+                    cand = move_plane(best, pid, rr)
+                    if cand is not None:
+                        v = score(cand)
+                        if v + 1e-12 < best_val:
+                            best, best_val = cand, v
+                            improved = True
+                            break
+                if improved:
+                    break
+            if improved:
+                continue
+            # swap
+            pool = ranked[: min(n, 16)]
+            for a in range(len(pool)):
+                if left() <= 0.03:
+                    break
+                i = pool[a]
+                for b in range(a + 1, len(pool)):
+                    j = pool[b]
+                    if best[i]["runway"] == best[j]["runway"]:
+                        continue
+                    cand = swap_planes(best, i, j)
+                    if cand is not None:
+                        v = score(cand)
+                        if v + 1e-12 < best_val:
+                            best, best_val = cand, v
+                            improved = True
+                            break
+                if improved:
+                    break
+            if improved:
+                continue
+            # small randomized restart around current runway assignment
+            if left() > 0.05:
+                loads = runway_loads(best)
+                for rr in loads:
+                    loads[rr].sort(key=lambda x: (x[1], x[0]))
+                flat = []
+                for rr in loads:
+                    flat.extend([p for p, _ in loads[rr]])
+                rng.shuffle(flat)
+                cand = construct_order(flat)
+                if cand is not None:
+                    v = score(cand)
+                    if v + 1e-12 < best_val:
+                        best, best_val = cand, v
+                        improved = True
+        return best
+
+    best = None
+    best_val = math.inf
+
+    # Try internal constructions first
+    for order in candidate_orders():
+        if left() <= 0.05:
+            break
+        cand = construct_order(order)
+        if cand is not None:
+            v = score(cand)
+            if v < best_val:
+                best, best_val = cand, v
+
+    # Tool constructors as fallback diversification
+    if left() > 0.05:
+        for name in ("greedy_target_time_construct", "construct_by_appearance_order"):
+            fn = tools.get(name)
+            if fn is None:
+                continue
+            try:
+                cand = fn()
+                if isinstance(cand, dict):
+                    sched = cand.get("schedule", cand)
+                    if isinstance(sched, dict) and validate(sched):
+                        v = score(sched)
+                        if v < best_val:
+                            best, best_val = sched, v
+            except Exception:
+                pass
+
+    # If still missing, try exact tool briefly
+    if best is None and left() > 0.08:
+        fn = tools.get("ilp_aircraft_landing")
+        if fn is not None:
+            try:
+                cand = fn(time_limit_s=min(2.0, max(0.05, left() * 0.8)))
+                if isinstance(cand, dict):
+                    sched = cand.get("schedule", cand)
+                    if isinstance(sched, dict) and validate(sched):
+                        best = sched
+                        best_val = score(best)
+            except Exception:
+                pass
+
+    if best is None:
+        best = greedy_earliest()
+
+    if best is None:
+        # Absolute last resort: syntactically valid but likely infeasible; prioritize feasibility
+        best = {}
+        for i in range(1, n + 1):
+            _, lo, tg, hi, _, _ = info(i)
+            best[i] = {"landing_time": float(min(max(tg, lo), hi)), "runway": 1}
+
+    if not validate(best):
+        # Repair by more conservative constructions
+        ids = list(range(1, n + 1))
+        ids.sort(key=lambda i: (info(i)[1], info(i)[2], i))
+        cand = construct_order(ids)
+        if cand is not None and validate(cand):
+            best = cand
+        else:
+            # try target-based with a different ordering
+            ids.sort(key=lambda i: (info(i)[2], info(i)[3], i))
+            cand = construct_order(ids)
+            if cand is not None and validate(cand):
+                best = cand
+
+    if validate(best) and left() > 0.03:
+        improved = local_search(best)
+        if improved is not None and validate(improved):
+            if score(improved) <= score(best) + 1e-12:
+                best = improved
+
+    # Final guarantee: produce a feasible schedule if possible via a simple exact-insertion rebuild
+    if not validate(best):
+        for order in candidate_orders():
+            if left() <= 0.03:
+                break
+            cand = construct_order(order)
+            if cand is not None and validate(cand):
+                best = cand
+                break
+
+    # As a last fallback, ensure required dict shape
+    if not isinstance(best, dict) or len(best) != n:
+        best = {}
+        for i in range(1, n + 1):
+            _, lo, tg, hi, _, _ = info(i)
+            best[i] = {"landing_time": float(min(max(tg, lo), hi)), "runway": 1}
+
+    out = {"schedule": {}}
+    for i in range(1, n + 1):
+        e = best[i]
+        out["schedule"][i] = {"landing_time": float(e["landing_time"]), "runway": int(e["runway"])}
+    return out
+```

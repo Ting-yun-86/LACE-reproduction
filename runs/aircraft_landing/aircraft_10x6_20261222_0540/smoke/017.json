@@ -1,0 +1,11 @@
+{
+  "digest": "c36c51f0c6f5b960038fa233c68e5c75742a2228419adab6fee44c673807945e",
+  "cost": 10000000000.0,
+  "info": {
+    "status": "infeasible",
+    "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 1 lands at 129.0 and Plane 9 at 135.0 (required gap: 15.0).",
+    "elapsed": 0.0004994869232177734,
+    "wall_s": 0.219
+  },
+  "call": 21
+}

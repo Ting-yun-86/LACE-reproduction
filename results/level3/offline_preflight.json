@@ -1,0 +1,185 @@
+{
+  "mode": "offline_shipped_portfolio_only",
+  "generated": false,
+  "time_budget_seconds": 6,
+  "development_paths": [
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland1.txt",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland1.txt::1",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland1.txt::2"
+  ],
+  "pool": [
+    "heuristic_01",
+    "heuristic_02",
+    "heuristic_03",
+    "heuristic_04",
+    "heuristic_05",
+    "heuristic_06"
+  ],
+  "development_penalties": [
+    [
+      1210.0,
+      1210.0,
+      700.0,
+      1210.0,
+      1150.0,
+      1210.0
+    ],
+    [
+      120.0,
+      120.0,
+      90.0,
+      120.0,
+      120.0,
+      120.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "development_details": [
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.0015010833740234375
+      },
+      {
+        "status": "ok",
+        "elapsed": 4.200086355209351
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.4122624397277832
+      },
+      {
+        "status": "ok",
+        "elapsed": 5.4001617431640625
+      },
+      {
+        "status": "ok",
+        "elapsed": 5.520276784896851
+      },
+      {
+        "status": "ok",
+        "elapsed": 5.40045952796936
+      }
+    ],
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.0015006065368652344
+      },
+      {
+        "status": "ok",
+        "elapsed": 4.200345993041992
+      },
+      {
+        "status": "ok",
+        "elapsed": 1.4700076580047607
+      },
+      {
+        "status": "ok",
+        "elapsed": 5.400388479232788
+      },
+      {
+        "status": "ok",
+        "elapsed": 5.5201051235198975
+      },
+      {
+        "status": "ok",
+        "elapsed": 5.4000372886657715
+      }
+    ],
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.0014986991882324219
+      },
+      {
+        "status": "ok",
+        "elapsed": 4.200801610946655
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.6917862892150879
+      },
+      {
+        "status": "ok",
+        "elapsed": 5.400567531585693
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.0004992485046386719
+      },
+      {
+        "status": "ok",
+        "elapsed": 5.400447368621826
+      }
+    ]
+  ],
+  "selected": [
+    "heuristic_01",
+    "heuristic_03",
+    "heuristic_04"
+  ],
+  "best_rank_sum": 3,
+  "development_cpi": 263.3333333333333,
+  "test": {
+    "F_test": [
+      [
+        2030.0,
+        1480.0,
+        2030.0
+      ],
+      [
+        210.0,
+        210.0,
+        210.0
+      ]
+    ],
+    "infos": [
+      [
+        {
+          "status": "ok",
+          "elapsed": 0.00850224494934082
+        },
+        {
+          "status": "ok",
+          "elapsed": 1.0582356452941895
+        },
+        {
+          "status": "ok",
+          "elapsed": 5.400292873382568
+        }
+      ],
+      [
+        {
+          "status": "ok",
+          "elapsed": 0.008503437042236328
+        },
+        {
+          "status": "ok",
+          "elapsed": 5.700155735015869
+        },
+        {
+          "status": "ok",
+          "elapsed": 5.40015172958374
+        }
+      ]
+    ],
+    "cpi_test": 845.0,
+    "per_instance_best": [
+      1480.0,
+      210.0
+    ],
+    "instance_paths": [
+      "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland2.txt",
+      "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland2.txt::1"
+    ]
+  },
+  "feasible_test_cases": 2
+}

@@ -1,0 +1,135 @@
+{
+  "key": "70c76a13b3f2365f527c6a2e02b3d64cd7a76a221f1d0b632219668253248e33",
+  "rows": [
+    [
+      1180.0,
+      {
+        "status": "ok",
+        "elapsed": 6.178384065628052,
+        "wall_s": 6.469
+      }
+    ],
+    [
+      440.0,
+      {
+        "status": "ok",
+        "elapsed": 6.201451301574707,
+        "wall_s": 6.5
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 4.775311708450317,
+        "wall_s": 5.062
+      }
+    ],
+    [
+      24442.0,
+      {
+        "status": "ok",
+        "elapsed": 0.16918563842773438,
+        "wall_s": 0.437
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: NameError: name 'math' is not defined",
+        "elapsed": 6.195236682891846,
+        "wall_s": 6.453
+      }
+    ],
+    [
+      413.0,
+      {
+        "status": "ok",
+        "elapsed": 6.2376344203948975,
+        "wall_s": 6.531
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: NameError: name 'math' is not defined",
+        "elapsed": 0.0030286312103271484,
+        "wall_s": 0.281
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: NameError: name 'math' is not defined",
+        "elapsed": 0.0015034675598144531,
+        "wall_s": 0.281
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: NameError: name 'math' is not defined",
+        "elapsed": 0.0030167102813720703,
+        "wall_s": 0.266
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: NameError: name 'math' is not defined",
+        "elapsed": 0.0030126571655273438,
+        "wall_s": 0.266
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: NameError: name 'math' is not defined",
+        "elapsed": 0.002003192901611328,
+        "wall_s": 0.281
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: NameError: name 'math' is not defined",
+        "elapsed": 0.010535240173339844,
+        "wall_s": 0.297
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: NameError: name 'math' is not defined",
+        "elapsed": 0.011031627655029297,
+        "wall_s": 0.281
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: NameError: name 'math' is not defined",
+        "elapsed": 0.008871078491210938,
+        "wall_s": 0.282
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: NameError: name 'math' is not defined",
+        "elapsed": 0.009527921676635742,
+        "wall_s": 0.265
+      }
+    ]
+  ]
+}

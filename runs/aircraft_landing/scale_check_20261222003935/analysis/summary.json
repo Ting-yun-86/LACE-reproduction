@@ -1,0 +1,115 @@
+{
+  "config": {
+    "mock": true,
+    "seed": 42,
+    "portfolio": 2,
+    "iterations": 1,
+    "budget": 2,
+    "engine": "fixture",
+    "workers": 3,
+    "cap": 140,
+    "repository": "d772b74690075f641be8077e69748ec482e9febf",
+    "manifest_hash": "64cc41542ad0a0a97eb172cb0d48913a4e1788b2f3dc48ec765ddcf24f24477f"
+  },
+  "primary": {
+    "utc": "2026-12-22T05:39:38+00:00",
+    "dev_cpi": 665.0,
+    "test_cpi": 1220.0,
+    "batches": 6,
+    "smoke": 5,
+    "requests": 4
+  },
+  "initial_dev": {
+    "cpi": 665.0,
+    "valid": 2,
+    "uncovered": 0,
+    "valid_only": 665.0,
+    "best_single": "H01",
+    "best_single_cpi": 665.0,
+    "gain_vs_best": 0.0
+  },
+  "initial_test": {
+    "cpi": 1220.0,
+    "valid": 1,
+    "uncovered": 0,
+    "valid_only": 1220.0,
+    "best_single": "H01",
+    "best_single_cpi": 1220.0,
+    "gain_vs_best": 0.0
+  },
+  "final_dev": {
+    "cpi": 665.0,
+    "valid": 2,
+    "uncovered": 0,
+    "valid_only": 665.0,
+    "best_single": "H01",
+    "best_single_cpi": 665.0,
+    "gain_vs_best": 0.0
+  },
+  "final_test": {
+    "cpi": 1220.0,
+    "valid": 1,
+    "uncovered": 0,
+    "valid_only": 1220.0,
+    "best_single": "H01",
+    "best_single_cpi": 1220.0,
+    "gain_vs_best": 0.0,
+    "fixed_id": "H01",
+    "fixed_cpi": 1220.0,
+    "fixed_gain": 0.0,
+    "fixed_improved_cases": 0,
+    "fixed_feasible": 1,
+    "oracle_id": "H01",
+    "oracle_cpi": 1220.0,
+    "oracle_gain": 0.0,
+    "oracle_improved_cases": 0,
+    "oracle_feasible": 1
+  },
+  "dev_gain": 0.0,
+  "test_gain": 0.0,
+  "min_test_size": {
+    "k": 1,
+    "selected_on_dev": "H01",
+    "dev_cpi": 665.0,
+    "test_of_dev_choice": 1220.0,
+    "test_oracle": "H01",
+    "test_oracle_cpi": 1220.0
+  },
+  "min_dev_size": {
+    "k": 1,
+    "selected_on_dev": "H01",
+    "dev_cpi": 665.0,
+    "test_of_dev_choice": 1220.0,
+    "test_oracle": "H01",
+    "test_oracle_cpi": 1220.0
+  },
+  "unique_candidates": 4,
+  "distinct_chosen": 2,
+  "operator_counts": {
+    "O1": 1,
+    "O2": 0,
+    "O3": 0,
+    "O4": 1,
+    "O5": 0,
+    "O6": 0,
+    "O7": 0
+  },
+  "discarded": 0,
+  "test_cases_unique_best": 0,
+  "test_contributors": 0,
+  "test_files_shared": [],
+  "statuses": {
+    "ok": 10
+  },
+  "eval_pairs": 10,
+  "ok_over_budget": 0,
+  "calls": 0,
+  "failed_calls": 0,
+  "efforts": {},
+  "model_versions": {},
+  "estimated_usd": 0.0,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "cached_tokens": 0,
+  "reasoning_tokens": 0
+}

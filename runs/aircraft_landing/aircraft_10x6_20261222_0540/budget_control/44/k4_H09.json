@@ -1,0 +1,128 @@
+{
+  "key": "0735a8897d1744bd22c0d7660591f1624a76a15dd1f5c13a8847947691213053",
+  "rows": [
+    [
+      720.0,
+      {
+        "status": "ok",
+        "elapsed": 0.6620650291442871,
+        "wall_s": 0.953
+      }
+    ],
+    [
+      240.0,
+      {
+        "status": "ok",
+        "elapsed": 0.44993138313293457,
+        "wall_s": 0.734
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 0.2940175533294678,
+        "wall_s": 0.562
+      }
+    ],
+    [
+      24442.0,
+      {
+        "status": "ok",
+        "elapsed": 0.04123044013977051,
+        "wall_s": 0.313
+      }
+    ],
+    [
+      589.0,
+      {
+        "status": "ok",
+        "elapsed": 0.24199700355529785,
+        "wall_s": 0.5
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 0.11379075050354004,
+        "wall_s": 0.406
+      }
+    ],
+    [
+      2136.0,
+      {
+        "status": "ok",
+        "elapsed": 0.12131309509277344,
+        "wall_s": 0.406
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 0.16211199760437012,
+        "wall_s": 0.422
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 6 lands at 95.0 and Plane 4 at 103.0 (required gap: 15.0).",
+        "elapsed": 2.4118423461914062,
+        "wall_s": 2.688
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "timeout",
+        "elapsed": 3.834374189376831,
+        "instance_path": "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland8.txt::1",
+        "wall_s": 4.094
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 2.988691806793213,
+        "wall_s": 3.281
+      }
+    ],
+    [
+      11113.09,
+      {
+        "status": "ok",
+        "elapsed": 1.9552230834960938,
+        "wall_s": 2.25
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "timeout",
+        "elapsed": 4.251872539520264,
+        "instance_path": "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland9.txt::1",
+        "wall_s": 4.516
+      }
+    ],
+    [
+      89.08000000000001,
+      {
+        "status": "ok",
+        "elapsed": 2.6088669300079346,
+        "wall_s": 2.875
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 2.8464317321777344,
+        "wall_s": 3.109
+      }
+    ]
+  ]
+}

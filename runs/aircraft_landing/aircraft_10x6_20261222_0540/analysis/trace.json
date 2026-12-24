@@ -1,0 +1,42 @@
+{
+  "train_size": 34,
+  "test_size": 15,
+  "common": 30,
+  "dev_best_all_id": "A49",
+  "dev_best_all": 5146.694411764705,
+  "dev_best_retained": true,
+  "train_best_selected": [
+    "A01",
+    "A03",
+    "A08",
+    "A13",
+    "A15",
+    "A25",
+    "A33",
+    "A41",
+    "A49",
+    "A63"
+  ],
+  "main_dev_evaluations": 2380,
+  "main_test_evaluations": 150,
+  "selected_train_cover": [
+    30,
+    34,
+    34,
+    34,
+    34,
+    34,
+    34
+  ],
+  "strict_train_cover": [
+    29,
+    34,
+    34,
+    34,
+    34,
+    34,
+    34
+  ],
+  "unaccepted_attempts": 0,
+  "unique_programs": 70
+}

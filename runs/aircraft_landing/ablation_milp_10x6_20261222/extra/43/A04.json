@@ -1,0 +1,128 @@
+{
+  "key": "41883313d01870c05c27e14d43a98e8a27685bc1bf2a492803008abb43c4e2e7",
+  "rows": [
+    [
+      6590.0,
+      {
+        "status": "ok",
+        "elapsed": 10.128988265991211,
+        "wall_s": 10.422
+      }
+    ],
+    [
+      6410.0,
+      {
+        "status": "ok",
+        "elapsed": 10.159480094909668,
+        "wall_s": 10.438
+      }
+    ],
+    [
+      5930.0,
+      {
+        "status": "ok",
+        "elapsed": 4.598292350769043,
+        "wall_s": 4.891
+      }
+    ],
+    [
+      24442.0,
+      {
+        "status": "ok",
+        "elapsed": 0.1765153408050537,
+        "wall_s": 0.453
+      }
+    ],
+    [
+      882.0,
+      {
+        "status": "ok",
+        "elapsed": 10.10601258277893,
+        "wall_s": 10.391
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 10.191621780395508,
+        "wall_s": 10.469
+      }
+    ],
+    [
+      1550.0,
+      {
+        "status": "ok",
+        "elapsed": 1.2266960144042969,
+        "wall_s": 1.516
+      }
+    ],
+    [
+      3974.0,
+      {
+        "status": "ok",
+        "elapsed": 8.642040729522705,
+        "wall_s": 8.906
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 9 lands at 132.0 and Plane 3 at 138.0 (required gap: 8.0).",
+        "elapsed": 5.207783460617065,
+        "wall_s": 5.485
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 2: Plane 9 lands at 141.0 and Plane 3 at 147.0 (required gap: 8.0).",
+        "elapsed": 10.309548616409302,
+        "wall_s": 10.594
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 3: Plane 9 lands at 135.0 and Plane 3 at 141.0 (required gap: 8.0).",
+        "elapsed": 10.272666454315186,
+        "wall_s": 10.563
+      }
+    ],
+    [
+      22968.990000000005,
+      {
+        "status": "ok",
+        "elapsed": 10.614777326583862,
+        "wall_s": 10.922
+      }
+    ],
+    [
+      22158.890000000007,
+      {
+        "status": "ok",
+        "elapsed": 10.53554892539978,
+        "wall_s": 10.812
+      }
+    ],
+    [
+      22944.740000000005,
+      {
+        "status": "ok",
+        "elapsed": 10.867328405380249,
+        "wall_s": 11.156
+      }
+    ],
+    [
+      22046.940000000006,
+      {
+        "status": "ok",
+        "elapsed": 10.938068389892578,
+        "wall_s": 11.234
+      }
+    ]
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "key": "f672fd9cfea58d37c7212c24b38193e42db393061f0e9053d88269aa2b6faef2",
+  "rows": [
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.7373647689819336,
+        "wall_s": 2.016
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.741370677947998,
+        "wall_s": 2.016
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.7554020881652832,
+        "wall_s": 2.031
+      }
+    ],
+    [
+      24442.0,
+      {
+        "status": "ok",
+        "elapsed": 0.18323063850402832,
+        "wall_s": 0.437
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.765955924987793,
+        "wall_s": 2.032
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.8094933032989502,
+        "wall_s": 2.078
+      }
+    ],
+    [
+      1550.0,
+      {
+        "status": "ok",
+        "elapsed": 1.3391098976135254,
+        "wall_s": 1.625
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.9159126281738281,
+        "wall_s": 2.187
+      }
+    ],
+    [
+      4110.0,
+      {
+        "status": "ok",
+        "elapsed": 1.884065866470337,
+        "wall_s": 2.156
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.9072747230529785,
+        "wall_s": 2.188
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 2.0829522609710693,
+        "wall_s": 2.359
+      }
+    ],
+    [
+      14265.890000000003,
+      {
+        "status": "ok",
+        "elapsed": 3.0370192527770996,
+        "wall_s": 3.328
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 4.789337396621704,
+        "wall_s": 5.062
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 8.137885093688965,
+        "wall_s": 8.422
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 10.04986047744751,
+        "wall_s": 10.359
+      }
+    ]
+  ]
+}

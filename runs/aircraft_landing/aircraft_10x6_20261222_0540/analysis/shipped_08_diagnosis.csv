@@ -1,0 +1,11 @@
+﻿file,case_idx,status,original_best,diagnostic_cost,diagnostic_best
+airland6.txt,1,ok,554.0,852.0,554.0
+airland7.txt,0,ok,3974.0,3974.0,3974.0
+airland7.txt,1,ok,0.0,0.0,0.0
+airland8.txt,0,ok,3780.0,4110.0,3780.0
+airland8.txt,1,ok,160.0,200.0,160.0
+airland8.txt,2,ok,0.0,0.0,0.0
+airland9.txt,0,ok,12801.46,14265.890000000003,12801.46
+airland9.txt,1,ok,520.5799999999999,617.14,520.5799999999999
+airland9.txt,2,ok,88.72,88.72,88.72
+airland9.txt,3,ok,0.0,0.0,0.0

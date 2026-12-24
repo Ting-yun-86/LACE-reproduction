@@ -1,0 +1,28 @@
+{
+  "A52": {
+    "n": 10,
+    "ok": 10,
+    "matching": 5,
+    "within_10s": 10,
+    "scores": {
+      "1950.0": 4,
+      "3375.0": 1,
+      "2985.0": 5
+    },
+    "mean_elapsed": 1.8769942760467528,
+    "vs_rank_better": 9,
+    "vs_rank_equal": 0,
+    "vs_rank_worse": 1
+  },
+  "A54": {
+    "n": 10,
+    "ok": 10,
+    "matching": 1,
+    "within_10s": 1,
+    "scores": {
+      "7080.61": 9,
+      "7505.45": 1
+    },
+    "mean_elapsed": 10.079618692398071
+  }
+}

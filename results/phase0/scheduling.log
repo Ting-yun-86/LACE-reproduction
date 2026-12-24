@@ -1,0 +1,8 @@
+aircraft_landing                            49/49 cases in 13 files
+common_due_date_scheduling                  70/70 cases in 7 files
+crew_scheduling                             34/34 cases in 9 files
+flow_shop_scheduling                       120/120 cases in 12 files
+hybrid_reentrant_shop_scheduling          1350/1350 cases in 27 files
+job_shop_scheduling                         80/80 cases in 8 files
+open_shop_scheduling                        60/60 cases in 6 files
+Scheduling: 7 problems, 1763/1763 cases verified.

@@ -1,0 +1,30 @@
+{
+  "iteration": 1,
+  "elapsed_s": 58.78229641914368,
+  "cpi": 263.3333333333333,
+  "op_usage": {
+    "O1": 1,
+    "O2": 0,
+    "O3": 0,
+    "O4": 2,
+    "O5": 0
+  },
+  "op_success": {
+    "O1": 1,
+    "O2": 0,
+    "O3": 0,
+    "O4": 2,
+    "O5": 0
+  },
+  "repair_stats": {
+    "o6_calls": 1,
+    "o7_calls": 0
+  },
+  "discarded": 0,
+  "selected_indices_in_pool": [
+    0,
+    2,
+    4
+  ],
+  "new_count_from_pool": 1
+}

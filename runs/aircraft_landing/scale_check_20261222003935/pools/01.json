@@ -1,0 +1,25 @@
+{
+  "F": [
+    [
+      1210.0,
+      1210.0,
+      1210.0,
+      1210.0
+    ],
+    [
+      120.0,
+      120.0,
+      120.0,
+      120.0
+    ]
+  ],
+  "selected": [
+    0,
+    1
+  ],
+  "new_codes": [
+    "# fixture 3\ndef solve(instance, tools, time_limit_s):\n    return {'schedule': tools['greedy_target_time_construct']()}",
+    "# fixture 4\ndef solve(instance, tools, time_limit_s):\n    return {'schedule': tools['greedy_target_time_construct']()}"
+  ],
+  "utc": "2026-12-22T05:39:38+00:00"
+}

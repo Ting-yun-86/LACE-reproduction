@@ -1,0 +1,196 @@
+{
+  "job": {
+    "row": 6,
+    "file": "airland7.txt",
+    "case_idx": 0,
+    "member": "A25",
+    "hash": "a9417d4982dbac8d2cd1af9e4b74d3524ebaf6db571db0dc2219cdd4beb84122",
+    "expected": 3974.0,
+    "rules": [
+      "top_mean"
+    ],
+    "original_elapsed": 0.010015726089477539
+  },
+  "result": 3974.0,
+  "status": "ok",
+  "schedule": {
+    "1": {
+      "landing_time": 0.0,
+      "runway": 1
+    },
+    "2": {
+      "landing_time": 137.0,
+      "runway": 1
+    },
+    "3": {
+      "landing_time": 337.0,
+      "runway": 1
+    },
+    "4": {
+      "landing_time": 417.0,
+      "runway": 1
+    },
+    "5": {
+      "landing_time": 497.0,
+      "runway": 1
+    },
+    "6": {
+      "landing_time": 569.0,
+      "runway": 1
+    },
+    "7": {
+      "landing_time": 665.0,
+      "runway": 1
+    },
+    "8": {
+      "landing_time": 761.0,
+      "runway": 1
+    },
+    "9": {
+      "landing_time": 961.0,
+      "runway": 1
+    },
+    "10": {
+      "landing_time": 1033.0,
+      "runway": 1
+    },
+    "11": {
+      "landing_time": 1233.0,
+      "runway": 1
+    },
+    "12": {
+      "landing_time": 1305.0,
+      "runway": 1
+    },
+    "13": {
+      "landing_time": 1505.0,
+      "runway": 1
+    },
+    "14": {
+      "landing_time": 1585.0,
+      "runway": 1
+    },
+    "15": {
+      "landing_time": 1657.0,
+      "runway": 1
+    },
+    "16": {
+      "landing_time": 1857.0,
+      "runway": 1
+    },
+    "17": {
+      "landing_time": 1937.0,
+      "runway": 1
+    },
+    "18": {
+      "landing_time": 2009.0,
+      "runway": 1
+    },
+    "19": {
+      "landing_time": 2209.0,
+      "runway": 1
+    },
+    "20": {
+      "landing_time": 2289.0,
+      "runway": 1
+    },
+    "21": {
+      "landing_time": 2361.0,
+      "runway": 1
+    },
+    "22": {
+      "landing_time": 2457.0,
+      "runway": 1
+    },
+    "23": {
+      "landing_time": 2657.0,
+      "runway": 1
+    },
+    "24": {
+      "landing_time": 2729.0,
+      "runway": 1
+    },
+    "25": {
+      "landing_time": 2929.0,
+      "runway": 1
+    },
+    "26": {
+      "landing_time": 3009.0,
+      "runway": 1
+    },
+    "27": {
+      "landing_time": 3089.0,
+      "runway": 1
+    },
+    "28": {
+      "landing_time": 3169.0,
+      "runway": 1
+    },
+    "29": {
+      "landing_time": 3241.0,
+      "runway": 1
+    },
+    "30": {
+      "landing_time": 3337.0,
+      "runway": 1
+    },
+    "31": {
+      "landing_time": 3537.0,
+      "runway": 1
+    },
+    "32": {
+      "landing_time": 3609.0,
+      "runway": 1
+    },
+    "33": {
+      "landing_time": 3809.0,
+      "runway": 1
+    },
+    "34": {
+      "landing_time": 3881.0,
+      "runway": 1
+    },
+    "35": {
+      "landing_time": 3977.0,
+      "runway": 1
+    },
+    "36": {
+      "landing_time": 4177.0,
+      "runway": 1
+    },
+    "37": {
+      "landing_time": 4257.0,
+      "runway": 1
+    },
+    "38": {
+      "landing_time": 4337.0,
+      "runway": 1
+    },
+    "39": {
+      "landing_time": 4409.0,
+      "runway": 1
+    },
+    "40": {
+      "landing_time": 4505.0,
+      "runway": 1
+    },
+    "41": {
+      "landing_time": 4601.0,
+      "runway": 1
+    },
+    "42": {
+      "landing_time": 4697.0,
+      "runway": 1
+    },
+    "43": {
+      "landing_time": 4793.0,
+      "runway": 1
+    },
+    "44": {
+      "landing_time": 4993.0,
+      "runway": 1
+    }
+  },
+  "elapsed": 0.00550079345703125,
+  "matched": true
+}

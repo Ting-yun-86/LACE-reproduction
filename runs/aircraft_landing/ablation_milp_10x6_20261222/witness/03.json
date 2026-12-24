@@ -1,0 +1,103 @@
+{
+  "job": {
+    "row": 1,
+    "file": "airland5.txt",
+    "case_idx": 2,
+    "member": "A08",
+    "hash": "9945e5e04097c25854ba4ac0ab6cb1edf8349abdc9e76ce2973982a178179bd7",
+    "expected": 170.0,
+    "rules": [
+      "rank_milp",
+      "favg",
+      "greedy_rank",
+      "top_mean"
+    ],
+    "original_elapsed": 0.03058648109436035
+  },
+  "result": 170.0,
+  "status": "ok",
+  "schedule": {
+    "1": {
+      "landing_time": 147.0,
+      "runway": 3
+    },
+    "2": {
+      "landing_time": 246.0,
+      "runway": 3
+    },
+    "3": {
+      "landing_time": 90.0,
+      "runway": 1
+    },
+    "4": {
+      "landing_time": 94.0,
+      "runway": 2
+    },
+    "5": {
+      "landing_time": 105.0,
+      "runway": 2
+    },
+    "6": {
+      "landing_time": 112.0,
+      "runway": 3
+    },
+    "7": {
+      "landing_time": 113.0,
+      "runway": 2
+    },
+    "8": {
+      "landing_time": 111.0,
+      "runway": 1
+    },
+    "9": {
+      "landing_time": 119.0,
+      "runway": 1
+    },
+    "10": {
+      "landing_time": 137.0,
+      "runway": 1
+    },
+    "11": {
+      "landing_time": 307.0,
+      "runway": 3
+    },
+    "12": {
+      "landing_time": 280.0,
+      "runway": 3
+    },
+    "13": {
+      "landing_time": 161.0,
+      "runway": 2
+    },
+    "14": {
+      "landing_time": 151.0,
+      "runway": 1
+    },
+    "15": {
+      "landing_time": 301.0,
+      "runway": 3
+    },
+    "16": {
+      "landing_time": 393.0,
+      "runway": 3
+    },
+    "17": {
+      "landing_time": 159.0,
+      "runway": 1
+    },
+    "18": {
+      "landing_time": 162.0,
+      "runway": 3
+    },
+    "19": {
+      "landing_time": 153.0,
+      "runway": 2
+    },
+    "20": {
+      "landing_time": 182.0,
+      "runway": 3
+    }
+  },
+  "elapsed": 0.0260159969329834,
+  "matched": true
+}

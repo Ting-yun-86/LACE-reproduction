@@ -1,0 +1,1 @@
+2026-12-21 22:05:06,811 ERROR   run_lace :: No API key. Set OPENROUTER_API_KEY or pass --api-key. (To only evaluate the shipped portfolio, use scripts/evaluate_portfolio.py.)

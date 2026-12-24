@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Aircraft Landing · LACE 10 × 6 实验</title>
+<style>
+:root{--ink:#142e43;--muted:#425e70;--teal:#006c5c;--blue:#235aae;--line:#cedde2;--soft:#eef6f5;--warm:#a4450c;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1100px,90%);margin-inline:auto}
+header{padding:2.25rem 0 1.9rem;border-bottom:3px solid var(--ink)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.89rem;font-weight:650;color:var(--teal);letter-spacing:.045em}
+h1{font-size:clamp(1.9rem,4.4vw,3.35rem);letter-spacing:-.03em;line-height:1.22;margin:1.45rem 0 .8rem}
+header p{margin:0;font-size:clamp(1rem,1.65vw,1.25rem);max-width:54em}
+p{margin:.5rem 0 .85rem;max-width:59em}
+section{padding:2rem 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(1.32rem,2.2vw,1.68rem);line-height:1.4;margin:0 0 .8rem}
+h2 .n{color:var(--teal);font-weight:650;margin-right:.65em;font-size:.88em}
+h3{font-size:1.1rem;margin:1.2rem 0 .5rem}
+.note,small,footer{font-size:.9rem;color:var(--muted)}
+.callout{border-left:4px solid var(--teal);padding:.65rem 1rem;margin:1.2rem 0;background:var(--soft);max-width:none}
+.callout strong,.pos{color:var(--teal)}
+.cost{color:var(--warm);font-weight:650}
+figure{margin:1rem 0 .85rem}
+figure img{display:block;width:100%;height:auto}
+summary{cursor:pointer;font-weight:600;color:var(--blue);padding:.65rem 0}
+details{margin-top:.6rem;border-top:1px solid var(--line)}
+details>p{margin:.35em 0 .85em}
+.scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+table{width:100%;border-collapse:collapse;font-size:.94rem;white-space:nowrap;text-align:right;margin:.4rem 0 .8rem}
+caption{text-align:left;color:var(--muted);font-size:.88rem;white-space:normal}
+td,th{padding:.48rem .7rem;border-bottom:1px solid #dee7eb}
+th{font-weight:600}
+thead th{color:var(--muted);background:#f1f6f8}
+th:first-child,td:first-child{text-align:left}
+tr.em{background:#edf8f5}
+.changed{background:#fff6ed}
+button,select,.opt{font:inherit;font-size:.93rem;color:var(--ink);border:1px solid #8da5b0;background:white;border-radius:5px;min-height:44px;padding:.52rem .82rem;cursor:pointer}
+button:hover,select:hover,.opt:hover{border-color:var(--teal);background:#f2f8f7}
+button:active{background:#e0f2ee}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+fieldset{border:0;margin:1rem 0;padding:0;min-inline-size:0}
+legend{font-size:.94rem;font-weight:600;padding:0 0 .5rem}
+.checks{display:grid;grid-template-columns:repeat(10,1fr);gap:7px}
+.opt{display:flex;gap:7px;align-items:center;justify-content:center;font-weight:600}
+.opt:has(input:checked){color:var(--teal);background:var(--soft);border-color:var(--teal)}
+input{accent-color:var(--teal);margin:0;width:16px;height:16px;flex-shrink:0}
+.opt:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
+.seed{margin-left:auto;display:flex;gap:.55rem;align-items:center;font-size:.95rem}
+.metrics{display:flex;flex-wrap:wrap;gap:1.25rem 2.45rem;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin:.8rem 0 1rem;padding:.75rem 0}
+.metrics span{color:var(--muted);display:block;font-size:.84rem}
+.metrics strong{font-size:1.48rem;line-height:1.5}
+.winners{text-align:left;white-space:normal;min-width:8em;max-width:17em;word-break:normal}
+[hidden]{display:none!important}
+footer{padding:1.3rem 0 3rem}
+code{overflow-wrap:anywhere}
+@media (max-width:920px){.checks{grid-template-columns:repeat(5,1fr)}.seed{margin-left:0}}
+@media (max-width:600px){
+ body{font-size:15px}header{padding-top:1.3rem}section{padding:1.4rem 0}
+ .top{gap:.2rem;display:grid}.checks{grid-template-columns:repeat(3,1fr)}
+ .metrics{display:grid;grid-template-columns:1.42fr 1fr;gap:.65rem .35rem}
+ .metrics strong{font-size:1.12rem}.opt{padding:.45rem .35rem}
+ .scroll table{font-size:.85rem}td,th{padding:.43rem .42rem}
+ figure{overflow:auto}figure img{min-width:660px}
+ .phone{display:block}.actions button{flex:1 1 44%;padding:.45rem .25rem}
+ .actions .seed{width:100%;justify-content:space-between}select{min-width:7em}
+}
+@media (min-width:601px){.phone{display:none}}
+@media print{main,header,footer{width:100%}body{font-size:10pt}header,section{padding:.5rem 0}h1{font-size:22pt}
+ .actions,fieldset,.phone{display:none}.scroll,figure{overflow:visible}figure img{max-width:100%;min-width:0}
+ figure,tr,.metrics{break-inside:avoid}table{white-space:normal;font-size:9pt}td,th{padding:.25rem}
+ h2,h3,summary{break-after:avoid}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><span>LACE　/　AIRCRAFT LANDING</span><span>LEVEL 3　·　2026-12-22　·　离线实验报告</span></div>
+<h1>10 个算法，6 轮进化</h1>
+<p>最终组合在 15 个测试实例上全部找到可行解。测试 CPI 从 <b>3,002.131</b> 降至 <b class="pos">2,837.286</b>，比初始组合低 <b>5.49%</b>。第 2、3 轮测试表现最好，后续开发集上的改进没有完全转移到测试集。</p>
+</header>
+<main>
+<section>
+<h2><span class="n">01</span>开发集趋于平稳，测试集在第 2、3 轮达到最低点</h2>
+<p>每个实例取组合中最低的可行罚分，再对所有实例取平均，得到 CPI，越小越好。某个实例若没有可行解，则计入 100 亿罚分。开发集从第 1 轮起全部覆盖，此后 CPI 下降 15.55%。</p>
+<p class="phone note">小屏可在图表内横向滚动。下方表格列出每个数据点。</p>
+<figure tabindex="0" aria-label="开发集与测试集收敛曲线"><img src="@@CURVE@@" alt="开发集第 1 到 6 轮由 5848.595 降到 4939.098。测试集在第 2 和第 3 轮达到 2747.286，最终 2837.286。"></figure>
+<p class="callout"><strong>为什么测试 CPI 回升了 90 分？</strong> 第 2、3 轮在 airland8 的单跑道实例上分别由 A23、A34 得到 1,950 分。最终组合在这一例得 3,300 分，其余 14 例的最佳罚分保持不变。平均差额为 1,350 ÷ 15。</p>
+<details><summary>查看 7 个组合的数值与初始失败罚值</summary>
+<div class="scroll" tabindex="0"><table><caption>每行表示一轮结束时保留的组合。第 0 轮为初始化。</caption>
+<thead><tr><th>轮次</th><th>开发 CPI</th><th>开发覆盖</th><th>测试 CPI</th><th>测试覆盖</th><th>新增成员</th></tr></thead>
+<tbody>@@ROUNDS@@</tbody></table></div>
+<p class="note">开发集第 0 轮有 4 个 500 架飞机的实例未解。对所有轮次共同覆盖的 30 例比较，平均罚分从 3,651.280 降到 3,084.014。测试成绩均在搜索结束后计算，未参与组合选择。</p>
+<figure tabindex="0"><img src="@@FULL@@" alt="包含第 0 轮开发集惩罚的完整曲线，开发集使用对数纵轴。"></figure>
+</details>
+</section>
+<section>
+<h2><span class="n">02</span>七例有改进，两个单跑道实例贡献 94.81% 的收益</h2>
+<p>主测试中，最终组合的 CPI 比 10 个成员里测试平均罚分最低的 H07 低 <b>7.42%</b>。相对 H07，另外 8 例持平。移除下面两个实例后，剩余 13 例的相对改进为 0.47%。</p>
+<div class="scroll" tabindex="0"><table><caption>与 H07 相比的罚分减少量，外部种子 42</caption>
+<thead><tr><th>实例</th><th>飞机 / 跑道</th><th>H07</th><th>组合</th><th>减少量</th><th>达到最佳的成员</th></tr></thead>
+<tbody><tr><th>airland7 · 0</th><td>44 / 1</td><td>3,974</td><td>1,550</td><td class="pos">2,424</td><td>H04、H08</td></tr>
+<tr><th>airland8 · 0</th><td>50 / 1</td><td>4,110</td><td>3,300</td><td class="pos">810</td><td>H02</td></tr></tbody></table></div>
+<p>按开发集选出的最佳单算法 H09 在 airland8 单跑道上违反间隔约束，只覆盖 14 例。在共同可行的 14 例上，组合比 H09 低 2.17%。</p>
+<details><summary>展开主测试的 15 × 10 互补性热图</summary>
+<figure tabindex="0"><img src="@@HEAT@@" alt="主测试中 H02 和 H03 各有一例唯一最优，H09 有一例未解。星号标记唯一最优。"></figure>
+<p class="note">逐个移除 H02、H03 后，CPI 分别增加 20.667、1.654。其他成员单独移除时，仍有同伴取得相同分数。下方可试验同时移除多个成员。</p></details>
+</section>
+<section>
+<h2><span class="n">03</span>选择算法，检查每个实例失去了什么</h2>
+<p>在主测试上，最少 4 个成员能达到完整组合的成绩。按开发集选择的 5 个成员仅多 1.654 分。用测试结果挑出的组合仅用于事后分析。</p>
+<noscript><p>交互表格需要浏览器启用 JavaScript。上方热图和下方对照表可直接查看。</p></noscript>
+<div id="interactive" hidden>
+<div id="actions" class="actions">
+<button data-choice="full">全部 10 个</button><button data-choice="dev5">开发集选 5 个</button>
+<button data-choice="test4">事后选 4 个</button><button data-choice="dev1">仅 H09</button><button data-choice="test1">仅 H07</button>
+<label class="seed">复测种子<select id="seed"><option value="42">42 · 主测试</option><option value="43">43</option><option value="44">44</option></select></label>
+</div>
+<fieldset><legend>保留的成员，至少选择一个</legend><div id="checks" class="checks"></div></fieldset>
+<div aria-live="polite" aria-atomic="true"><div class="metrics">
+<div><span>所选组合 CPI</span><strong id="cpi"></strong></div><div><span>已解实例</span><strong id="valid"></strong></div>
+<div><span>相比完整组合多付的罚分均值</span><strong id="delta"></strong></div><div><span>变差的实例</span><strong id="lost"></strong></div>
+</div><p id="picks" class="note"></p></div>
+<div class="scroll" tabindex="0"><table id="cases"><caption>每个成员各有 10 秒名义预算。差额以同一种子下 10 个算法的逐例最佳分数为基准。</caption>
+<thead><tr><th>文件 · 索引</th><th>飞机 / 跑道</th><th>完整组合</th><th>所选组合</th><th>罚分增加</th><th class="winners">所选成员中达到最佳的算法</th></tr></thead>
+<tbody id="rows"></tbody></table></div></div>
+<details><summary>按开发集和测试集分别挑选子集，结果有什么差别？</summary>
+<figure tabindex="0"><img src="@@SIZE@@" alt="1,023 个非空子集的比较。测试集事后选择 4 个算法可达到完整组合结果，按开发集选择的 5 个算法接近完整组合。"></figure>
+<p class="note">开发集选出的最小无损组合有两组，按成员编号顺序取第一组。测试集事后最优的 4 成员组合共四组。所有预设都固定于种子 42，切换种子时成员不变。</p></details>
+</section>
+<section>
+<h2><span class="n">04</span>固定每个实例的总名义求解预算为 10 秒</h2>
+<p>主实验的 10 个算法各有 10 秒。为比较相同名义总预算下的表现，另将 10 秒在所选成员间均分。下表展示新的本地评估，成员选择保持不变。</p>
+<div class="scroll" tabindex="0"><table><caption>每个单元格为 15 个测试实例的 CPI。遇到未解实例时同时显示覆盖数。</caption>
+<thead><tr><th>组合</th><th>每成员秒数</th><th>种子 42</th><th>种子 43</th><th>种子 44</th></tr></thead>
+<tbody>@@CONTROL@@</tbody></table></div>
+<p class="callout">@@BUDGET_NOTE@@</p>
+<p class="note">官方评估器允许至 1.5 倍的求解时间，子进程还需要启动时间。等名义预算不能保证实测用时完全相等。交互表格使用主实验每个算法 10 秒的矩阵。</p>
+</section>
+<section>
+<h2><span class="n">05</span>用原始评价函数核对 15 份降落方案</h2>
+<p>@@VERIFY@@</p>
+<p>仓库随附算法 08 有 10 次因缺少 math 导入而失败。另在内存中补上该导入重试，10 例都获得可行解，随附组合的 CPI 保持不变。</p>
+<details><summary>查看与仓库随附组合的逐例对照</summary>
+<div class="scroll" tabindex="0"><table><caption>相同评估器、外部种子 42、每个成员 10 秒。正数表示本次组合减少的罚分。末列标明用来重新生成可行方案的成员。</caption>
+<thead><tr><th>文件 · 索引</th><th>仓库随附</th><th>本次组合</th><th>罚分减少</th><th>复核成员</th></tr></thead>
+<tbody>@@OFFICIAL@@</tbody></table></div></details>
+</section>
+<section>
+<h2><span class="n">06</span>如何解读这次复现</h2>
+<p>使用官方实例清单中的 34 个开发实例和 15 个测试实例。两个集合的文件与索引组合没有重复。airland5 的不同跑道配置跨越两组，剔除其测试实例后，完整组合在剩余 12 例上比 H07 低 7.33%。</p>
+<p>本次采用 OpenAI GPT-5.4 mini 和 CBC，保留官方进化、评估与选择逻辑。共生成 70 个不同候选，初始组合及 6 轮组合共包含 29 个不同程序。外部种子 43、44 仅复测固定的最终成员，部分代码自行设置随机种子。</p>
+<p>这是一轮搜索的结果。下一步适合按原始文件分组划分开发、验证与测试集，用验证集确定进化轮数和组合大小，再在未参与选择的实例上检验。</p>
+</section>
+</main>
+<footer>数据来自本机运行 aircraft_10x6_20261222_0540 · LACE d772b74 · 所有数据和图片已内嵌，本页离线运行。</footer>
+<script id="payload" type="application/json">@@PAYLOAD@@</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById('payload').textContent);
+const get=id=>document.getElementById(id);
+const format=(v,k=3)=>v.toLocaleString('en-US',{minimumFractionDigits:k,maximumFractionDigits:k});
+const cost=v=>Number.isInteger(v)?format(v,0):format(v,2);
+const ids=data.ids;
+const cut=1e10;
+function compute(mask,seed){
+  const active=ids.map((n,i)=>i).filter(i=>mask&(1<<i));
+  if(!active.length)throw new Error('empty mask');
+  const cases=data.matrices[seed].map(row=>{
+    const full=Math.min(...row), current=Math.min(...active.map(i=>row[i]));
+    const winners=active.filter(i=>row[i]<cut && Math.abs(row[i]-current)<1e-6).map(i=>ids[i]);
+    return {full,current,winners,diff:current-full};
+  });
+  return {cases,active,cpi:cases.reduce((s,r)=>s+r.current,0)/cases.length,
+    covered:cases.filter(r=>r.current<cut).length,delta:cases.reduce((s,r)=>s+r.diff,0)/cases.length,
+    worse:cases.filter(r=>r.diff>1e-6).length};
+}
+let mask=1023;
+const inputs=ids.map((id,i)=>{
+  const l=document.createElement('label'), box=document.createElement('input');
+  l.className='opt';box.type='checkbox';box.id=id;
+  box.addEventListener('change',()=>{mask^=1<<i;if(!mask)mask=1<<i;draw(true)});
+  l.append(box,document.createTextNode(id));get('checks').append(l);return box;
+});
+function draw(push){
+  const seed=get('seed').value;
+  const state=compute(mask,seed);
+  inputs.forEach((input,i)=>{input.checked=!!(mask&(1<<i));input.disabled=input.checked&&state.active.length===1});
+  get('cpi').textContent=format(state.cpi);
+  get('valid').textContent=state.covered+' / '+state.cases.length;
+  get('delta').textContent=format(state.delta);
+  get('lost').textContent=state.worse+' / '+state.cases.length;
+  get('picks').textContent='种子 '+seed+'　·　'+state.active.map(i=>ids[i]).join('、')+
+    (state.covered<state.cases.length?'　·　未解实例各计 100 亿罚分。':'');
+  get('rows').replaceChildren();
+  state.cases.forEach((r,i)=>{
+    const c=data.cases[i], tr=document.createElement('tr');
+    if(r.diff>1e-6)tr.className='changed';
+    [c[0],c[1]+' / '+c[2],cost(r.full),r.current<cut?cost(r.current):'未解',
+    r.current>=cut?'含失败罚值':r.diff>1e-6?'+'+cost(r.diff):'0',
+    r.winners.length===0?'无可行解':r.winners.length===state.active.length&&r.winners.length>1?'所选全部并列':r.winners.join('、')].forEach((val,j)=>{
+      const cell=document.createElement(j?'td':'th');cell.textContent=val;
+      if(!j)cell.scope='row';if(j===4&&r.diff>1e-6)cell.className='cost';if(j===5)cell.className='winners';tr.append(cell);
+    });
+    get('rows').append(tr);
+  });
+  if(push)location.hash='s='+seed+'&m='+mask;
+}
+function restore(){
+  const hash=new URLSearchParams(location.hash.slice(1)),m=Number(hash.get('m'));
+  mask=Number.isInteger(m)&&m>0&&m<=1023?m:1023;
+  get('seed').value=['42','43','44'].includes(hash.get('s'))?hash.get('s'):'42';
+  draw(false);
+}
+document.querySelectorAll('[data-choice]').forEach(btn=>btn.addEventListener('click',()=>{mask=data.choices[btn.dataset.choice];draw(true)}));
+get('seed').addEventListener('change',()=>draw(true));
+window.addEventListener('hashchange',restore);
+restore();get('interactive').hidden=false;
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+[
+  "# fixture 1\ndef solve(instance, tools, time_limit_s):\n    return {'schedule': tools['greedy_target_time_construct']()}",
+  "# fixture 2\ndef solve(instance, tools, time_limit_s):\n    return {'schedule': tools['greedy_target_time_construct']()}"
+]

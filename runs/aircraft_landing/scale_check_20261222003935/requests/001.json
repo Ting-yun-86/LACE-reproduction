@@ -1,0 +1,6 @@
+{
+  "digest": "4d388294e1da3ba88f5d29e3431dc049499c8d8677b012c6116db383c234e046",
+  "task": "# Task -- Bootstrap (from-scratch generation)",
+  "response": "# fixture 1\ndef solve(instance, tools, time_limit_s):\n    return {'schedule': tools['greedy_target_time_construct']()}\n",
+  "next_effort": "low"
+}

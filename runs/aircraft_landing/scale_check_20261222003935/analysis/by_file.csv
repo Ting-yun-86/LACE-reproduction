@@ -1,0 +1,2 @@
+﻿group,count,cpi,valid,uncovered,valid_only,best_single,best_single_cpi,gain_vs_best,fixed_id,fixed_cpi,fixed_gain,fixed_improved_cases,fixed_feasible,oracle_id,oracle_cpi,oracle_gain,oracle_improved_cases,oracle_feasible
+airland5.txt,1,1220.0,1,0,1220.0,H01,1220.0,0.0,H01,1220.0,0.0,0,1,H01,1220.0,0.0,0,1

@@ -1,0 +1,97 @@
+{
+  "model": "gpt-5.4-mini",
+  "n_calls": 8,
+  "n_failed_calls": 0,
+  "prompt_tokens_total": 49294,
+  "completion_tokens_total": 22270,
+  "calls": [
+    {
+      "call": 1,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 512,
+      "cached_tokens": 0,
+      "prompt_tokens": 4008,
+      "completion_tokens": 3101
+    },
+    {
+      "call": 2,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 23,
+      "cached_tokens": 2688,
+      "prompt_tokens": 6629,
+      "completion_tokens": 2327
+    },
+    {
+      "call": 3,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 720,
+      "cached_tokens": 3840,
+      "prompt_tokens": 4008,
+      "completion_tokens": 2746
+    },
+    {
+      "call": 4,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 72,
+      "cached_tokens": 3840,
+      "prompt_tokens": 4008,
+      "completion_tokens": 2833
+    },
+    {
+      "call": 5,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 104,
+      "cached_tokens": 2688,
+      "prompt_tokens": 6298,
+      "completion_tokens": 2662
+    },
+    {
+      "call": 6,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 501,
+      "cached_tokens": 2688,
+      "prompt_tokens": 8454,
+      "completion_tokens": 3421
+    },
+    {
+      "call": 7,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 42,
+      "cached_tokens": 4736,
+      "prompt_tokens": 9191,
+      "completion_tokens": 2699
+    },
+    {
+      "call": 8,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 24,
+      "cached_tokens": 2688,
+      "prompt_tokens": 6698,
+      "completion_tokens": 2481
+    }
+  ]
+}

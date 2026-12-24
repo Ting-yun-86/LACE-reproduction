@@ -1,0 +1,34 @@
+ready 0.04061436653137207
+greedy_target_time_construct 0.02353668212890625 True
+construct_by_appearance_order 0.02709197998046875 True
+Timeout (0:00:11)!
+Thread 0x00001080 (most recent call first):
+  File "D:\Users\User\Desktop\Primary\LACE\.local-tools\python\cpython-3.10-windows-x86_64-none\lib\threading.py", line 324 in wait
+  File "D:\Users\User\Desktop\Primary\LACE\.local-tools\python\cpython-3.10-windows-x86_64-none\lib\threading.py", line 607 in wait
+  File "D:\Users\User\Desktop\Primary\LACE\.local-tools\python\cpython-3.10-windows-x86_64-none\lib\threading.py", line 1376 in run
+  File "D:\Users\User\Desktop\Primary\LACE\.local-tools\python\cpython-3.10-windows-x86_64-none\lib\threading.py", line 1016 in _bootstrap_inner
+  File "D:\Users\User\Desktop\Primary\LACE\.local-tools\python\cpython-3.10-windows-x86_64-none\lib\threading.py", line 973 in _bootstrap
+
+Thread 0x0000c160 (most recent call first):
+  File "D:\Users\User\Desktop\Primary\LACE\problems\aircraft_landing\extras.py", line 101 in _normalize_entry
+  File "D:\Users\User\Desktop\Primary\LACE\problems\aircraft_landing\extras.py", line 129 in validate_schedule
+  File "D:\Users\User\Desktop\Primary\LACE\problems\aircraft_landing\extras.py", line 367 in apply_swap_landings
+  File "<candidate>", line 148 in solve
+  File "D:\Users\User\Desktop\Primary\LACE\lace\framework.py", line 93 in run_solve
+  File "D:\Users\User\Desktop\Primary\LACE\lace\evolution\evolve.py", line 74 in evaluate_one
+  File "<stdin>", line 19 in <module>
+Timeout (0:00:11)!
+Thread 0x00001080 (most recent call first):
+  File "D:\Users\User\Desktop\Primary\LACE\.local-tools\python\cpython-3.10-windows-x86_64-none\lib\threading.py", line 324 in wait
+  File "D:\Users\User\Desktop\Primary\LACE\.local-tools\python\cpython-3.10-windows-x86_64-none\lib\threading.py", line 607 in wait
+  File "D:\Users\User\Desktop\Primary\LACE\.local-tools\python\cpython-3.10-windows-x86_64-none\lib\threading.py", line 1376 in run
+  File "D:\Users\User\Desktop\Primary\LACE\.local-tools\python\cpython-3.10-windows-x86_64-none\lib\threading.py", line 1016 in _bootstrap_inner
+  File "D:\Users\User\Desktop\Primary\LACE\.local-tools\python\cpython-3.10-windows-x86_64-none\lib\threading.py", line 973 in _bootstrap
+
+Thread 0x0000c160 (most recent call first):
+  File "D:\Users\User\Desktop\Primary\LACE\problems\aircraft_landing\extras.py", line 134 in validate_schedule
+  File "D:\Users\User\Desktop\Primary\LACE\problems\aircraft_landing\extras.py", line 367 in apply_swap_landings
+  File "<candidate>", line 148 in solve
+  File "D:\Users\User\Desktop\Primary\LACE\lace\framework.py", line 93 in run_solve
+  File "D:\Users\User\Desktop\Primary\LACE\lace\evolution\evolve.py", line 74 in evaluate_one
+  File "<stdin>", line 19 in <module>

@@ -1,0 +1,358 @@
+```python
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    import time
+    import math
+    import random
+
+    start = time.time()
+    deadline = start + max(0.0, float(time_limit_s)) * 0.995
+    eps = 1e-12
+    rng = random.Random(0xA1F3C9)
+
+    n = int(instance["num_planes"])
+    R = int(instance["num_runways"])
+    planes = instance["planes"]
+    sep = instance["separation"]
+
+    def time_left():
+        return deadline - time.time()
+
+    def info(i):
+        p = planes[i - 1]
+        return (
+            float(p.get("appearance", p["earliest"])),
+            float(p["earliest"]),
+            float(p["target"]),
+            float(p["latest"]),
+            float(p["penalty_early"]),
+            float(p["penalty_late"]),
+        )
+
+    def penalty(i, t):
+        _, _, tg, _, pe, pl = info(i)
+        if t < tg:
+            return (tg - t) * pe
+        if t > tg:
+            return (t - tg) * pl
+        return 0.0
+
+    def validate(schedule):
+        vf = tools.get("validate_schedule")
+        if vf is not None:
+            try:
+                ok, _ = vf(schedule)
+                return ok
+            except Exception:
+                return False
+        isf = tools.get("is_feasible")
+        if isf is not None:
+            try:
+                ok, _ = isf({"schedule": schedule})
+                return ok
+            except Exception:
+                return False
+        return False
+
+    def objective(schedule):
+        op = tools.get("objective")
+        if op is not None:
+            try:
+                return float(op({"schedule": schedule}))
+            except Exception:
+                pass
+        s = 0.0
+        for i in range(1, n + 1):
+            s += penalty(i, float(schedule[i]["landing_time"]))
+        return s
+
+    def sep_ij(i, j):
+        return float(sep[i - 1][j - 1])
+
+    def pack_sequence(seq):
+        out = {}
+        prev = None
+        prev_t = None
+        for pid in seq:
+            e, tg, l, _, _, _ = info(pid)
+            if prev is None:
+                t = min(max(tg, e), l)
+            else:
+                t = max(tg, prev_t + sep_ij(prev, pid))
+                if t < e:
+                    t = e
+            if t > l + eps:
+                return None
+            out[pid] = float(t)
+            prev, prev_t = pid, t
+        return out
+
+    def schedule_from_seqs(seqs):
+        sch = {}
+        for rw in range(1, R + 1):
+            packed = pack_sequence(seqs[rw])
+            if packed is None:
+                return None
+            for pid, t in packed.items():
+                sch[pid] = {"landing_time": float(t), "runway": int(rw)}
+        return sch if len(sch) == n else None
+
+    def runway_loads(schedule):
+        loads = {rw: [] for rw in range(1, R + 1)}
+        for pid, e in schedule.items():
+            loads[int(e["runway"])].append((pid, float(e["landing_time"])))
+        for rw in loads:
+            loads[rw].sort(key=lambda x: (x[1], x[0]))
+        return loads
+
+    def try_tools():
+        best = None
+        for name in ("greedy_target_time_construct", "construct_by_appearance_order", "ilp_aircraft_landing"):
+            if time_left() <= 0.05:
+                break
+            fn = tools.get(name)
+            if fn is None:
+                continue
+            try:
+                cand = fn(time_limit_s=max(0.05, min(1.5, time_left() * 0.7))) if name == "ilp_aircraft_landing" else fn()
+                if cand is None:
+                    continue
+                sch = cand["schedule"] if isinstance(cand, dict) and "schedule" in cand else cand
+                if validate(sch):
+                    obj = objective(sch)
+                    if best is None or obj < best[0]:
+                        best = (obj, sch)
+            except Exception:
+                pass
+        return None if best is None else best[1]
+
+    def build_order_variants():
+        ids = list(range(1, n + 1))
+        inf = {i: info(i) for i in ids}
+
+        def tightness(i):
+            _, e, tg, l, pe, pl = inf[i]
+            width = max(1e-9, l - e)
+            dist = min(tg - e, l - tg)
+            return (pe + pl) / width + 0.25 / max(1e-9, dist + 1e-9)
+
+        orders = [
+            sorted(ids, key=lambda i: (inf[i][2], inf[i][1], i)),
+            sorted(ids, key=lambda i: (inf[i][1], inf[i][2], i)),
+            sorted(ids, key=lambda i: (inf[i][3] - inf[i][1], inf[i][2], i)),
+            sorted(ids, key=lambda i: (-tightness(i), inf[i][2], i)),
+            sorted(ids, key=lambda i: (inf[i][0], inf[i][2], i)),
+        ]
+        base = orders[0][:]
+        for _ in range(min(6, 2 + n // 10)):
+            arr = base[:]
+            rng.shuffle(arr)
+            arr.sort(key=lambda i: (inf[i][2] + rng.uniform(-0.2, 0.2) * max(1.0, inf[i][3] - inf[i][1]), inf[i][1], i))
+            orders.append(arr)
+        return orders
+
+    def greedy_regret_construct(order):
+        seqs = {rw: [] for rw in range(1, R + 1)}
+        times = {}
+
+        def local_best(pid):
+            e, tg, l, _, _, _ = info(pid)
+            opts = []
+            for rw in range(1, R + 1):
+                seq = seqs[rw]
+                m = len(seq)
+                best_local = None
+                for pos in range(m + 1):
+                    lo = e
+                    hi = l
+                    if pos > 0:
+                        p0 = seq[pos - 1]
+                        lo = max(lo, times[p0] + sep_ij(p0, pid))
+                    if pos < m:
+                        p1 = seq[pos]
+                        hi = min(hi, times[p1] - sep_ij(pid, p1))
+                    if lo <= hi + eps:
+                        t = min(max(tg, lo), hi)
+                        key = (penalty(pid, t), abs(t - tg), hi - lo, rw, pos)
+                        if best_local is None or key < best_local[0]:
+                            best_local = (key, rw, pos, t)
+                if best_local is not None:
+                    opts.append(best_local)
+            if not opts:
+                return None
+            opts.sort(key=lambda x: x[0])
+            best1 = opts[0]
+            best2 = opts[1] if len(opts) > 1 else None
+            regret = (best2[0][0] - best1[0][0]) if best2 is not None else 1e9
+            return (-regret, best1[0][0], best1[0][1], pid, best1)
+
+        remaining = list(order)
+        while remaining:
+            choice = None
+            for pid in remaining:
+                cand = local_best(pid)
+                if cand is None:
+                    continue
+                if choice is None or cand < choice[0]:
+                    choice = (cand, pid)
+            if choice is None:
+                return None
+            _, pid = choice
+            _, rw, pos, t = choice[0][4]
+            seqs[rw].insert(pos, pid)
+            times[pid] = float(t)
+            remaining.remove(pid)
+
+        return schedule_from_seqs(seqs)
+
+    def local_search(schedule):
+        cur = schedule
+        cur_obj = objective(cur)
+        best = cur
+        best_obj = cur_obj
+
+        def improve_by_swap(sch):
+            loads = runway_loads(sch)
+            ids = list(range(1, n + 1))
+            # prioritize expensive planes
+            ids.sort(key=lambda i: (abs(sch[i]["landing_time"] - info(i)[2]) * max(info(i)[4], info(i)[5]), i), reverse=True)
+            for i in ids[: min(n, 10)]:
+                if time_left() <= 0.02:
+                    break
+                ri = int(sch[i]["runway"])
+                for j in ids:
+                    if i >= j:
+                        continue
+                    rj = int(sch[j]["runway"])
+                    if ri == rj:
+                        continue
+                    new_loads = {rw: [pid for pid, _ in loads[rw]] for rw in loads}
+                    new_loads[ri] = [pid for pid in new_loads[ri] if pid != i]
+                    new_loads[rj] = [pid for pid in new_loads[rj] if pid != j]
+                    new_loads[ri].append(j)
+                    new_loads[rj].append(i)
+                    # repack affected runways by target order
+                    for rw in (ri, rj):
+                        new_loads[rw].sort(key=lambda p: (info(p)[2], info(p)[1], p))
+                    new_sch = {}
+                    ok = True
+                    for rw in range(1, R + 1):
+                        if rw not in (ri, rj):
+                            for pid in new_loads[rw]:
+                                new_sch[pid] = dict(sch[pid])
+                            continue
+                        packed = pack_sequence(new_loads[rw])
+                        if packed is None:
+                            ok = False
+                            break
+                        for pid, t in packed.items():
+                            new_sch[pid] = {"landing_time": float(t), "runway": int(rw)}
+                    if ok and len(new_sch) == n and validate(new_sch):
+                        val = objective(new_sch)
+                        if val + 1e-12 < cur_obj:
+                            return new_sch, val
+            return None, None
+
+        def improve_by_reassign(sch):
+            loads = runway_loads(sch)
+            ids = list(range(1, n + 1))
+            ids.sort(key=lambda i: (abs(sch[i]["landing_time"] - info(i)[2]) * max(info(i)[4], info(i)[5]), i), reverse=True)
+            for pid in ids[: min(n, 12)]:
+                if time_left() <= 0.02:
+                    break
+                current = int(sch[pid]["runway"])
+                for rw in range(1, R + 1):
+                    if rw == current:
+                        continue
+                    new_loads = {k: [p for p in loads[k]] for k in loads}
+                    new_loads[current] = [p for p in new_loads[current] if p != pid]
+                    new_loads[rw].append(pid)
+                    new_loads[current].sort(key=lambda x: (info(x)[2], info(x)[1], x))
+                    new_loads[rw].sort(key=lambda x: (info(x)[2], info(x)[1], x))
+                    new_sch = {}
+                    ok = True
+                    for rr in range(1, R + 1):
+                        packed = pack_sequence(new_loads[rr])
+                        if packed is None:
+                            ok = False
+                            break
+                        for q, t in packed.items():
+                            new_sch[q] = {"landing_time": float(t), "runway": int(rr)}
+                    if ok and len(new_sch) == n and validate(new_sch):
+                        val = objective(new_sch)
+                        if val + 1e-12 < cur_obj:
+                            return new_sch, val
+            return None, None
+
+        steps = 0
+        while time_left() > 0.03 and steps < 20:
+            steps += 1
+            cand, val = improve_by_reassign(cur)
+            if cand is not None:
+                cur, cur_obj = cand, val
+                if val < best_obj:
+                    best, best_obj = cand, val
+                continue
+            cand, val = improve_by_swap(cur)
+            if cand is not None:
+                cur, cur_obj = cand, val
+                if val < best_obj:
+                    best, best_obj = cand, val
+                continue
+            break
+        return best
+
+    # Phase 1: best available constructor
+    best = None
+    best_obj = float("inf")
+
+    cand = None
+    if time_left() > 0.08:
+        cand = try_tools()
+    if cand is not None and validate(cand):
+        best = cand
+        best_obj = objective(cand)
+
+    # Phase 2: diversified regret constructions
+    for order in build_order_variants():
+        if time_left() <= 0.03:
+            break
+        cand = greedy_regret_construct(order)
+        if cand is not None and validate(cand):
+            obj = objective(cand)
+            if obj < best_obj - 1e-12:
+                best, best_obj = cand, obj
+
+    # Phase 3: repair / random variants if needed
+    if best is None:
+        base_order = sorted(range(1, n + 1), key=lambda i: (info(i)[2], info(i)[1], i))
+        for _ in range(8):
+            if time_left() <= 0.03:
+                break
+            arr = base_order[:]
+            rng.shuffle(arr)
+            arr.sort(key=lambda i: (info(i)[2] + rng.uniform(-0.15, 0.15) * max(1.0, info(i)[3] - info(i)[1]), info(i)[1], i))
+            cand = greedy_regret_construct(arr)
+            if cand is not None and validate(cand):
+                best = cand
+                best_obj = objective(cand)
+                break
+
+    # Phase 4: local search
+    if best is not None and time_left() > 0.04:
+        improved = local_search(best)
+        if improved is not None and validate(improved):
+            obj = objective(improved)
+            if obj < best_obj - 1e-12:
+                best, best_obj = improved, obj
+
+    # Final rescue
+    if best is None or not validate(best):
+        order = sorted(range(1, n + 1), key=lambda i: (info(i)[2], info(i)[1], i))
+        best = greedy_regret_construct(order)
+        if best is None:
+            best = {}
+            for i in range(1, n + 1):
+                _, e, tg, l, _, _ = info(i)
+                best[i] = {"landing_time": float(min(max(tg, e), l)), "runway": 1 + ((i - 1) % max(1, R))}
+    return {"schedule": best}
+```

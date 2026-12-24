@@ -1,0 +1,6 @@
+{
+  "digest": "1f9bc9fbae1ff2bf5d380b60ff7edcea07437522dff809964242679e3b737126",
+  "task": "# Task -- Comparative Synthesis (O4)",
+  "response": "# fixture 4\ndef solve(instance, tools, time_limit_s):\n    return {'schedule': tools['greedy_target_time_construct']()}\n",
+  "next_effort": "low"
+}

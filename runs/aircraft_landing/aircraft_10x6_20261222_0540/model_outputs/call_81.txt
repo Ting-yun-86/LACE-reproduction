@@ -1,0 +1,370 @@
+```python
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    import time
+    import math
+    import random
+
+    start = time.time()
+    time_limit_s = max(0.01, float(time_limit_s))
+    deadline = start + 0.98 * time_limit_s
+
+    n = int(instance["num_planes"])
+    r = int(instance["num_runways"])
+    planes = instance["planes"]
+    sep_mat = instance["separation"]
+
+    # Optional tools
+    tool_validate = tools.get("validate_schedule")
+    tool_penalty = tools.get("penalty_of_schedule")
+    tool_greedy = tools.get("greedy_target_time_construct")
+    tool_appear = tools.get("construct_by_appearance_order")
+    tool_swap = tools.get("apply_swap_landings")
+    tool_reassign = tools.get("apply_reassign_runway")
+    tool_ilp = tools.get("ilp_aircraft_landing")
+    tool_feas = tools.get("is_feasible")
+
+    rng = random.Random(0)
+
+    def now():
+        return time.time()
+
+    def remaining():
+        return deadline - time.time()
+
+    def p(i):
+        x = planes[i - 1]
+        return (
+            float(x.get("appearance", x["earliest"])),
+            float(x["earliest"]),
+            float(x["target"]),
+            float(x["latest"]),
+            float(x["penalty_early"]),
+            float(x["penalty_late"]),
+        )
+
+    def sep(i, j):
+        return float(sep_mat[i - 1][j - 1])
+
+    def penalty(i, t):
+        _, _, target, _, pe, pl = p(i)
+        if t < target:
+            return (target - t) * pe
+        if t > target:
+            return (t - target) * pl
+        return 0.0
+
+    def schedule_penalty(schedule):
+        if tool_penalty is not None:
+            try:
+                return float(tool_penalty(schedule))
+            except Exception:
+                pass
+        s = 0.0
+        for i in range(1, n + 1):
+            s += penalty(i, float(schedule[i]["landing_time"]))
+        return s
+
+    def feasible(sol):
+        if sol is None:
+            return False, "none"
+        if tool_feas is not None:
+            try:
+                ok, msg = tool_feas(sol)
+                return bool(ok), msg
+            except Exception:
+                pass
+        if tool_validate is not None:
+            try:
+                return tool_validate(sol)
+            except Exception:
+                return False, "validate exception"
+        sched = sol.get("schedule") if isinstance(sol, dict) else None
+        if not isinstance(sched, dict) or len(sched) != n:
+            return False, "bad schedule"
+        for i in range(1, n + 1):
+            e = sched.get(i)
+            if not isinstance(e, dict) or "landing_time" not in e or "runway" not in e:
+                return False, "bad entry"
+            rr = e["runway"]
+            if not isinstance(rr, int) or rr < 1 or rr > r:
+                return False, "bad runway"
+            t = float(e["landing_time"])
+            _, ei, _, li, _, _ = p(i)
+            if t < ei - 1e-9 or t > li + 1e-9:
+                return False, "window"
+        for i in range(1, n + 1):
+            ti = float(sched[i]["landing_time"])
+            ri = int(sched[i]["runway"])
+            for j in range(i + 1, n + 1):
+                if int(sched[j]["runway"]) != ri:
+                    continue
+                tj = float(sched[j]["landing_time"])
+                if ti <= tj:
+                    if tj - ti + 1e-9 < sep(i, j):
+                        return False, "sep"
+                else:
+                    if ti - tj + 1e-9 < sep(j, i):
+                        return False, "sep"
+        return True, None
+
+    def normalize(sol):
+        if sol is None:
+            return None
+        if isinstance(sol, dict) and "schedule" in sol and isinstance(sol["schedule"], dict):
+            return sol
+        if isinstance(sol, dict) and len(sol) == n:
+            return {"schedule": sol}
+        return None
+
+    def runway_lists(schedule):
+        lst = {rr: [] for rr in range(1, r + 1)}
+        for i in range(1, n + 1):
+            e = schedule[i]
+            lst[int(e["runway"])].append((i, float(e["landing_time"])))
+        for rr in lst:
+            lst[rr].sort(key=lambda x: x[1])
+        return lst
+
+    def best_insertion_for_plane(pid, rlst):
+        ei, ti, li = p(pid)[1], p(pid)[2], p(pid)[3]
+        best = None
+        for rr in range(1, r + 1):
+            seq = rlst[rr]
+            for idx in range(len(seq) + 1):
+                lo, hi = ei, li
+                if idx > 0:
+                    pi, pti = seq[idx - 1]
+                    lo = max(lo, pti + sep(pi, pid))
+                if idx < len(seq):
+                    pj, ptj = seq[idx]
+                    hi = min(hi, ptj - sep(pid, pj))
+                if lo <= hi + 1e-12:
+                    t = min(max(ti, lo), hi)
+                    key = (penalty(pid, t), abs(t - ti), hi - lo, rr, idx)
+                    if best is None or key < best[0]:
+                        best = (key, rr, t)
+        return None if best is None else (best[1], best[2])
+
+    def build_schedule(order):
+        rlst = {rr: [] for rr in range(1, r + 1)}
+        sched = {}
+        for pid in order:
+            choice = best_insertion_for_plane(pid, rlst)
+            if choice is None:
+                return None
+            rr, t = choice
+            sched[pid] = {"landing_time": float(t), "runway": int(rr)}
+            seq = rlst[rr]
+            k = 0
+            while k < len(seq) and seq[k][1] <= t:
+                k += 1
+            seq.insert(k, (pid, float(t)))
+        return sched
+
+    def orderings():
+        ids = list(range(1, n + 1))
+        info = {i: p(i) for i in ids}
+        orders = []
+        orders.append(sorted(ids, key=lambda i: (info[i][2], info[i][1], i)))  # target
+        orders.append(sorted(ids, key=lambda i: (info[i][1], info[i][2], i)))  # earliest
+        orders.append(sorted(ids, key=lambda i: (info[i][3], info[i][2], i)))  # latest
+        orders.append(sorted(ids, key=lambda i: (info[i][3] - info[i][1], info[i][2], i)))  # narrow
+        orders.append(sorted(ids, key=lambda i: (-(info[i][4] + info[i][5]), info[i][2], i)))  # high penalty
+        orders.append(sorted(ids, key=lambda i: (abs(info[i][2] - 0.5 * (info[i][1] + info[i][3])), info[i][3] - info[i][1], i)))
+        orders.append(list(reversed(orders[0])))
+        # A few randomized variants
+        for _ in range(4):
+            tmp = ids[:]
+            rng.shuffle(tmp)
+            tmp.sort(key=lambda i: (info[i][2] + 0.03 * rng.random(), info[i][3] - info[i][1], i))
+            orders.append(tmp)
+        return orders
+
+    def local_improve(sol):
+        if sol is None:
+            return None
+        best = sol
+        best_val = schedule_penalty(best)
+        # Try provided swap search first
+        if tool_swap is not None and remaining() > 0.03:
+            try:
+                cand = normalize(tool_swap(best, t_limit=max(0.02, min(1.0, remaining() * 0.5))))
+                if cand is not None and feasible(cand)[0]:
+                    v = schedule_penalty(cand)
+                    if v < best_val:
+                        best, best_val = cand, v
+            except Exception:
+                pass
+
+        # Greedy relocate / reassignment passes
+        rounds = 0
+        max_rounds = 3 if n > 70 else 5
+        while rounds < max_rounds and remaining() > 0.02:
+            improved = False
+            sched = best["schedule"]
+            impact = sorted(range(1, n + 1), key=lambda i: penalty(i, float(sched[i]["landing_time"])), reverse=True)
+            for pid in impact:
+                if remaining() <= 0.02:
+                    break
+                curr_rr = int(sched[pid]["runway"])
+                curr_t = float(sched[pid]["landing_time"])
+                # Try reassignments and re-pack via tool if available
+                if tool_reassign is not None:
+                    for rr in range(1, r + 1):
+                        if rr == curr_rr:
+                            continue
+                        try:
+                            cand = normalize(tool_reassign(best, pid, rr))
+                            if cand is None or not feasible(cand)[0]:
+                                continue
+                            v = schedule_penalty(cand)
+                            if v + 1e-12 < best_val:
+                                best, best_val = cand, v
+                                improved = True
+                                break
+                        except Exception:
+                            continue
+                    if improved:
+                        break
+                # Manual single-plane move: remove and reinsert on any runway
+                rlst = runway_lists(sched)
+                rlst[curr_rr] = [(i, t) for (i, t) in rlst[curr_rr] if i != pid]
+                best_move = None
+                ei, ti, li = p(pid)[1], p(pid)[2], p(pid)[3]
+                for rr in range(1, r + 1):
+                    seq = rlst[rr]
+                    for idx in range(len(seq) + 1):
+                        lo, hi = ei, li
+                        if idx > 0:
+                            pi, pti = seq[idx - 1]
+                            lo = max(lo, pti + sep(pi, pid))
+                        if idx < len(seq):
+                            pj, ptj = seq[idx]
+                            hi = min(hi, ptj - sep(pid, pj))
+                        if lo <= hi + 1e-12:
+                            t = min(max(ti, lo), hi)
+                            cand = {"schedule": {k: {"landing_time": float(v["landing_time"]), "runway": int(v["runway"])} for k, v in sched.items()}}
+                            cand["schedule"][pid] = {"landing_time": float(t), "runway": int(rr)}
+                            if feasible(cand)[0]:
+                                v = schedule_penalty(cand)
+                                key = (v, abs(t - ti), rr, idx)
+                                if best_move is None or key < best_move[0]:
+                                    best_move = (key, cand, v)
+                if best_move is not None and best_move[2] + 1e-12 < best_val:
+                    best, best_val = best_move[1], best_move[2]
+                    improved = True
+                    break
+            if not improved:
+                break
+            rounds += 1
+        return best
+
+    # First: exact solver on small/medium cases if available.
+    best = None
+    best_val = math.inf
+    if tool_ilp is not None and n <= 45 and remaining() > 0.15:
+        try:
+            cand = normalize(tool_ilp(time_limit_s=max(0.05, min(remaining() * 0.75, 2.0))))
+            if cand is not None and feasible(cand)[0]:
+                best = cand
+                best_val = schedule_penalty(cand)
+        except Exception:
+            pass
+
+    # Construct multiple greedy candidates.
+    candidates = []
+    for ord_ in orderings():
+        if remaining() <= 0.03:
+            break
+        sched = build_schedule(ord_)
+        if sched is not None:
+            cand = {"schedule": sched}
+            ok, _ = feasible(cand)
+            if ok:
+                candidates.append(cand)
+
+    # Use provided constructors as diversifiers.
+    for ctor in (tool_greedy, tool_appear):
+        if ctor is None or remaining() <= 0.03:
+            continue
+        try:
+            cand = normalize(ctor())
+            if cand is not None and feasible(cand)[0]:
+                candidates.append(cand)
+        except Exception:
+            pass
+
+    if candidates:
+        best = min(candidates, key=schedule_penalty)
+        best_val = schedule_penalty(best)
+
+    # If still no feasible schedule, fall back to constructive search with more randomness.
+    if best is None:
+        ids = list(range(1, n + 1))
+        info = {i: p(i) for i in ids}
+        for _ in range(20):
+            if remaining() <= 0.03:
+                break
+            order = ids[:]
+            rng.shuffle(order)
+            order.sort(key=lambda i: (info[i][2] + 0.10 * rng.random(), info[i][3] - info[i][1], -(info[i][4] + info[i][5])))
+            sched = build_schedule(order)
+            if sched is not None:
+                cand = {"schedule": sched}
+                if feasible(cand)[0]:
+                    best = cand
+                    best_val = schedule_penalty(cand)
+                    break
+
+    # Local improvement from the best found schedule.
+    if best is not None and remaining() > 0.02:
+        try:
+            cand = local_improve(best)
+            if cand is not None and feasible(cand)[0]:
+                v = schedule_penalty(cand)
+                if v <= best_val + 1e-12:
+                    best, best_val = cand, v
+        except Exception:
+            pass
+
+    # Final repair attempts if necessary.
+    if best is None or not feasible(best)[0]:
+        for ctor in (tool_greedy, tool_appear):
+            if ctor is None or remaining() <= 0.03:
+                continue
+            try:
+                cand = normalize(ctor())
+                if cand is not None and feasible(cand)[0]:
+                    best = cand
+                    break
+            except Exception:
+                pass
+
+        if best is None:
+            # Deterministic, syntactically correct fallback. May still be infeasible, but should be rare.
+            sched = {}
+            for i in range(1, n + 1):
+                ei = p(i)[1]
+                sched[i] = {"landing_time": float(ei), "runway": int((i - 1) % r + 1)}
+            best = {"schedule": sched}
+
+        if not feasible(best)[0]:
+            # Last ditch: try simple target-clamped cyclic assignment.
+            sched = {}
+            for i in range(1, n + 1):
+                _, ei, ti, li, _, _ = p(i)
+                sched[i] = {"landing_time": float(min(max(ti, ei), li)), "runway": int((i - 1) % r + 1)}
+            cand = {"schedule": sched}
+            if feasible(cand)[0]:
+                best = cand
+
+    out = {"schedule": {}}
+    sched = best["schedule"] if isinstance(best, dict) and "schedule" in best else best
+    for i in range(1, n + 1):
+        e = sched[i]
+        out["schedule"][i] = {
+            "landing_time": float(e["landing_time"]),
+            "runway": int(e["runway"]),
+        }
+    return out
+```

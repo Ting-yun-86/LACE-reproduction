@@ -1,0 +1,16 @@
+﻿file,case_idx,planes,runways,feasible_count,best_penalty,first_best,config_score,in_config_dev
+airland5.txt,1,20,2,10,720.0,heuristic_04,0.9027777777777778,True
+airland5.txt,2,20,3,10,240.0,heuristic_01,0.7083333333333334,False
+airland5.txt,3,20,4,10,0.0,heuristic_01,1.0,False
+airland6.txt,0,30,1,10,24442.0,heuristic_01,1.0,False
+airland6.txt,1,30,2,9,554.0,heuristic_04,1.0,True
+airland6.txt,2,30,3,10,0.0,heuristic_01,1.0,False
+airland7.txt,0,44,1,9,3974.0,heuristic_01,0.39003522898842474,False
+airland7.txt,1,44,2,9,0.0,heuristic_01,1.0,True
+airland8.txt,0,50,1,9,3780.0,heuristic_10,0.5158730158730159,False
+airland8.txt,1,50,2,9,160.0,heuristic_04,0.84375,False
+airland8.txt,2,50,3,9,0.0,heuristic_01,1.0,True
+airland9.txt,0,100,1,9,12765.51,heuristic_07,0.6148144492464461,True
+airland9.txt,1,100,2,9,514.41,heuristic_03,1.1143834684395717,True
+airland9.txt,2,100,3,9,88.72,heuristic_03,1.0,False
+airland9.txt,3,100,4,9,0.0,heuristic_01,1.0,False

@@ -1,0 +1,130 @@
+{
+  "key": "0e62601bc3bf94114fa84fae58670ddc254b361d9200ab2ca017c23eb016ac72",
+  "rows": [
+    [
+      760.0,
+      {
+        "status": "ok",
+        "elapsed": 0.022023916244506836,
+        "wall_s": 0.282
+      }
+    ],
+    [
+      240.0,
+      {
+        "status": "ok",
+        "elapsed": 0.021017789840698242,
+        "wall_s": 0.282
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 0.017513751983642578,
+        "wall_s": 0.282
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: ValueError: too many values to unpack (expected 5)",
+        "elapsed": 0.0,
+        "wall_s": 0.25
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: ValueError: too many values to unpack (expected 5)",
+        "elapsed": 0.0,
+        "wall_s": 0.234
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: ValueError: too many values to unpack (expected 5)",
+        "elapsed": 0.0,
+        "wall_s": 0.266
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: ValueError: too many values to unpack (expected 5)",
+        "elapsed": 0.0,
+        "wall_s": 0.266
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: ValueError: too many values to unpack (expected 5)",
+        "elapsed": 0.0004999637603759766,
+        "wall_s": 0.25
+      }
+    ],
+    [
+      4390.0,
+      {
+        "status": "ok",
+        "elapsed": 0.7279386520385742,
+        "wall_s": 0.984
+      }
+    ],
+    [
+      260.0,
+      {
+        "status": "ok",
+        "elapsed": 0.6117889881134033,
+        "wall_s": 0.859
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 0.6417970657348633,
+        "wall_s": 0.907
+      }
+    ],
+    [
+      14265.890000000003,
+      {
+        "status": "ok",
+        "elapsed": 1.5550487041473389,
+        "wall_s": 1.813
+      }
+    ],
+    [
+      615.35,
+      {
+        "status": "ok",
+        "elapsed": 1.651153802871704,
+        "wall_s": 1.906
+      }
+    ],
+    [
+      88.72,
+      {
+        "status": "ok",
+        "elapsed": 1.6241300106048584,
+        "wall_s": 1.89
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 1.6132969856262207,
+        "wall_s": 1.86
+      }
+    ]
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "key": "16fee17efb04684ebc726ab0ce36485943811a420e90b9c3dcc6fd705f7cd13c",
+  "rows": [
+    [
+      700.0,
+      {
+        "status": "ok",
+        "elapsed": 9.501939296722412,
+        "wall_s": 9.812
+      }
+    ],
+    [
+      90.0,
+      {
+        "status": "ok",
+        "elapsed": 9.508067607879639,
+        "wall_s": 9.813
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 9.50919508934021,
+        "wall_s": 9.844
+      }
+    ],
+    [
+      24504.110000000015,
+      {
+        "status": "ok",
+        "elapsed": 10.474475383758545,
+        "wall_s": 10.828
+      }
+    ],
+    [
+      2325.5699999999997,
+      {
+        "status": "ok",
+        "elapsed": 14.634864091873169,
+        "wall_s": 15.0
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.046
+      }
+    ],
+    [
+      46.28,
+      {
+        "status": "ok",
+        "elapsed": 10.07631230354309,
+        "wall_s": 10.547
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 10.08963680267334,
+        "wall_s": 10.5
+      }
+    ],
+    [
+      22305.35,
+      {
+        "status": "ok",
+        "elapsed": 10.705881834030151,
+        "wall_s": 11.11
+      }
+    ],
+    [
+      2455.22,
+      {
+        "status": "ok",
+        "elapsed": 10.090588092803955,
+        "wall_s": 10.469
+      }
+    ],
+    [
+      427.14000000000004,
+      {
+        "status": "ok",
+        "elapsed": 10.273755550384521,
+        "wall_s": 10.703
+      }
+    ],
+    [
+      69.66,
+      {
+        "status": "ok",
+        "elapsed": 10.916670083999634,
+        "wall_s": 11.39
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 12.84913969039917,
+        "wall_s": 13.36
+      }
+    ],
+    [
+      28831.12000000001,
+      {
+        "status": "ok",
+        "elapsed": 11.118655681610107,
+        "wall_s": 11.562
+      }
+    ],
+    [
+      3130.7799999999993,
+      {
+        "status": "ok",
+        "elapsed": 10.442265510559082,
+        "wall_s": 10.875
+      }
+    ],
+    [
+      398.10999999999996,
+      {
+        "status": "ok",
+        "elapsed": 13.521397113800049,
+        "wall_s": 14.062
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "timeout",
+        "elapsed": 17.930702686309814,
+        "instance_path": "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland12.txt::3",
+        "wall_s": 18.515
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.094
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "timeout",
+        "elapsed": 18.803967475891113,
+        "instance_path": "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland13.txt::0",
+        "wall_s": 19.625
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.172
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.14
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.109
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.062
+      }
+    ],
+    [
+      1480.0,
+      {
+        "status": "ok",
+        "elapsed": 9.508164882659912,
+        "wall_s": 9.828
+      }
+    ],
+    [
+      210.0,
+      {
+        "status": "ok",
+        "elapsed": 9.531963586807251,
+        "wall_s": 9.859
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 9.532520055770874,
+        "wall_s": 9.843
+      }
+    ],
+    [
+      820.0,
+      {
+        "status": "ok",
+        "elapsed": 9.52572774887085,
+        "wall_s": 9.859
+      }
+    ],
+    [
+      60.0,
+      {
+        "status": "ok",
+        "elapsed": 9.565443992614746,
+        "wall_s": 9.875
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 9.581031084060669,
+        "wall_s": 9.891
+      }
+    ],
+    [
+      2520.0,
+      {
+        "status": "ok",
+        "elapsed": 9.520749568939209,
+        "wall_s": 9.828
+      }
+    ],
+    [
+      680.0,
+      {
+        "status": "ok",
+        "elapsed": 9.591916561126709,
+        "wall_s": 9.906
+      }
+    ],
+    [
+      130.0,
+      {
+        "status": "ok",
+        "elapsed": 9.584794521331787,
+        "wall_s": 9.922
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 9.599572896957397,
+        "wall_s": 9.906
+      }
+    ],
+    [
+      4800.0,
+      {
+        "status": "ok",
+        "elapsed": 9.528631448745728,
+        "wall_s": 9.844
+      }
+    ]
+  ]
+}

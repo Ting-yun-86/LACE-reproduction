@@ -1,0 +1,19 @@
+15 test cases x 10 heuristics, 10.0s each, 5 workers
+airland5.txt::1: best=720.0 feasible=10/10
+airland5.txt::2: best=240.0 feasible=10/10
+airland5.txt::3: best=0.0 feasible=10/10
+airland6.txt::0: best=24442.0 feasible=10/10
+airland6.txt::1: best=554.0 feasible=9/10
+airland6.txt::2: best=0.0 feasible=10/10
+airland7.txt::0: best=3974.0 feasible=9/10
+airland7.txt::1: best=0.0 feasible=9/10
+airland8.txt::0: best=3780.0 feasible=9/10
+airland8.txt::1: best=160.0 feasible=9/10
+airland8.txt::2: best=0.0 feasible=9/10
+airland9.txt::0: best=12765.51 feasible=9/10
+airland9.txt::1: best=514.41 feasible=9/10
+airland9.txt::2: best=88.72 feasible=9/10
+airland9.txt::3: best=0.0 feasible=9/10
+Feasible cases: 15/15
+Mean config score: 0.872664
+Over budget: 0/150

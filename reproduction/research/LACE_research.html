@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>LACE 的互补性如何转化为性能收益？ | Aircraft Landing 研究笔记</title>
+<style>
+:root{--ink:#142d32;--copy:#233f44;--ink2:#476067;--line:#cddbd8;--teal:#00665e;--blue:#345693;--both:#b04a1e;--light:#ecf5f0;--back:#f9faf6;--serif:Cambria,"Noto Serif SC","Source Han Serif CN","Songti SC","SimSun",serif;--sans:Inter,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--back);scroll-padding-top:1.2rem}
+body{margin:0;color:var(--copy);font:16px/1.85 var(--sans);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{margin:auto;width:min(calc(100% - 80px),960px);padding:42px 0 54px}
+section,article,header{position:relative}
+article,section{padding:36px 0 42px;border-bottom:1px solid var(--line)}
+header{padding:0 0 18px}
+.meta,.part,nav,.mini{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.meta{border-bottom:3px solid var(--ink);justify-content:space-between;padding-bottom:12px;margin-bottom:34px;color:var(--ink)}
+.meta b,.part{color:var(--teal);letter-spacing:.09em}
+.meta,.meta b,.part,.mini{font-size:.8rem}
+h1,h2,h3,strong,th{color:var(--ink)}
+h1,h2,h3{font-weight:700;margin:0;line-height:1.36}
+h1,h2{font-family:var(--serif)}
+h1{font-size:clamp(2rem,4vw,3.25rem);letter-spacing:-.025em}
+h2{font-size:clamp(1.64rem,2.9vw,2.22rem);margin:6px 0 15px}
+h3{font-size:1.17rem;margin:25px 0 7px}
+p{margin:.55rem 0 .8rem}
+.lead{font-size:1.16rem;max-width:49em;color:var(--ink);margin:15px 0 18px;line-height:1.78}
+.part{font-weight:700}
+.part em{font:italic bold 1.38rem var(--serif);letter-spacing:0;color:var(--teal)}
+a{color:#00635d;text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:#729b90}
+a:hover{text-decoration-thickness:2px}
+nav{border-block:1px solid var(--line);padding:12px 0;font-weight:600;font-size:.93rem}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline}
+nav a span{color:var(--ink2);margin-right:.3em;font-weight:400}
+.note,.mini,figcaption,caption{color:var(--ink2);font-size:.88rem;line-height:1.7}
+.note a{font-weight:500}
+.call{padding:14px 20px;border-inline-start:4px solid var(--teal);background:var(--light);margin:22px 0}
+.call p:first-child{margin-top:0}
+.call p:last-child{margin-bottom:0}
+.call strong{color:#005851}
+.block{overflow:auto;margin:16px 0 9px}
+table{border-collapse:collapse;width:100%;text-align:right;line-height:1.52;font-size:.94rem;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:600;margin:0 0 7px}
+td,th{padding:9px 13px;border-bottom:1px solid var(--line)}
+thead th{border-block:1px solid #769089;background:#eef3ee;font-weight:600;font-size:.86rem}
+td:first-child,th:first-child{text-align:left}
+tbody th{font-weight:500}
+tbody tr:hover{background:#e9f2ec}
+.emphasis tbody tr:first-child td,.emphasis tbody tr:first-child th,.total tbody tr:last-child>*{font-weight:700;color:var(--teal)}
+.wide{min-width:590px}
+#request-list{min-width:690px}
+code{font-size:.94em;font-family:Consolas,monospace}
+.equations{padding:10px 18px 12px;margin:15px 0;background:#edf1f5;border-left:3px solid #4a6796}
+.equations div{font:1.22rem/1.8 Cambria,"Times New Roman",serif;color:#163662}
+figure{padding:22px 25px 18px;border:1px solid #a9bfba;background:white;margin:22px 0}
+figure h3{font-size:1.05rem;margin:0 0 16px}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.93rem;margin-bottom:14px}
+button,select{background:#f9fbfb;padding:9px 13px;border:1px solid #728b86;border-radius:4px;max-width:100%;font:inherit;color:var(--ink)}
+select{flex:1 1 18rem;cursor:pointer}
+button{cursor:pointer}
+button:disabled{opacity:.48;cursor:default}
+button:hover:not(:disabled){background:var(--light)}
+:focus-visible{outline:3px solid #b84b16;outline-offset:3px}
+#pair-label{margin:8px 0 12px}
+@media screen{.controls:not([hidden])~div #pair-label{display:none}}
+.track{display:grid;grid-template-columns:6.7rem 1fr;align-items:center;gap:9px;margin:12px 0;font-size:.9rem}
+.bar{display:flex;background:#f1f3f5;height:29px}
+.bar span,.legend i{box-shadow:inset 0 0 0 .6px #ffffff65}
+.v0{background:#007065}.v1{background:#395da0}.v2{background:#c6d2d9}.v3{background:repeating-linear-gradient(120deg,#ac4318,#ac4318 4px,#d78150 4px,#d78150 7px)}
+.legend{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem 1.2rem;margin:0 0 8px;font-size:.87rem;color:var(--copy)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:13px;height:13px}
+#counts{margin:18px 0 13px}
+#counts th,#counts td{padding:6px 9px}
+#explain{color:var(--ink);font-weight:600;font-size:.94rem;margin:8px 0}
+details{margin-top:20px}
+summary{cursor:pointer;color:var(--teal);font-weight:700}
+.sub{margin:17px 0}
+.pit{color:var(--both)}
+.refs{padding-left:1.45em;margin:10px 0 5px}
+li{margin:.45rem 0}
+li::marker{color:var(--teal);font-weight:700}
+#request-list td,#request-list th{padding:6px 7px;font-size:.85rem}
+footer{display:flex;gap:15px;justify-content:space-between;align-items:center;margin-top:22px;font-size:.86rem;color:var(--ink2)}
+@media(max-width:750px){
+ main{width:calc(100% - 38px);padding:24px 0}body{font-size:15px;line-height:1.79}.meta{margin:0 0 20px;padding-bottom:9px;gap:4px 14px}.lead{font-size:1.05rem}.part,.meta,.meta b{font-size:.76rem}section,article{padding:26px 0}h2{font-size:1.55rem}h3{font-size:1.04rem}h1{font-size:2rem}
+ nav{font-size:.86rem;gap:5px 16px}td,th{padding:8px}figure{padding:14px 13px 12px;margin:18px 0 15px}.controls{gap:7px}.controls label{width:100%}.controls button{flex:auto}.controls select{width:100%;flex-basis:100%;padding:9px 6px}.legend{font-size:.8rem;gap:.25rem .7rem}.track{grid-template-columns:4.9rem 1fr;font-size:.8rem;gap:3px}.bar{height:26px}#counts td,#counts th{font-size:.8rem;padding:6px 3px;white-space:normal;text-align:center}#counts th:first-child{min-width:2.3em}.call{padding:12px 14px}.equations{padding:8px 10px}.equations div{font-size:1.05rem}.note{font-size:.84rem}
+}
+@media print{
+ @page{size:A4;margin:15mm 16mm 15mm}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html{background:white}body{font-size:10.5pt;line-height:1.64}
+ main{width:100%;padding:0}
+ nav,.controls,footer,.screen-only{display:none!important}
+ .meta{margin:0 0 5mm;padding-bottom:2mm}.meta,.meta b,.part{font-size:8pt}
+ article,section{border:0;padding:0 0 1mm}section{break-before:page}
+ header{padding:0 0 2mm}h1{font-size:23pt}h2{font-size:19pt;margin:2mm 0 3mm}h3{font-size:12pt;margin:4mm 0 1mm}
+ p{margin:1.8mm 0 2.1mm}.lead{font-size:11.5pt;margin:2mm 0 2mm}
+ .block{overflow:visible;margin:3mm 0 2mm}.wide,#request-list{min-width:0}
+ table{font-size:9pt}td,th{padding:1.5mm 1.8mm}thead th{font-size:8.8pt}
+ .call,figure,.equations{margin:3mm 0;break-inside:avoid}
+ .call{padding:2.8mm 3mm}.note,.mini,figcaption,caption{font-size:9pt}
+ .equations div{font-size:12pt;line-height:1.6}
+ figure{padding:3mm 5mm}figure h3{margin:1mm 0;font-size:10.5pt}#counts{margin:2mm 0}.track{margin:1.5mm 0;font-size:9pt}.bar{height:5.6mm}.legend{font-size:9pt}#explain{font-size:9.5pt}#counts td,#counts th{padding:.9mm 1.5mm}
+ a{color:var(--teal);text-decoration:none}
+ @page{@bottom-right{content:"LACE   /   " counter(page) "   ·   " counter(pages);font:8pt "Segoe UI",sans-serif;color:#476067}}
+ #gain .equations{padding:1.5mm 3mm}#gain td,#gain th{padding:1.15mm 1.8mm}
+ .part em{font-size:13pt}.refs{margin:1mm 0}li{margin:1.5mm 0}
+ #request-list td,#request-list th{font-size:8.5pt;padding:0.62mm 1.25mm}
+ h2,h3{break-after:avoid}tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<header id="top">
+<div class="meta"><b>LACE　/　研究笔记</b><span>Aircraft Landing　·　10 个成员　·　6 轮进化</span></div>
+<h1>LACE 的互补性如何转化为性能收益？</h1>
+<p class="lead">最值得研究的是，模型能否从父代各自擅长的实例中，学到一条在新实例上也有效的决策规则。本次复现中，父代比较丢失了大量平局信息，组合选择还受到候选排列的影响。两处都能做严格的对照实验。</p>
+<nav aria-label="阅读导航"><a href="#local"><span>01</span>消融结论</a><a href="#feedback"><span>02</span>父代反馈</a><a href="#gain"><span>03</span>切换收益</a><a href="#select"><span>04</span>组合选择</a><a href="#budget"><span>05</span>计算预算</a><a href="#design"><span>06</span>研究设计</a><a href="#records">原始对照</a></nav>
+</header>
+<article id="local">
+<div class="part"><em>01</em> 证据范围</div>
+<h2>末轮 CPI 降了 10.32%，收益来自两例</h2>
+<p><a href="https://www.nature.com/articles/s42256-026-01307-8">LACE 论文</a>的补充说明 §5.1、图 4 固定候选生成，每种选择规则运行一次，再跨 40 个问题汇总。排名 MILP、平均目标、贪心、平均排名前列、随机的平均得分依次为 0.950、0.920、0.899、0.801、0.753。排名 MILP 与平均目标的 99% 达标率分别为 63.3% 和 52.5%。这为跨问题的整体表现提供了证据，单个问题内的进化波动仍待量化。</p>
+<div class="block" tabindex="0" role="region" aria-label="本地选择消融表，可横向滚动"><table class="wide emphasis">
+<caption>表 1　Aircraft Landing 的逐轮回放。前两列数值为测试 CPI，越低越好。后两列为末轮结果，越高越好。</caption>
+<thead><tr><th>选择规则</th><th>六轮均值</th><th>第 6 轮</th><th>平均得分</th><th>99% 达标率</th></tr></thead>
+<tbody><tr><th scope="row">排名 MILP</th><td>2,830.996</td><td>2,837.286</td><td>0.9373</td><td>66.67%</td></tr><tr><th scope="row">排名贪心</th><td>2,877.234</td><td>2,837.286</td><td>0.9373</td><td>66.67%</td></tr><tr><th scope="row">平均排名前 10</th><td>3,136.797</td><td>3,163.731</td><td>0.8881</td><td>60.00%</td></tr><tr><th scope="row">罚分 MILP</th><td>2,839.970</td><td>2,816.286</td><td>0.9415</td><td>66.67%</td></tr><tr><th scope="row">随机保留的期望</th><td>2,810.803</td><td>2,740.719</td><td>0.9548</td><td>71.71%</td></tr></tbody>
+</table></div>
+<p class="note">主种子 42。CPI 是每例取组合中最低罚分后求均值，全部失败计 10¹⁰。按论文图 2 计算平均得分，99% 达标率是相似度得分达到 0.99 的比例。它与找到任一可行解的比例含义不同。随机一行为均匀逐轮保留的精确期望。</p>
+<h3>组合选择有价值，精确求解的额外贡献尚不明确</h3>
+<p>按原始顺序逐轮保留时，排名 MILP 较平均排名前 10 的末轮 CPI 低 <strong>326.445，降幅 10.32%</strong>。收益全部来自两例单跑道实例，44 架的 airland7 节省 2,424，100 架的 airland9 节省 2,472.67，其余 13 例持平。改用同一目标的排名贪心，末轮成员完全相同，六轮均值有差异。若只看原始第 6 轮的同一候选池，三种规则甚至选出了同一组。</p>
+<p>256 组共同随机排列下，排名 MILP 与平均排名前 10 相比，158 胜、41 平、57 负，CPI 改善中位数为 <strong>3.424</strong>。固定初始顺序，改用按分取整后的并列平均名次，两者变为 2,857.953 与 2,817.953，方向反转。这两项敏感性检验同时涉及多解处理，不能据此认定某种并列规则最优。</p>
+<div class="call"><p><strong>适用范围</strong>　这里使用已发布的问题规范、GPT-5.4 mini 与 CBC，复用一次真实进化产生的 70 个程序。34 例开发，15 例测试。三个求解种子共用候选，替代选择不会生成新的后代。原论文使用 o3-mini，本地排名贪心特意对齐排名目标。表 1 用于诊断机制，不能代替论文的跨问题实验。</p></div>
+<p class="note">核查可见<a href="../../runs/aircraft_landing/ablation_milp_10x6_20261222/Aircraft_Landing_MILP.html">原始消融报告</a>、<a href="../ABLATION.md">回放协议</a>和<a href="../../runs/aircraft_landing/ablation_milp_10x6_20261222/tables/priority_pairs.csv">共同排列对照</a>。后文新增计算只使用开发记录，历史测试结果仅用于回顾。</p>
+</article>
+
+<section id="feedback">
+<div class="part"><em>02</em> 优先研究的问题</div>
+<h2>父代明明没有赢过，提示为何显示它领先？</h2>
+<p>论文公式 3 的 O3 希望子代按实例特征切换策略。<a href="https://github.com/PJ-NTU/LACE/blob/d772b74690075f641be8077e69748ec482e9febf/lace/evolution/rank_matrix.py#L15-L25">排名函数</a>按稳定排序给每行分配唯一的第 1 至第 10 名。即便两个程序罚分相同，甚至双双失败，排在前面的程序也会获得较好名次。<a href="https://github.com/PJ-NTU/LACE/blob/d772b74690075f641be8077e69748ec482e9febf/lace/evolution/operators/o3_complementary_crossover.py#L16-L50">O3 互补交叉</a>用靠前者作为 A，又直接以名次统计胜场，所有同分都记给 A。<a href="https://github.com/PJ-NTU/LACE/blob/d772b74690075f641be8077e69748ec482e9febf/lace/evolution/operators/o4_comparative_synthesis.py#L52-L76">O4 对比合成</a>按平均名次重新标记强弱，也会漏报同分和共同失败。</p>
+<figure id="inspect" aria-labelledby="view-title">
+<h3 id="view-title">同一对父代的两种胜负记录</h3>
+<div class="controls" hidden id="controls">
+<label for="pair">请求记录</label><select id="pair"><option value="13">#13 · 第 1 轮 · O4 · A07 / A10</option><option value="14">#14 · 第 1 轮 · O4 · A03 / A05</option><option value="15">#15 · 第 1 轮 · O3 · A01 / A08</option><option value="16">#16 · 第 1 轮 · O3 · A01 / A04</option><option value="19">#19 · 第 1 轮 · O4 · A09 / A05</option><option value="24">#24 · 第 2 轮 · O3 · A13 / A16</option><option value="26">#26 · 第 2 轮 · O4 · A02 / A07</option><option value="27">#27 · 第 2 轮 · O4 · A08 / A02</option><option value="28">#28 · 第 2 轮 · O4 · A08 / A15</option><option value="29">#29 · 第 2 轮 · O4 · A03 / A16</option><option value="30" selected>#30 · 第 2 轮 · O3 · A01 / A17</option><option value="33">#33 · 第 2 轮 · O3 · A02 / A18</option><option value="39">#39 · 第 3 轮 · O3 · A08 / A22</option><option value="43">#43 · 第 3 轮 · O4 · A13 / A25</option><option value="44">#44 · 第 3 轮 · O4 · A01 / A25</option><option value="45">#45 · 第 3 轮 · O3 · A01 / A28</option><option value="47">#47 · 第 3 轮 · O3 · A01 / A22</option><option value="48">#48 · 第 3 轮 · O3 · A25 / A26</option><option value="49">#49 · 第 4 轮 · O3 · A34 / A35</option><option value="52">#52 · 第 4 轮 · O3 · A01 / A33</option><option value="58">#58 · 第 4 轮 · O4 · A01 / A33</option><option value="62">#62 · 第 5 轮 · O4 · A13 / A45</option><option value="63">#63 · 第 5 轮 · O4 · A25 / A13</option><option value="67">#67 · 第 5 轮 · O3 · A01 / A49</option><option value="69">#69 · 第 5 轮 · O4 · A41 / A49</option><option value="70">#70 · 第 5 轮 · O4 · A49 / A45</option><option value="72">#72 · 第 6 轮 · O4 · A25 / A57</option><option value="75">#75 · 第 6 轮 · O3 · A01 / A13</option><option value="76">#76 · 第 6 轮 · O3 · A03 / A41</option><option value="78">#78 · 第 6 轮 · O3 · A03 / A25</option><option value="80">#80 · 第 6 轮 · O4 · A08 / A15</option><option value="81">#81 · 第 6 轮 · O4 · A03 / A15</option></select>
+<button id="prev" type="button">上一条</button><button id="next" type="button">下一条</button>
+</div>
+<noscript><p class="note">下方显示第 30 号请求，全部 32 条记录见文末附表。</p></noscript>
+<div aria-live="polite" aria-atomic="true">
+<p id="pair-label"><strong>#30 · 第 2 轮 · O3 · A01 / A17</strong></p>
+<div aria-hidden="true">
+<div class="legend"><span><i class="v0"></i><b id="la">A01 胜</b></span><span><i class="v1"></i><b id="lb">A17 胜</b></span><span><i class="v2"></i>可行平局</span><span><i class="v3"></i>双方失败</span></div>
+<div class="track"><span>模型提示</span><div class="bar" id="bar0"><span class="v0" style="width:52.94117647%"></span><span class="v1" style="width:47.05882353%"></span><span class="v2" style="width:0.00000000%"></span><span class="v3" style="width:0.00000000%"></span></div></div>
+<div class="track"><span>按实际成本</span><div class="bar" id="bar1"><span class="v0" style="width:0.00000000%"></span><span class="v1" style="width:47.05882353%"></span><span class="v2" style="width:41.17647059%"></span><span class="v3" style="width:11.76470588%"></span></div></div>
+</div>
+<table id="counts" aria-label="两种统计方式下各类结果对应的实例数">
+<thead><tr><th>记录</th><th id="ha">A01 胜</th><th id="hb">A17 胜</th><th>可行平局</th><th>双方失败</th></tr></thead>
+<tbody><tr><th scope="row">提示</th><td>18</td><td>16</td><td>0</td><td>0</td></tr><tr><th scope="row">成本</th><td>0</td><td>16</td><td>14</td><td>4</td></tr></tbody>
+</table>
+<p id="explain">严格胜场较多的一方发生反转。子代 A27 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。</p>
+</div>
+<figcaption>每条横条均为 34 个开发实例。提示按唯一名次判断，未单列双方失败，灰色和橙色两项在提示行均记 0，表示未单独报告。成本取日志精确值，单边失败由有解方胜。胜场反转只指按两种方式统计时胜场较多的一方发生改变。</figcaption>
+</figure>
+<div class="block" tabindex="0" role="region" aria-label="父代胜场汇总，可横向滚动"><table class="wide total">
+<caption>表 2　按原始请求逐条匹配父代。未分胜负包括可行平局和双方失败。</caption>
+<thead><tr><th>算子</th><th>请求</th><th>比较</th><th>可行平局</th><th>双方失败</th><th>未分胜负</th><th>领先方反转</th></tr></thead>
+<tbody><tr><th scope="row">O3</th><td>15</td><td>510</td><td>242</td><td>34</td><td>54.1%</td><td>11/15</td></tr><tr><th scope="row">O4</th><td>17</td><td>578</td><td>239</td><td>27</td><td>46.0%</td><td>6/17</td></tr><tr><th scope="row">合计</th><td>32</td><td>1088</td><td>481</td><td>61</td><td>49.8%</td><td>17/32</td></tr></tbody>
+</table></div>
+<p>第 30 号请求把 A01 对 A17 写成 18 胜、16 负。A01 的 18 次“胜”全部来自 14 次可行平局和 4 次双方失败。<strong>可以确认的是提示语丢失了信息。</strong>O3 的 510 次比较共享父代和实例，不能按 510 个独立样本分析。纠正后能否提高子代质量，须重做配对生成。</p>
+<div class="call"><p><strong>第 30 号请求可以给出更具体的反馈</strong></p><p>单跑道的 9 例里，A17 胜 7 例，另有 1 例平局、1 例双方失败。500 架飞机的 5 例中，4 例双方均超时，唯一求出可行解的是 A17。建议以 A17 为基线，先为大规模实例设计限时内可行的备用方案，再尝试局部改进。两种分组有重叠，不能直接相加。</p><p class="note">这段文字是按<a href="evidence/feature_groups.csv">原始分组记录</a>重写的示例，尚未发送给模型。正式实验应把反馈修正与策略建议分开。</p></div>
+<p class="note">利用请求摘要逐一匹配每轮可能的父代组合。32 条摘要全部匹配，记录了修复与留存。见<a href="#records">逐条附表</a>与<a href="evidence/observed_pairs.csv">数据表</a>。</p>
+</section>
+<section id="gain">
+<div class="part"><em>03</em> 研究方向一　/　可预测的互补性</div>
+<h2>差异有多大，何时该切换，切换后能好多少？</h2>
+<p>原始 O3 用平均绝对名次差 C 给父代对加权。假设 A 每次都第一，B 每次都垫底，C 会非常大，逐例切换却没有任何收益。本地第 1 轮 C 值最高的 A01 与 A05 就是一例。前者严格胜 29 次，后者 0 次，另有 5 次双方失败。六轮共 270 个“轮次与父代对”记录中，69 个至少有一方从未严格获胜。</p>
+<div class="equations">
+<div>C(A,B) = E |R<sub>A</sub> − R<sub>B</sub>|</div>
+<div>G(A,B) = min(E L<sub>A</sub>, E L<sub>B</sub>) − E min(L<sub>A</sub>, L<sub>B</sub>)</div>
+<div>　　　　　 = (E |L<sub>A</sub> − L<sub>B</sub>| − |E L<sub>A</sub> − E L<sub>B</sub>|) / 2</div>
+</div>
+<p>G 表示每例都能事后选对父代时，相对固定选用更好一方可少损失多少。恒等式揭示了整体强弱差异也会抬高绝对距离。此处 E 是实例均值。诊断用损失 L 为该行严格优于本算法的成员数除以 10，失败取 1，故同分同值。该定义仍依赖参照群体，适合在同一轮内比较。</p>
+<h3>离线检验发现，仅奖励切换收益会选到偏弱的父代</h3>
+<p>将 34 个开发实例按 9 个原始文件分组，每轮留出一个文件，在其余 8 个文件上估计抽样权重，并拟合只看飞机数或跑道数的单阈值规则。每对也允许固定用一方。对 45 对按概率求期望，按留出实例数汇总六轮共 54 折。“内层留出”另在训练文件中交叉估计切换收益，保留正值。</p>
+<div class="block" tabindex="0" role="region" aria-label="路由探针结果，可横向滚动"><table class="wide">
+<caption>表 3　父代抽样策略与留出损失。前三个数值越小越好，末列是固定选择减去阈值选择。这里的单位为有界损失，与 CPI 量纲不同。</caption>
+<thead><tr><th>抽样权重</th><th>固定选择</th><th>阈值选择</th><th>事后选优</th><th>切换改善</th></tr></thead>
+<tbody><tr><th scope="row">均匀抽样</th><td>0.2321</td><td>0.2109</td><td>0.1572</td><td>0.0212</td></tr><tr><th scope="row">原始绝对名次差 C</th><td>0.2350</td><td>0.2133</td><td>0.1558</td><td>0.0217</td></tr><tr><th scope="row">原名次的切换收益</th><td>0.2311</td><td>0.2072</td><td>0.1555</td><td>0.0239</td></tr><tr><th scope="row">并列同分后的绝对差</th><td>0.2374</td><td>0.2119</td><td>0.1593</td><td>0.0254</td></tr><tr><th scope="row">同分损失的切换收益 G</th><td>0.2703</td><td>0.2321</td><td>0.1718</td><td>0.0382</td></tr><tr><th scope="row">内层留出估计的正收益</th><td>0.2984</td><td>0.2485</td><td>0.1962</td><td>0.0499</td></tr></tbody>
+</table></div>
+<p>按 G 抽样的阈值策略较自身固定选择改善 0.0382，大于原始 C 的 0.0217。但其绝对损失为 <strong>0.2321</strong>，高于原始 C 的 <strong>0.2133</strong>。真实 15 次 O3 中，简单规则相对固定选择仅 3 次改善、4 次变差、8 次持平。父代曾在完整开发集上进化，此检验只能诊断固定程序的切换空间，无法估计新子代的泛化性能。</p>
+<div class="call"><p><strong>建议分开处理两类任务。</strong>要求模型做切换时，先选出绝对损失较低、不同文件上各有优势的父代，再给出分组胜负、样本量和失败原因。保留独立的探索机会，让模型改造单向较弱父代的局部机制。第 16 号请求的 A04 从未胜过 A01，但经修复的子代 A15 仍在 4 个原组合完全失败的 500 架飞机实例上给出了可行解，分别涉及 1、2、4、5 条跑道，求解耗时为 0.66 至 1.45 秒。A15 留到了最后。这个例子支持保留探索，不能分离修复与交叉的贡献。</p></div>
+<p class="note">参考<a href="evidence/child_improvements.csv">子代逐例改善</a>、<a href="evidence/available_pairs.csv">全部候选对</a>、<a href="evidence/nested_summary.csv">按实例与按文件汇总</a>、<a href="evidence/nested_folds.csv">逐折表</a>。阈值策略仅作基线，未生成新程序。</p>
+</section>
+
+<section id="select">
+<div class="part"><em>04</em> 研究方向二　/　稳定的组合选择</div>
+<h2>排名达到最优，仍然有三个选择问题</h2>
+<p>论文公式 7–8 与<a href="https://github.com/PJ-NTU/LACE/blob/d772b74690075f641be8077e69748ec482e9febf/lace/evolution/milp_selection.py#L43-L68">选择实现</a>最小化各例组合最好名次的均值。<a href="https://github.com/PJ-NTU/LACE/blob/d772b74690075f641be8077e69748ec482e9febf/lace/evolution/cpi.py">CPI</a> 直接平均最低罚分。前者消除了不同量纲的影响，也会丢失改善幅度和失败代价。小组合容易漏解，大组合容易达到相同的最低排名目标。</p>
+<h3>一　小组合能否优先找到可行解？</h3>
+<p>6 个原始池各取 1 至 10 个成员。在 60 组对照中，排名 MILP 的开发排名目标仅 5 组严格优于同目标贪心。<strong>12 组排名最优解漏掉了可行实例</strong>，全部出现在 1 至 4 个成员时。按罚分最小化的组合在 60 组中均可覆盖 34 例。例如第 1 轮选 4 个时，排名最优解唯一，只覆盖 32 例，罚分最优解覆盖 34 例。可行率应单独约束。</p>
+<h3>二　多组解开发成绩相同，后续保留谁？</h3>
+<div class="block" tabindex="0" role="region" aria-label="最佳覆盖的规模与多解，可横向滚动"><table class="wide">
+<caption>表 4　每轮原始池均含 20 个候选。最少成员指精确保留所有开发实例最低罚分所需的最小组合。</caption>
+<thead><tr><th>轮次</th><th>并列最低例数</th><th>唯一名次下<br>排过第一的成员数</th><th>选 10 个的<br>排名最优解数</th><th>最少成员</th><th>最小组合数</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>30</td><td>6</td><td>1001</td><td>4</td><td>4</td></tr><tr><th scope="row">2</th><td>26</td><td>6</td><td>1001</td><td>4</td><td>15</td></tr><tr><th scope="row">3</th><td>22</td><td>8</td><td>66</td><td>5</td><td>4</td></tr><tr><th scope="row">4</th><td>26</td><td>9</td><td>11</td><td>5</td><td>3</td></tr><tr><th scope="row">5</th><td>25</td><td>9</td><td>11</td><td>5</td><td>3</td></tr><tr><th scope="row">6</th><td>30</td><td>10</td><td>1</td><td>5</td><td>3</td></tr></tbody>
+</table></div>
+<p>若排过第一的成员共 u 个且 u ≤ 10，包含它们的任意十成员组合都达到下界。第 5 轮有 11 组这样的解，开发逐例最优值相同，历史测试 CPI 却从 2,506.777 到 2,837.286。第 6 轮在原始 20 个候选中按实际成本只需 5 个成员就能保持开发逐例最优，共有 3 种选法。<strong>这不保证把线上组合减半后仍有相同效果。</strong>可把当期求解用的成员与未来用于进化的备选成员分开管理。</p>
+<h3>三　改变参照群体会不会改变最优组合？</h3>
+<p>对 41 个按轮次计的受支配候选，每个取十种规模。两边都禁止该候选入选，仅改变是否把它计入排名。410 组精确对照中，有 14 组最优解集合改变，其中 4 组没有共同最优解。即使同分同名次，仍有 2 组无共同最优解。两种规则在选 10 个时都没有变化。</p>
+<p>例如第 6 轮选 5 个，A49 在 34 例上均不差于 A57。A57 只参与排名时，唯一最优组合为 A01、A08、A13、A25、<strong>A49</strong>。移出排名后，最后一个成员变为 <strong>A33</strong>。这说明小组合还值得研究固定参照系。</p>
+<div class="call"><p><strong>可检验的替代目标</strong>　先最大化严格时限内有解的实例数，再最小化最差实例组的平均损失，最后用全体平均损失与第二个可行算法的覆盖率决胜。损失可用搜索前冻结的独立基线标准化，避免随候选更替而漂移。逐项加约束，观察小组合会牺牲多少均值换取可靠性。</p></div>
+<p class="note">核查可见<a href="../../runs/aircraft_landing/ablation_milp_10x6_20261222/tables/size_audit.csv">规模对照</a>、<a href="evidence/pool_coverage.csv">覆盖枚举</a>与<a href="evidence/reference_dependence.csv">参照集扰动</a>。若实现平均并列名次，需同步处理 <code>int(R)</code> 的截断，例如将全部名次乘 2 后再作为整数系数。</p>
+</section>
+<section id="budget">
+<div class="part"><em>05</em> 研究方向三　/　预算与可靠性</div>
+<h2>把训练时的评估成本和部署时的求解预算分开</h2>
+<p>论文讨论部分明确指出，评估生成的程序是主要开销之一。论文允许多个成员各自并行求解，再返回最佳可行解。这是可执行的组合方案。若目标改成只用一个核，或要求所有成员共享总时限，需要另外设计实验。O3 生成的单个子代能否学会切换，也应与完整组合并行执行分开衡量。</p>
+<h3>把时间判定写进选择与修复</h3>
+<p>开发矩阵的 2,380 条最终记录中，1,989 条成功，116 条不可行，35 条记为 <code>timeout</code>，240 条记为 <code>hard_timeout</code>。其中 362 次成功的求解耗时超过 10 秒。<a href="https://github.com/PJ-NTU/LACE/blob/d772b74690075f641be8077e69748ec482e9febf/lace/evolution/evolve.py#L51-L88">内部判定</a>采用 1.5 倍宽限，<a href="../scale_aircraft.py">本地外层</a>设 2 倍预算并包含进程启动。<a href="https://github.com/PJ-NTU/LACE/blob/d772b74690075f641be8077e69748ec482e9febf/lace/evolution/evolve.py#L317-L325">效率修复 O7</a>按 <code>timeout</code> 计数，34 例时至少 3 次才触发。</p>
+<p>60 个新增程序中，有 23 个在最终开发记录里出现过硬超时却没有普通超时。最终矩阵不能还原每次修复前的状态，不能直接认定这 23 个程序都漏修。建议记录评估尝试、修复前后版本、内部计时、端到端耗时和失败原因，按严格时限重新选择并重新运行。</p>
+<p>原随机组在官方时间判定下测试期望较好。把日志里超出 10 秒的解剔除后，随机组只在三个种子中的一个优于排名 MILP。对 A54 在 airland9 单跑道上的 10 次固定种子复测，也只有 1 次在 10 秒内。这是计时敏感性证据，重计分没有模拟严格中止后的搜索路径。</p>
+<h3>用已知下界减少无关评估</h3>
+<p>在 Aircraft Landing 中，罚分下界为零。沿用旧成员优先的唯一名次规则，若某例已有旧成员拿到零分，新程序在这一行无法抢到第一。先暂缓这些行，算出其余行的第一名。若第一名成员总数不超过容量，包含它们就已达到全局下界，否则回退到完整评估。为下一轮补齐所有留存新成员的缺失值。</p>
+<div class="call"><p><strong>离线可验证的上限与条件</strong>　六轮共有 2,040 个新增程序与实例的组合。初步可暂缓 470 个。补齐留存列后，按原解回看可少算 <strong>323 个，约 15.8%</strong>。在不同等价解下范围为 316 至 408 个。若用代码摘要确定性补足名额，可省 338 个，仅 1 轮与历史 CBC 成员完全一致。这些数字只对既定矩阵的选择阶段成立。</p></div>
+<p>这项简化依赖非负成本与旧成员优先。若改用并列同名次、保留备份或最差组约束，新程序即使只能打平也可能有价值，必须重新推导界限。后续可给未评估单元设置损失上下界，只有在当前解的保守上界与全局乐观下界之差足够小时才停止。使用固定尺度才能直接比较这些界限。</p>
+<h3>控制部署所用总算力</h3>
+<p>另设 1、2、5、10 核四档，在相同墙钟上限与相同总核秒两种条件下分别比较全组并行、固定小组合和按实例调度。计入特征提取与调度时间，记录第一次得到可行解的时刻。若节省主要来自简单实例，应单列大规模、单跑道组的超时变化。</p>
+<p class="note">参见<a href="evidence/evaluation_bounds.csv">逐轮计算明细</a>和<a href="../../runs/aircraft_landing/ablation_milp_10x6_20261222/tables/fixed_seed_repeats.json">固定种子复测</a>。上述节省未包含生成、修复或并行队列时间，不能换算为端到端加速比。</p>
+</section>
+
+<section id="design">
+<div class="part"><em>06</em> 实验方案与相关工作</div>
+<h2>先证明反馈有用，再扩大到独立进化</h2>
+<p>建议的研究问题是<strong>模型能否利用父代在不同实例上的优势，生成有助于整个组合的新算法？</strong>论文补充说明 §5.2 中，移除互补交叉使平均得分从 0.950 降至 0.904，在生成算子中降幅最大。这支持优先研究 O3，但省略整个算子无法说明算子内部哪一步起作用。</p>
+<h3>第一步　固定父代，只改变给模型的证据</h3>
+<p>冻结 15 次 O3 的父代代码、生成前的组合和原始任务说明。每个父代对构成一个配对实验单元，按随机顺序重复生成。A 组重跑原提示，B 组只校正严格胜负、可行平局与双方失败，C 组再增加仅从开发文件归纳的规模、跑道数、胜负幅度和失败模式。另用打乱分组标签的等长提示检验额外文本本身的影响。保持模型快照、采样预算、修复上限和评测预算一致，记录实际费用。</p>
+<p>主指标为新文件上子代对原组合的边际改善。设 B 为冻结组合，h 为子代，使用固定尺度的逐例损失，计算 <strong>Δ = 平均损失(B) − 平均损失(B ∪ {h})</strong>。另报告同容量替换后的收益，替换对象只用开发集决定。所有尝试都计入，生成失败视为零增益，同时记录修复前后收益、子代单独性能和有效率。将已看过的 15 例冻结为诊断集。</p>
+<h3>第二步　把提示、抽样和保留规则拆开验证</h3>
+<p>先固定父代抽样，做“原提示或校正提示”与“原始选择或改进选择”的 2 × 2 对照。再独立切换 O3 父代抽样，比较均匀、官方 C、G、带质量门槛的切换策略，保留可调的探索比例。选择改进可依次加入可行覆盖、相对冻结基线的标准化损失、最差组损失与备用覆盖。每次只增加一项，匹配同目标贪心。</p>
+<p>在调度、路径、装箱等不同问题族中，分别从完整原始文件划分开发与新测试组，每组先做至少 5 次独立进化以估计方差，再按所需精度增加重复。每条路径用自己的父代重新生成。报告配对差值及按进化运行和原始文件分组的区间，同时列出 CPI、平均得分、99% 达标率、可行率、最差组、核秒和墙钟。若仅开发收益改善，或等算力下收益消失，需收窄结论。</p>
+<p>这里的开发集没有 30、44、50、100 架的规模，且两组共享 airland5 的不同跑道配置。可新增一组“留出整个规模区间”的压力测试，并对同一飞行计划的全部跑道配置统一分组，避免同源实例跨组。规模差异仅是线索，暂时无法解释全部收益。</p>
+<h3>已有研究留下的具体问题</h3>
+<ul class="refs">
+<li><a href="https://www.cs.ubc.ca/labs/algorithms/Projects/Hydra/">Hydra</a> 已用组合边际改善评价新成员，<a href="https://arxiv.org/abs/1111.2249">SATzilla</a> 已按实例选算法。可以检验把切换证据交给大模型，能否比直接训练一个调度器产生额外收益。</li>
+<li><a href="https://arxiv.org/abs/2508.03082">EoH-S</a> 已研究启发式集合，<a href="https://arxiv.org/html/2610.17379v1">EPOCH §3.2</a> 已按实例表现差异选择父代。新工作的关键是区分可预测的切换与创造新策略的收益，并用受控反馈实验检验。</li>
+<li><a href="https://arxiv.org/abs/2610.03896">AdaEva</a> 已研究部分评估，<a href="https://arxiv.org/abs/2608.06808">PIAC</a> 已探索面向组合的实例生成。可进一步研究在不淘汰少数难例专家的前提下，如何证明部分评估对整组选择足够。</li>
+</ul>
+<p class="note">以上为定向文献对照，含预印本。所列方案尚未进行新的模型调用或独立测试，不能据此声称首创或已超越原方法。</p>
+</section>
+
+<section id="records">
+<div class="part"><em>A</em> 复核附表</div>
+<h2>32 次实际生成请求的父代比较</h2>
+<p class="note">胜场顺序与父代列一致。“平”只含可行同分，“双败”单列。“改善”是子代最终版本严格优于当轮生成前整个组合的开发实例数。父代和子代编号沿用原始 70 个程序。</p>
+<div class="block" tabindex="0" role="region" aria-label="完整请求明细，可横向滚动"><table id="request-list">
+<thead><tr><th>请求 / 算子</th><th>父代</th><th>提示胜场</th><th>成本胜场</th><th>平</th><th>双败</th><th>子代</th><th>改善</th></tr></thead>
+<tbody><tr><th scope="row">13 / O4</th><td>A07 / A10</td><td>34 / 0</td><td>8 / 0</td><td>22</td><td>4</td><td>A12</td><td>0</td></tr><tr><th scope="row">14 / O4</th><td>A03 / A05</td><td>34 / 0</td><td>29 / 0</td><td>0</td><td>5</td><td>A13</td><td>6</td></tr><tr><th scope="row">15 / O3</th><td>A01 / A08</td><td>18 / 16</td><td>1 / 16</td><td>13</td><td>4</td><td>A14</td><td>0</td></tr><tr><th scope="row">16 / O3</th><td>A01 / A04</td><td>34 / 0</td><td>29 / 0</td><td>0</td><td>5</td><td>A15</td><td>4</td></tr><tr><th scope="row">19 / O4</th><td>A09 / A05</td><td>23 / 11</td><td>23 / 6</td><td>0</td><td>5</td><td>A18</td><td>6</td></tr><tr><th scope="row">24 / O3</th><td>A13 / A16</td><td>29 / 5</td><td>6 / 5</td><td>23</td><td>0</td><td>A21</td><td>1</td></tr><tr><th scope="row">26 / O4</th><td>A02 / A07</td><td>26 / 8</td><td>0 / 8</td><td>22</td><td>4</td><td>A23</td><td>0</td></tr><tr><th scope="row">27 / O4</th><td>A08 / A02</td><td>16 / 18</td><td>16 / 1</td><td>13</td><td>4</td><td>A24</td><td>0</td></tr><tr><th scope="row">28 / O4</th><td>A08 / A15</td><td>29 / 5</td><td>16 / 5</td><td>13</td><td>0</td><td>A25</td><td>5</td></tr><tr><th scope="row">29 / O4</th><td>A03 / A16</td><td>29 / 5</td><td>10 / 5</td><td>19</td><td>0</td><td>A26</td><td>0</td></tr><tr><th scope="row">30 / O3</th><td>A01 / A17</td><td>18 / 16</td><td>0 / 16</td><td>14</td><td>4</td><td>A27</td><td>0</td></tr><tr><th scope="row">33 / O3</th><td>A02 / A18</td><td>25 / 9</td><td>0 / 9</td><td>23</td><td>2</td><td>A30</td><td>0</td></tr><tr><th scope="row">39 / O3</th><td>A08 / A22</td><td>29 / 5</td><td>16 / 5</td><td>13</td><td>0</td><td>A31</td><td>0</td></tr><tr><th scope="row">43 / O4</th><td>A13 / A25</td><td>19 / 15</td><td>5 / 15</td><td>14</td><td>0</td><td>A35</td><td>0</td></tr><tr><th scope="row">44 / O4</th><td>A01 / A25</td><td>14 / 20</td><td>0 / 20</td><td>14</td><td>0</td><td>A36</td><td>0</td></tr><tr><th scope="row">45 / O3</th><td>A01 / A28</td><td>23 / 11</td><td>0 / 11</td><td>18</td><td>5</td><td>A37</td><td>0</td></tr><tr><th scope="row">47 / O3</th><td>A01 / A22</td><td>29 / 5</td><td>1 / 5</td><td>28</td><td>0</td><td>A39</td><td>0</td></tr><tr><th scope="row">48 / O3</th><td>A25 / A26</td><td>33 / 1</td><td>19 / 1</td><td>14</td><td>0</td><td>A40</td><td>0</td></tr><tr><th scope="row">49 / O3</th><td>A34 / A35</td><td>18 / 16</td><td>2 / 16</td><td>9</td><td>7</td><td>A41</td><td>1</td></tr><tr><th scope="row">52 / O3</th><td>A01 / A33</td><td>19 / 15</td><td>1 / 15</td><td>18</td><td>0</td><td>A44</td><td>0</td></tr><tr><th scope="row">58 / O4</th><td>A01 / A33</td><td>19 / 15</td><td>1 / 15</td><td>18</td><td>0</td><td>A50</td><td>0</td></tr><tr><th scope="row">62 / O4</th><td>A13 / A45</td><td>31 / 3</td><td>7 / 3</td><td>19</td><td>5</td><td>A52</td><td>0</td></tr><tr><th scope="row">63 / O4</th><td>A25 / A13</td><td>15 / 19</td><td>15 / 5</td><td>14</td><td>0</td><td>A53</td><td>0</td></tr><tr><th scope="row">67 / O3</th><td>A01 / A49</td><td>19 / 15</td><td>4 / 15</td><td>15</td><td>0</td><td>A57</td><td>0</td></tr><tr><th scope="row">69 / O4</th><td>A41 / A49</td><td>23 / 11</td><td>11 / 11</td><td>12</td><td>0</td><td>A59</td><td>0</td></tr><tr><th scope="row">70 / O4</th><td>A49 / A45</td><td>12 / 22</td><td>12 / 9</td><td>13</td><td>0</td><td>A60</td><td>0</td></tr><tr><th scope="row">72 / O4</th><td>A25 / A57</td><td>31 / 3</td><td>17 / 3</td><td>14</td><td>0</td><td>A61</td><td>0</td></tr><tr><th scope="row">75 / O3</th><td>A01 / A13</td><td>26 / 8</td><td>3 / 8</td><td>20</td><td>3</td><td>A64</td><td>0</td></tr><tr><th scope="row">76 / O3</th><td>A03 / A41</td><td>26 / 8</td><td>7 / 8</td><td>15</td><td>4</td><td>A65</td><td>0</td></tr><tr><th scope="row">78 / O3</th><td>A03 / A25</td><td>21 / 13</td><td>2 / 13</td><td>19</td><td>0</td><td>A67</td><td>0</td></tr><tr><th scope="row">80 / O4</th><td>A08 / A15</td><td>29 / 5</td><td>16 / 5</td><td>13</td><td>0</td><td>A69</td><td>0</td></tr><tr><th scope="row">81 / O4</th><td>A03 / A15</td><td>29 / 5</td><td>10 / 5</td><td>19</td><td>0</td><td>A70</td><td>0</td></tr></tbody>
+</table></div>
+<p class="note">证据来自 <a href="https://github.com/PJ-NTU/LACE/tree/d772b74690075f641be8077e69748ec482e9febf">PJ-NTU/LACE 固定版本 d772b74</a>、<a href="https://www.nature.com/articles/s42256-026-01307-8">论文与补充说明</a>、<a href="../SCALE.md">原始进化</a>及<a href="../ABLATION.md">选择消融</a>。<a href="README.md">复算步骤与适用条件</a>、<a href="evidence/summary.json">汇总数据</a>和<a href="evidence/observed_pairs.csv">请求逐项数据</a>随项目保存。</p>
+</section>
+<footer><span>LACE　·　Aircraft Landing　/　机制分析</span><a href="#top">返回开头 ↑</a></footer>
+</main>
+<script id="request-data" type="application/json">[{"id": 13, "label": "#13 · 第 1 轮 · O4 · A07 / A10", "names": ["A07", "A10"], "groups": [[34, 0, 0, 0], [8, 0, 22, 4]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A12 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A12"}, {"id": 14, "label": "#14 · 第 1 轮 · O4 · A03 / A05", "names": ["A03", "A05"], "groups": [[34, 0, 0, 0], [29, 0, 0, 5]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A13 在 6 个开发实例上降低了原组合的最低罚分，并留在最终组合中。", "child": "A13"}, {"id": 15, "label": "#15 · 第 1 轮 · O3 · A01 / A08", "names": ["A01", "A08"], "groups": [[18, 16, 0, 0], [1, 16, 13, 4]], "summary": "严格胜场较多的一方发生反转。子代 A14 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A14"}, {"id": 16, "label": "#16 · 第 1 轮 · O3 · A01 / A04", "names": ["A01", "A04"], "groups": [[34, 0, 0, 0], [29, 0, 0, 5]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A15 经修复后，在 4 个开发实例上降低了原组合的最低罚分，并留在最终组合中。", "child": "A15"}, {"id": 19, "label": "#19 · 第 1 轮 · O4 · A09 / A05", "names": ["A09", "A05"], "groups": [[23, 11, 0, 0], [23, 6, 0, 5]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A18 经修复后，在 6 个开发实例上降低了原组合的最低罚分，未进入最终组合。", "child": "A18"}, {"id": 24, "label": "#24 · 第 2 轮 · O3 · A13 / A16", "names": ["A13", "A16"], "groups": [[29, 5, 0, 0], [6, 5, 23, 0]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A21 在 1 个开发实例上降低了原组合的最低罚分，未进入最终组合。", "child": "A21"}, {"id": 26, "label": "#26 · 第 2 轮 · O4 · A02 / A07", "names": ["A02", "A07"], "groups": [[26, 8, 0, 0], [0, 8, 22, 4]], "summary": "严格胜场较多的一方发生反转。子代 A23 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A23"}, {"id": 27, "label": "#27 · 第 2 轮 · O4 · A08 / A02", "names": ["A08", "A02"], "groups": [[16, 18, 0, 0], [16, 1, 13, 4]], "summary": "严格胜场较多的一方发生反转。子代 A24 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A24"}, {"id": 28, "label": "#28 · 第 2 轮 · O4 · A08 / A15", "names": ["A08", "A15"], "groups": [[29, 5, 0, 0], [16, 5, 13, 0]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A25 在 5 个开发实例上降低了原组合的最低罚分，并留在最终组合中。", "child": "A25"}, {"id": 29, "label": "#29 · 第 2 轮 · O4 · A03 / A16", "names": ["A03", "A16"], "groups": [[29, 5, 0, 0], [10, 5, 19, 0]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A26 经修复后，未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A26"}, {"id": 30, "label": "#30 · 第 2 轮 · O3 · A01 / A17", "names": ["A01", "A17"], "groups": [[18, 16, 0, 0], [0, 16, 14, 4]], "summary": "严格胜场较多的一方发生反转。子代 A27 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A27"}, {"id": 33, "label": "#33 · 第 2 轮 · O3 · A02 / A18", "names": ["A02", "A18"], "groups": [[25, 9, 0, 0], [0, 9, 23, 2]], "summary": "严格胜场较多的一方发生反转。子代 A30 经修复后，未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A30"}, {"id": 39, "label": "#39 · 第 3 轮 · O3 · A08 / A22", "names": ["A08", "A22"], "groups": [[29, 5, 0, 0], [16, 5, 13, 0]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A31 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A31"}, {"id": 43, "label": "#43 · 第 3 轮 · O4 · A13 / A25", "names": ["A13", "A25"], "groups": [[19, 15, 0, 0], [5, 15, 14, 0]], "summary": "严格胜场较多的一方发生反转。子代 A35 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A35"}, {"id": 44, "label": "#44 · 第 3 轮 · O4 · A01 / A25", "names": ["A01", "A25"], "groups": [[14, 20, 0, 0], [0, 20, 14, 0]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A36 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A36"}, {"id": 45, "label": "#45 · 第 3 轮 · O3 · A01 / A28", "names": ["A01", "A28"], "groups": [[23, 11, 0, 0], [0, 11, 18, 5]], "summary": "严格胜场较多的一方发生反转。子代 A37 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A37"}, {"id": 47, "label": "#47 · 第 3 轮 · O3 · A01 / A22", "names": ["A01", "A22"], "groups": [[29, 5, 0, 0], [1, 5, 28, 0]], "summary": "严格胜场较多的一方发生反转。子代 A39 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A39"}, {"id": 48, "label": "#48 · 第 3 轮 · O3 · A25 / A26", "names": ["A25", "A26"], "groups": [[33, 1, 0, 0], [19, 1, 14, 0]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A40 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A40"}, {"id": 49, "label": "#49 · 第 4 轮 · O3 · A34 / A35", "names": ["A34", "A35"], "groups": [[18, 16, 0, 0], [2, 16, 9, 7]], "summary": "严格胜场较多的一方发生反转。子代 A41 经修复后，在 1 个开发实例上降低了原组合的最低罚分，并留在最终组合中。", "child": "A41"}, {"id": 52, "label": "#52 · 第 4 轮 · O3 · A01 / A33", "names": ["A01", "A33"], "groups": [[19, 15, 0, 0], [1, 15, 18, 0]], "summary": "严格胜场较多的一方发生反转。子代 A44 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A44"}, {"id": 58, "label": "#58 · 第 4 轮 · O4 · A01 / A33", "names": ["A01", "A33"], "groups": [[19, 15, 0, 0], [1, 15, 18, 0]], "summary": "严格胜场较多的一方发生反转。子代 A50 经修复后，未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A50"}, {"id": 62, "label": "#62 · 第 5 轮 · O4 · A13 / A45", "names": ["A13", "A45"], "groups": [[31, 3, 0, 0], [7, 3, 19, 5]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A52 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A52"}, {"id": 63, "label": "#63 · 第 5 轮 · O4 · A25 / A13", "names": ["A25", "A13"], "groups": [[15, 19, 0, 0], [15, 5, 14, 0]], "summary": "严格胜场较多的一方发生反转。子代 A53 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A53"}, {"id": 67, "label": "#67 · 第 5 轮 · O3 · A01 / A49", "names": ["A01", "A49"], "groups": [[19, 15, 0, 0], [4, 15, 15, 0]], "summary": "严格胜场较多的一方发生反转。子代 A57 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A57"}, {"id": 69, "label": "#69 · 第 5 轮 · O4 · A41 / A49", "names": ["A41", "A49"], "groups": [[23, 11, 0, 0], [11, 11, 12, 0]], "summary": "按成本比较，双方严格胜场相同。子代 A59 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A59"}, {"id": 70, "label": "#70 · 第 5 轮 · O4 · A49 / A45", "names": ["A49", "A45"], "groups": [[12, 22, 0, 0], [12, 9, 13, 0]], "summary": "严格胜场较多的一方发生反转。子代 A60 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A60"}, {"id": 72, "label": "#72 · 第 6 轮 · O4 · A25 / A57", "names": ["A25", "A57"], "groups": [[31, 3, 0, 0], [17, 3, 14, 0]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A61 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A61"}, {"id": 75, "label": "#75 · 第 6 轮 · O3 · A01 / A13", "names": ["A01", "A13"], "groups": [[26, 8, 0, 0], [3, 8, 20, 3]], "summary": "严格胜场较多的一方发生反转。子代 A64 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A64"}, {"id": 76, "label": "#76 · 第 6 轮 · O3 · A03 / A41", "names": ["A03", "A41"], "groups": [[26, 8, 0, 0], [7, 8, 15, 4]], "summary": "严格胜场较多的一方发生反转。子代 A65 经修复后，未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A65"}, {"id": 78, "label": "#78 · 第 6 轮 · O3 · A03 / A25", "names": ["A03", "A25"], "groups": [[21, 13, 0, 0], [2, 13, 19, 0]], "summary": "严格胜场较多的一方发生反转。子代 A67 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A67"}, {"id": 80, "label": "#80 · 第 6 轮 · O4 · A08 / A15", "names": ["A08", "A15"], "groups": [[29, 5, 0, 0], [16, 5, 13, 0]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A69 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A69"}, {"id": 81, "label": "#81 · 第 6 轮 · O4 · A03 / A15", "names": ["A03", "A15"], "groups": [[29, 5, 0, 0], [10, 5, 19, 0]], "summary": "按成本比较，严格胜场较多的一方保持不变。子代 A70 未能在任何开发实例上降低原组合的最低罚分，未进入最终组合。", "child": "A70"}]</script>
+<script>
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+const items=JSON.parse($('request-data').textContent), pick=$('pair');
+function show(id,save) {
+ const ix=items.findIndex(r=>String(r.id)===String(id));
+ if(ix<0) return;
+ const r=items[ix];
+ pick.value=String(r.id);
+ $('prev').disabled=ix===0;
+ $('next').disabled=ix===items.length-1;
+ $('pair-label').firstElementChild.textContent=r.label;
+ $('explain').textContent=r.summary;
+ for(const p of ['h','l']) {
+   $(p+'a').textContent=r.names[0]+' 胜';
+   $(p+'b').textContent=r.names[1]+' 胜';
+ }
+ r.groups.forEach((line,i)=>line.forEach((n,j)=>{
+   $('bar'+i).children[j].style.width=(n/34*100)+'%';
+   $('counts').tBodies[0].rows[i].cells[j+1].textContent=n;
+ }));
+ if(save) {
+   const hash='#pair-'+r.id;
+   try{history.replaceState(null,'',hash)}catch(err){location.hash=hash}
+ }
+}
+function visit(){
+ const m=/^#pair-(\d+)$/.exec(location.hash);
+ if(m&&items.some(x=>x.id===Number(m[1]))) {
+   show(Number(m[1]),false);
+   $('inspect').scrollIntoView({block:'start'});
+ }else if(!location.hash||location.hash.indexOf('#pair-')===0) show(30,false);
+}
+$('controls').hidden=false;
+pick.addEventListener('change',()=>show(pick.value,true));
+$('prev').addEventListener('click',()=>{if(pick.selectedIndex>0)show(items[pick.selectedIndex-1].id,true)});
+$('next').addEventListener('click',()=>{if(pick.selectedIndex+1<items.length)show(items[pick.selectedIndex+1].id,true)});
+window.addEventListener('hashchange',visit);
+visit();
+})();
+</script>
+</body>
+</html>

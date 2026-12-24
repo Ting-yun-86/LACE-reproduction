@@ -1,0 +1,285 @@
+{
+  "key": "4406033ab93f30beb4c447e00eb69c63af00dc45d5533ddbfd5e9e5e2adaaf49",
+  "rows": [
+    [
+      700.0,
+      {
+        "status": "ok",
+        "elapsed": 0.342881441116333,
+        "wall_s": 0.656
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.6538801193237305,
+        "wall_s": 1.969
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 0.982081413269043,
+        "wall_s": 1.281
+      }
+    ],
+    [
+      36372.060000000005,
+      {
+        "status": "ok",
+        "elapsed": 5.557383298873901,
+        "wall_s": 5.922
+      }
+    ],
+    [
+      2115.4799999999996,
+      {
+        "status": "ok",
+        "elapsed": 14.225136041641235,
+        "wall_s": 14.594
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.047
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 9.535994529724121,
+        "wall_s": 9.938
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 10.154559850692749,
+        "wall_s": 10.579
+      }
+    ],
+    [
+      27558.350000000017,
+      {
+        "status": "ok",
+        "elapsed": 10.416046380996704,
+        "wall_s": 10.797
+      }
+    ],
+    [
+      2010.31,
+      {
+        "status": "ok",
+        "elapsed": 10.110240697860718,
+        "wall_s": 10.531
+      }
+    ],
+    [
+      351.88999999999993,
+      {
+        "status": "ok",
+        "elapsed": 10.28952693939209,
+        "wall_s": 10.765
+      }
+    ],
+    [
+      69.66,
+      {
+        "status": "ok",
+        "elapsed": 11.274820566177368,
+        "wall_s": 11.735
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 13.189018487930298,
+        "wall_s": 13.703
+      }
+    ],
+    [
+      37174.87,
+      {
+        "status": "ok",
+        "elapsed": 11.010554313659668,
+        "wall_s": 11.437
+      }
+    ],
+    [
+      2753.7,
+      {
+        "status": "ok",
+        "elapsed": 10.92254376411438,
+        "wall_s": 11.359
+      }
+    ],
+    [
+      270.33,
+      {
+        "status": "ok",
+        "elapsed": 14.790330410003662,
+        "wall_s": 15.328
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "timeout",
+        "elapsed": 18.68756890296936,
+        "instance_path": "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland12.txt::3",
+        "wall_s": 19.359
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 11.047593593597412,
+        "wall_s": 11.687
+      }
+    ],
+    [
+      86995.98999999995,
+      {
+        "status": "ok",
+        "elapsed": 13.694629192352295,
+        "wall_s": 14.469
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "timeout",
+        "elapsed": 18.89160990715027,
+        "instance_path": "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland13.txt::1",
+        "wall_s": 19.812
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.125
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.094
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.062
+      }
+    ],
+    [
+      1480.0,
+      {
+        "status": "ok",
+        "elapsed": 1.2840092182159424,
+        "wall_s": 1.594
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.6716322898864746,
+        "wall_s": 1.969
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.5386989116668701,
+        "wall_s": 1.859
+      }
+    ],
+    [
+      820.0,
+      {
+        "status": "ok",
+        "elapsed": 0.5039873123168945,
+        "wall_s": 0.812
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.675170660018921,
+        "wall_s": 2.031
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.6858015060424805,
+        "wall_s": 2.0
+      }
+    ],
+    [
+      2520.0,
+      {
+        "status": "ok",
+        "elapsed": 1.6801979541778564,
+        "wall_s": 2.0
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.6962745189666748,
+        "wall_s": 2.015
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.6955816745758057,
+        "wall_s": 2.016
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "solve() raised: TypeError: unsupported operand type(s) for -: 'tuple' and 'int'",
+        "elapsed": 1.6995007991790771,
+        "wall_s": 2.016
+      }
+    ],
+    [
+      5420.0,
+      {
+        "status": "ok",
+        "elapsed": 1.6725564002990723,
+        "wall_s": 1.984
+      }
+    ]
+  ]
+}

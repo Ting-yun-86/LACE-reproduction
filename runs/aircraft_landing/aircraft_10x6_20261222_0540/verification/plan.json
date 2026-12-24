@@ -1,0 +1,34 @@
+{
+  "files": [
+    "3593b9dd3b7f55a8e1834c80c5adbb43f70c7615874fb0555bd92b64525b46de",
+    "bf31961d01204baedeb44290cd2176dd66e334e9aa1f53614235ed11184f95f9",
+    "d64d55af891ccc1be65f904c6df174cc42c39c3bf7411b6611897ec8e671a877",
+    "9a2260876cd910509da5c9049d617c4d4bbcda21cfc98867bea73f5c1942bd0a",
+    "c7ead58c9a5cc2f6925477524a8c7a9915cec9d31e0bf4f6b9c5afc6b1ac4148",
+    "ded2182d04df44aa388eaba0f34e6ad16ece92489412f8dfa8fd4a3b0e4218e3",
+    "76b9bddaef0f862d1ce2350581890ce265ff8932090f2c266216ba5c67991717",
+    "662d1f4840bdffc96b7d6268e97c01f14fe809539a8c227c217fec96b4df40fd",
+    "2d612547de02252fbcfde92b2dc0d4ae3304741c81e7f538bdd22cd05b27f16a",
+    "0cdc98f62195e4b4bd520d21b78c6d4b3d2e07cebd4f3c11c498fbca91983450"
+  ],
+  "paths": [
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland5.txt::1",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland5.txt::2",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland5.txt::3",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland6.txt::0",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland6.txt::1",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland6.txt::2",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland7.txt::0",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland7.txt::1",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland8.txt::0",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland8.txt::1",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland8.txt::2",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland9.txt::0",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland9.txt::1",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland9.txt::2",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland9.txt::3"
+  ],
+  "budget": 10,
+  "workers": 7,
+  "seed": 42
+}

@@ -1,0 +1,144 @@
+{
+  "job": {
+    "row": 5,
+    "file": "airland6.txt",
+    "case_idx": 2,
+    "member": "A25",
+    "hash": "a9417d4982dbac8d2cd1af9e4b74d3524ebaf6db571db0dc2219cdd4beb84122",
+    "expected": 0.0,
+    "rules": [
+      "rank_milp",
+      "favg",
+      "greedy_rank",
+      "top_mean",
+      "greedy_cost"
+    ],
+    "original_elapsed": 0.013524532318115234
+  },
+  "result": 0.0,
+  "status": "ok",
+  "schedule": {
+    "1": {
+      "landing_time": 0.0,
+      "runway": 1
+    },
+    "2": {
+      "landing_time": 79.0,
+      "runway": 2
+    },
+    "3": {
+      "landing_time": 144.0,
+      "runway": 1
+    },
+    "4": {
+      "landing_time": 204.0,
+      "runway": 3
+    },
+    "5": {
+      "landing_time": 264.0,
+      "runway": 1
+    },
+    "6": {
+      "landing_time": 320.0,
+      "runway": 2
+    },
+    "7": {
+      "landing_time": 528.0,
+      "runway": 1
+    },
+    "8": {
+      "landing_time": 635.0,
+      "runway": 1
+    },
+    "9": {
+      "landing_time": 730.0,
+      "runway": 2
+    },
+    "10": {
+      "landing_time": 766.0,
+      "runway": 3
+    },
+    "11": {
+      "landing_time": 790.0,
+      "runway": 1
+    },
+    "12": {
+      "landing_time": 920.0,
+      "runway": 1
+    },
+    "13": {
+      "landing_time": 1046.0,
+      "runway": 2
+    },
+    "14": {
+      "landing_time": 1106.0,
+      "runway": 3
+    },
+    "15": {
+      "landing_time": 1136.0,
+      "runway": 1
+    },
+    "16": {
+      "landing_time": 1166.0,
+      "runway": 2
+    },
+    "17": {
+      "landing_time": 1233.0,
+      "runway": 1
+    },
+    "18": {
+      "landing_time": 1642.0,
+      "runway": 1
+    },
+    "19": {
+      "landing_time": 1715.0,
+      "runway": 2
+    },
+    "20": {
+      "landing_time": 1770.0,
+      "runway": 3
+    },
+    "21": {
+      "landing_time": 2074.0,
+      "runway": 1
+    },
+    "22": {
+      "landing_time": 2168.0,
+      "runway": 2
+    },
+    "23": {
+      "landing_time": 2259.0,
+      "runway": 3
+    },
+    "24": {
+      "landing_time": 2427.0,
+      "runway": 1
+    },
+    "25": {
+      "landing_time": 2481.0,
+      "runway": 2
+    },
+    "26": {
+      "landing_time": 2679.0,
+      "runway": 1
+    },
+    "27": {
+      "landing_time": 2883.0,
+      "runway": 1
+    },
+    "28": {
+      "landing_time": 2982.0,
+      "runway": 2
+    },
+    "29": {
+      "landing_time": 3046.0,
+      "runway": 1
+    },
+    "30": {
+      "landing_time": 3091.0,
+      "runway": 2
+    }
+  },
+  "elapsed": 0.008008241653442383,
+  "matched": true
+}

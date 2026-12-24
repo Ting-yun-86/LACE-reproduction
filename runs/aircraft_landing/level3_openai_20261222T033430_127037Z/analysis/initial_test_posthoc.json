@@ -1,0 +1,53 @@
+{
+  "F_test": [
+    [
+      2030.0,
+      10700.0,
+      2030.0
+    ],
+    [
+      210.0,
+      4790.0,
+      210.0
+    ]
+  ],
+  "infos": [
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.0065610408782958984
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.0055005550384521484
+      },
+      {
+        "status": "ok",
+        "elapsed": 5.836095809936523
+      }
+    ],
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.007007598876953125
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.011352300643920898
+      },
+      {
+        "status": "ok",
+        "elapsed": 5.830739974975586
+      }
+    ]
+  ],
+  "cpi_test": 1120.0,
+  "per_instance_best": [
+    2030.0,
+    210.0
+  ],
+  "instance_paths": [
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland2.txt",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland2.txt::1"
+  ]
+}

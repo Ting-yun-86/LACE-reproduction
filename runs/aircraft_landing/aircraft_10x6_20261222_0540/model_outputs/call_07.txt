@@ -1,0 +1,303 @@
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    import time
+    import random
+
+    start = time.time()
+    deadline = start + max(0.0, time_limit_s)
+
+    num_planes = int(instance.get("num_planes", 0))
+    num_runways = int(instance.get("num_runways", 0))
+
+    def time_left() -> float:
+        return deadline - time.time()
+
+    def validate_sched(schedule):
+        if "validate_schedule" in tools:
+            return tools["validate_schedule"](schedule)
+        if "is_feasible" in tools:
+            return tools["is_feasible"]({"schedule": schedule})
+        return False, "no feasibility tool available"
+
+    def objective_sched(schedule):
+        if "objective" in tools:
+            return tools["objective"]({"schedule": schedule})
+        if "penalty_of_schedule" in tools:
+            return tools["penalty_of_schedule"](schedule)
+        return float("inf")
+
+    def copy_schedule(schedule):
+        return {pid: {"landing_time": float(v["landing_time"]), "runway": int(v["runway"])} for pid, v in schedule.items()}
+
+    best_schedule = None
+    best_obj = float("inf")
+
+    # 1) Try built-in greedy constructors if available.
+    constructors = []
+    if "greedy_target_time_construct" in tools:
+        constructors.append(tools["greedy_target_time_construct"])
+    if "construct_by_appearance_order" in tools:
+        constructors.append(tools["construct_by_appearance_order"])
+
+    for ctor in constructors:
+        if time_left() <= 0.02:
+            break
+        try:
+            sched = ctor()
+        except Exception:
+            continue
+        ok, _ = validate_sched(sched)
+        if ok:
+            obj = objective_sched(sched)
+            if obj < best_obj:
+                best_obj = obj
+                best_schedule = copy_schedule(sched)
+
+    # 2) Lightweight local search on the best feasible schedule found.
+    if best_schedule is not None and time_left() > 0.05:
+        current = copy_schedule(best_schedule)
+        current_obj = best_obj
+        # Repeated first-improvement swaps/reassignments within remaining time.
+        while time_left() > 0.03:
+            improved = False
+
+            # Prefer swap-based improvement.
+            if "apply_swap_landings" in tools:
+                try:
+                    cand = tools["apply_swap_landings"](current, t_limit=min(0.5, max(0.05, time_left() * 0.5)))
+                    ok, _ = validate_sched(cand)
+                    if ok:
+                        obj = objective_sched(cand)
+                        if obj + 1e-12 < current_obj:
+                            current = copy_schedule(cand)
+                            current_obj = obj
+                            improved = True
+                except Exception:
+                    pass
+
+            if improved:
+                continue
+
+            # Randomized single-plane reassignments as diversification.
+            if "apply_reassign_runway" in tools and num_planes > 0 and num_runways > 1:
+                # Try a small batch of candidate moves.
+                plane_order = list(range(1, num_planes + 1))
+                random.shuffle(plane_order)
+                for pid in plane_order[: min(num_planes, 8)]:
+                    cur_r = current[pid]["runway"]
+                    other_runways = list(range(1, num_runways + 1))
+                    random.shuffle(other_runways)
+                    for r in other_runways:
+                        if r == cur_r:
+                            continue
+                        if time_left() <= 0.02:
+                            break
+                        try:
+                            cand = tools["apply_reassign_runway"](current, pid, r)
+                            ok, _ = validate_sched(cand)
+                            if ok:
+                                obj = objective_sched(cand)
+                                if obj + 1e-12 < current_obj:
+                                    current = copy_schedule(cand)
+                                    current_obj = obj
+                                    improved = True
+                                    break
+                        except Exception:
+                            continue
+                    if improved or time_left() <= 0.02:
+                        break
+            if not improved:
+                break
+
+        best_schedule, best_obj = current, current_obj
+
+    # 3) If still no feasible solution, try to construct one manually using a greedy feasible packing.
+    if best_schedule is None and num_planes > 0 and num_runways > 0:
+        # Extract plane data via tools if needed.
+        def get_window(i):
+            if "plane_window" in tools:
+                return tools["plane_window"](i)
+            p = instance["planes"][i - 1]
+            return p["earliest"], p["target"], p["latest"]
+
+        def get_early(i):
+            if "plane_penalty_early" in tools:
+                return tools["plane_penalty_early"](i)
+            return instance["planes"][i - 1]["penalty_early"]
+
+        def get_late(i):
+            if "plane_penalty_late" in tools:
+                return tools["plane_penalty_late"](i)
+            return instance["planes"][i - 1]["penalty_late"]
+
+        def sep(i, j):
+            if "separation" in tools:
+                return tools["separation"](i, j)
+            return instance["separation"][i - 1][j - 1]
+
+        # Order planes by tightness and target.
+        planes = list(range(1, num_planes + 1))
+        planes.sort(key=lambda i: (get_window(i)[2] - get_window(i)[0], get_window(i)[1]))
+
+        schedule = {}
+        runway_loads = {r: [] for r in range(1, num_runways + 1)}  # list of (pid, time)
+
+        def earliest_feasible_time(pid, r):
+            e, t, l = get_window(pid)
+            # Lower bound from already assigned planes on runway r.
+            lb = e
+            for q, tq in runway_loads[r]:
+                if tq <= l:
+                    lb = max(lb, tq + sep(q, pid))
+                else:
+                    lb = max(lb, e)
+            return lb
+
+        for pid in planes:
+            e, t, l = get_window(pid)
+            best = None
+            # Try placing close to target, but feasible after current runway contents.
+            for r in range(1, num_runways + 1):
+                lb = earliest_feasible_time(pid, r)
+                if lb <= l:
+                    lt = min(max(t, lb), l)
+                    # After choosing lt, must also satisfy separation to already assigned planes on same runway
+                    # in both directions due to asymmetry; since the order is determined by times, check.
+                    feasible = True
+                    for q, tq in runway_loads[r]:
+                        if tq <= lt:
+                            if lt - tq < sep(q, pid):
+                                feasible = False
+                                break
+                        else:
+                            if tq - lt < sep(pid, q):
+                                feasible = False
+                                break
+                    if feasible:
+                        pen = (t - lt) * get_early(pid) if lt < t else (lt - t) * get_late(pid)
+                        cand = (pen, abs(lt - t), lt, r)
+                        if best is None or cand < best:
+                            best = cand
+            if best is None:
+                # Fallback: place on runway with smallest feasible later time if any.
+                placed = False
+                for r in range(1, num_runways + 1):
+                    lb = max(e, max((tq + sep(q, pid) for q, tq in runway_loads[r] if tq <= l), default=e))
+                    if lb <= l:
+                        lt = lb
+                        feasible = True
+                        for q, tq in runway_loads[r]:
+                            if tq <= lt:
+                                if lt - tq < sep(q, pid):
+                                    feasible = False
+                                    break
+                            else:
+                                if tq - lt < sep(pid, q):
+                                    feasible = False
+                                    break
+                        if feasible:
+                            schedule[pid] = {"landing_time": float(lt), "runway": r}
+                            runway_loads[r].append((pid, lt))
+                            runway_loads[r].sort(key=lambda x: x[1])
+                            placed = True
+                            break
+                if not placed:
+                    # As a last resort, try all runways with a more exhaustive scan.
+                    for r in range(1, num_runways + 1):
+                        # scan a few candidate times around target and latest
+                        candidates = [t, e, l, (e + l) / 2.0]
+                        for lt in candidates:
+                            if lt < e or lt > l:
+                                continue
+                            feasible = True
+                            for q, tq in runway_loads[r]:
+                                if tq <= lt:
+                                    if lt - tq < sep(q, pid):
+                                        feasible = False
+                                        break
+                                else:
+                                    if tq - lt < sep(pid, q):
+                                        feasible = False
+                                        break
+                            if feasible:
+                                schedule[pid] = {"landing_time": float(lt), "runway": r}
+                                runway_loads[r].append((pid, lt))
+                                runway_loads[r].sort(key=lambda x: x[1])
+                                placed = True
+                                break
+                        if placed:
+                            break
+                if not placed:
+                    # Give up on manual construction.
+                    schedule = None
+                    break
+            else:
+                _, _, lt, r = best
+                schedule[pid] = {"landing_time": float(lt), "runway": r}
+                runway_loads[r].append((pid, lt))
+                runway_loads[r].sort(key=lambda x: x[1])
+
+        if schedule is not None:
+            ok, _ = validate_sched(schedule)
+            if ok:
+                best_schedule = schedule
+                best_obj = objective_sched(schedule)
+
+    # 4) Final fallback: if nothing feasible found, return a minimally structured schedule
+    #    (still attempt to make it feasible with simple sequential packing on one runway).
+    if best_schedule is None and num_planes > 0 and num_runways > 0:
+        e_t_l = []
+        for i in range(1, num_planes + 1):
+            if "plane_window" in tools:
+                e, t, l = tools["plane_window"](i)
+            else:
+                p = instance["planes"][i - 1]
+                e, t, l = p["earliest"], p["target"], p["latest"]
+            e_t_l.append((i, e, t, l))
+        e_t_l.sort(key=lambda x: (x[3] - x[1], x[2]))
+        schedule = {}
+        runway_times = {r: [] for r in range(1, num_runways + 1)}
+        for pid, e, t, l in e_t_l:
+            # try each runway, pack after last plane only
+            placed = False
+            for r in range(1, num_runways + 1):
+                last_time = runway_times[r][-1][1] if runway_times[r] else e
+                if runway_times[r]:
+                    last_pid = runway_times[r][-1][0]
+                    if "separation" in tools:
+                        gap = tools["separation"](last_pid, pid)
+                    else:
+                        gap = instance["separation"][last_pid - 1][pid - 1]
+                    lt = max(e, last_time + gap)
+                else:
+                    lt = t
+                    if lt < e:
+                        lt = e
+                if lt <= l:
+                    schedule[pid] = {"landing_time": float(lt), "runway": r}
+                    runway_times[r].append((pid, lt))
+                    placed = True
+                    break
+            if not placed:
+                # force onto first runway at latest feasible, hoping validate catches if impossible
+                r = 1
+                lt = l
+                schedule[pid] = {"landing_time": float(lt), "runway": r}
+                runway_times[r].append((pid, lt))
+        ok, _ = validate_sched(schedule)
+        if ok:
+            best_schedule = schedule
+
+    if best_schedule is None:
+        # Absolute fallback: return a dict with one plane per runway cyclically at target.
+        # This may still be infeasible, but avoids crashing if the instance is degenerate.
+        schedule = {}
+        for i in range(1, num_planes + 1):
+            if "plane_window" in tools:
+                e, t, l = tools["plane_window"](i)
+            else:
+                p = instance["planes"][i - 1]
+                e, t, l = p["earliest"], p["target"], p["latest"]
+            schedule[i] = {"landing_time": float(min(max(t, e), l)), "runway": 1 + (i - 1) % max(1, num_runways)}
+        best_schedule = schedule
+
+    return {"schedule": best_schedule}

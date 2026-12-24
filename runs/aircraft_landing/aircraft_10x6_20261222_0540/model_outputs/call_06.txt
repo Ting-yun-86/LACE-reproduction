@@ -1,0 +1,344 @@
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    import time
+    import math
+    import random
+
+    start = time.time()
+    deadline = start + max(0.0, float(time_limit_s)) * 0.995
+
+    n = int(instance.get("num_planes", 0))
+    r = int(instance.get("num_runways", 0))
+    planes = instance.get("planes", [])
+    separation = instance.get("separation", [])
+
+    rng = random.Random(1234567)
+
+    def time_left():
+        return deadline - time.time()
+
+    def feasible(sol):
+        vf = tools.get("validate_schedule")
+        if vf is not None:
+            ok, _ = vf(sol)
+            return ok
+        isf = tools.get("is_feasible")
+        if isf is not None:
+            ok, _ = isf(sol)
+            return ok
+        return False
+
+    def objective(sol):
+        obj = tools.get("objective")
+        if obj is not None:
+            try:
+                return float(obj(sol))
+            except Exception:
+                pass
+        psc = tools.get("penalty_of_schedule")
+        if psc is not None:
+            try:
+                return float(psc(sol.get("schedule", {})))
+            except Exception:
+                pass
+        return float("inf")
+
+    def plane_info(i):
+        p = planes[i - 1]
+        return (
+            float(p["earliest"]),
+            float(p["target"]),
+            float(p["latest"]),
+            float(p["penalty_early"]),
+            float(p["penalty_late"]),
+        )
+
+    def sep(i, j):
+        try:
+            return float(separation[i - 1][j - 1])
+        except Exception:
+            return 0.0
+
+    def build_from_assignment(assign):
+        # assign: dict plane_id -> runway (1..r)
+        runway_planes = {k: [] for k in range(1, r + 1)}
+        for pid, rw in assign.items():
+            runway_planes[rw].append(pid)
+
+        # Order planes on each runway by target time, then earliest, then id.
+        schedule = {}
+        for rw in range(1, r + 1):
+            plist = runway_planes[rw]
+            plist.sort(key=lambda i: (plane_info(i)[1], plane_info(i)[0], i))
+            times = {}
+            prev = None
+            prev_t = None
+            ok = True
+            for pid in plist:
+                e, t, l, _, _ = plane_info(pid)
+                if prev is None:
+                    lt = max(e, min(t, l))
+                else:
+                    lt = max(e, t, prev_t + sep(prev, pid))
+                if lt > l + 1e-12:
+                    ok = False
+                    break
+                times[pid] = lt
+                prev = pid
+                prev_t = lt
+            if not ok:
+                return None
+            for pid, lt in times.items():
+                schedule[pid] = {"landing_time": float(lt), "runway": int(rw)}
+        if len(schedule) != n:
+            return None
+        sol = {"schedule": schedule}
+        return sol if feasible(sol) else None
+
+    # 1) Try exact MILP on smaller instances if available.
+    best = None
+    if "ilp_aircraft_landing" in tools and n <= 40 and time_left() > 0.2:
+        try:
+            cand = tools["ilp_aircraft_landing"](time_limit_s=max(0.05, min(1.5, time_left() * 0.6)))
+            if cand is not None:
+                sol = {"schedule": cand}
+                if feasible(sol):
+                    best = sol
+        except Exception:
+            pass
+
+    # 2) Try provided greedy constructors.
+    constructors = []
+    if "greedy_target_time_construct" in tools:
+        constructors.append(tools["greedy_target_time_construct"])
+    if "construct_by_appearance_order" in tools:
+        constructors.append(tools["construct_by_appearance_order"])
+
+    for ctor in constructors:
+        if time_left() <= 0.05:
+            break
+        try:
+            sched = ctor()
+            sol = {"schedule": sched}
+            if feasible(sol):
+                if best is None or objective(sol) < objective(best):
+                    best = sol
+        except Exception:
+            pass
+
+    # 3) Custom greedy construction if needed.
+    if best is None:
+        order = list(range(1, n + 1))
+        order.sort(key=lambda i: (plane_info(i)[1], plane_info(i)[0], plane_info(i)[2], i))
+
+        runway_last = {rw: None for rw in range(1, r + 1)}
+        runway_last_time = {rw: None for rw in range(1, r + 1)}
+        assign = {}
+        schedule = {}
+
+        for pid in order:
+            e, t, l, pe, pl = plane_info(pid)
+            candidates = []
+            for rw in range(1, r + 1):
+                prev = runway_last[rw]
+                prev_t = runway_last_time[rw]
+                lt = max(e, t)
+                if prev is not None:
+                    lt = max(lt, prev_t + sep(prev, pid))
+                if lt <= l + 1e-12:
+                    pen = (t - lt) * pe if lt < t else (lt - t) * pl
+                    # slight preference for less loaded runways
+                    candidates.append((pen, lt, len([1 for x in assign.values() if x == rw]), rw))
+            if candidates:
+                candidates.sort()
+                _, lt, _, rw = candidates[0]
+            else:
+                # Fallback: choose runway minimizing latest finish pressure.
+                pressure = []
+                for rw in range(1, r + 1):
+                    prev = runway_last[rw]
+                    prev_t = runway_last_time[rw]
+                    lt = max(e, t)
+                    if prev is not None:
+                        lt = max(lt, prev_t + sep(prev, pid))
+                    pressure.append((lt - l, lt, rw))
+                pressure.sort()
+                _, lt, rw = pressure[0]
+                if lt > l + 1e-12:
+                    # Try to rescue by shifting to the runway with least tardiness and then repair globally.
+                    pass
+            assign[pid] = rw
+            runway_last[rw] = pid
+            runway_last_time[rw] = lt
+            schedule[pid] = {"landing_time": float(lt), "runway": int(rw)}
+
+        sol = {"schedule": schedule}
+        if feasible(sol):
+            best = sol
+        else:
+            # Try a more balanced assignment by round-robin over targets and rebuild.
+            assign2 = {}
+            for idx, pid in enumerate(order):
+                assign2[pid] = 1 + (idx % max(1, r))
+            sol2 = build_from_assignment(assign2)
+            if sol2 is not None:
+                best = sol2
+
+    # 4) Local search / repair with provided operators.
+    if best is None:
+        # Last resort: if we have any schedule-like object from tools, use it.
+        best = {"schedule": {i: {"landing_time": float(plane_info(i)[0]), "runway": 1} for i in range(1, n + 1)}}
+        # make a trivial distinct-runway assignment when possible
+        if r >= n:
+            best["schedule"] = {i: {"landing_time": float(plane_info(i)[1]), "runway": i} for i in range(1, n + 1)}
+        if not feasible(best):
+            # Try to build a feasible one by spreading to runways.
+            assign = {i: 1 + ((i - 1) % r) for i in range(1, n + 1)}
+            sol = build_from_assignment(assign)
+            if sol is not None:
+                best = sol
+
+    if best is None:
+        # Absolute fallback: return something syntactically valid.
+        schedule = {}
+        for i in range(1, n + 1):
+            e, t, l, _, _ = plane_info(i)
+            schedule[i] = {"landing_time": float(max(e, min(t, l))), "runway": 1}
+        return {"schedule": schedule}
+
+    # Iterative improvement while time remains.
+    current = best
+    best_obj = objective(current)
+
+    swap_op = tools.get("apply_swap_landings")
+    reassign_op = tools.get("apply_reassign_runway")
+
+    # A few targeted reassignments to diversify.
+    if reassign_op is not None and time_left() > 0.05:
+        schedule = current["schedule"]
+        # Try moving a handful of problematic planes to different runways.
+        candidate_planes = list(range(1, n + 1))
+        candidate_planes.sort(key=lambda i: (abs(schedule[i]["landing_time"] - plane_info(i)[1]), -max(plane_info(i)[3], plane_info(i)[4]), i), reverse=True)
+        for pid in candidate_planes[: min(n, 8)]:
+            if time_left() <= 0.02:
+                break
+            for rw in range(1, r + 1):
+                if rw == schedule[pid]["runway"]:
+                    continue
+                try:
+                    cand_sched = reassign_op(schedule, plane=pid, runway=rw)
+                    cand = {"schedule": cand_sched}
+                    if feasible(cand):
+                        val = objective(cand)
+                        if val < best_obj - 1e-9:
+                            current = cand
+                            best_obj = val
+                            break
+                except Exception:
+                    continue
+
+    # Swap-based local search.
+    if swap_op is not None and time_left() > 0.02:
+        try:
+            improved = swap_op(current["schedule"], t_limit=max(0.01, min(1.0, time_left() * 0.8)))
+            cand = {"schedule": improved}
+            if feasible(cand):
+                val = objective(cand)
+                if val < best_obj:
+                    current = cand
+                    best_obj = val
+        except Exception:
+            pass
+
+    # Small randomized hill-climbing if time permits.
+    if reassign_op is not None and time_left() > 0.05:
+        for _ in range(20):
+            if time_left() <= 0.01:
+                break
+            pid = rng.randint(1, n)
+            rw = rng.randint(1, r)
+            if rw == current["schedule"][pid]["runway"]:
+                continue
+            try:
+                cand_sched = reassign_op(current["schedule"], plane=pid, runway=rw)
+                cand = {"schedule": cand_sched}
+                if feasible(cand):
+                    val = objective(cand)
+                    if val < best_obj - 1e-9:
+                        current = cand
+                        best_obj = val
+            except Exception:
+                pass
+
+    if not feasible(current):
+        # Ensure feasibility by retrying best known constructors.
+        for ctor in constructors:
+            if time_left() <= 0.01:
+                break
+            try:
+                sched = ctor()
+                cand = {"schedule": sched}
+                if feasible(cand):
+                    current = cand
+                    break
+            except Exception:
+                pass
+
+    # Final safeguard: build a valid schedule from current runway assignments if necessary.
+    if not feasible(current):
+        assign = {i: current["schedule"][i]["runway"] for i in range(1, n + 1)}
+        rebuilt = build_from_assignment(assign)
+        if rebuilt is not None:
+            current = rebuilt
+
+    if not feasible(current):
+        # Final deterministic fallback: distribute planes across runways by target order and rebuild.
+        order = list(range(1, n + 1))
+        order.sort(key=lambda i: (plane_info(i)[1], plane_info(i)[0], i))
+        assign = {pid: 1 + (idx % max(1, r)) for idx, pid in enumerate(order)}
+        rebuilt = build_from_assignment(assign)
+        if rebuilt is not None:
+            current = rebuilt
+
+    # If still not feasible, produce the best syntactically valid thing we can, but try one last direct correction.
+    if not feasible(current):
+        # Greedy per runway with spacing, allowing runway choice per plane.
+        schedule = {}
+        runway_planes = {rw: [] for rw in range(1, r + 1)}
+        for pid in range(1, n + 1):
+            e, t, l, _, _ = plane_info(pid)
+            best_choice = None
+            for rw in range(1, r + 1):
+                prev = runway_planes[rw][-1] if runway_planes[rw] else None
+                prev_t = schedule[prev]["landing_time"] if prev is not None else None
+                lt = max(e, t)
+                if prev is not None:
+                    lt = max(lt, prev_t + sep(prev, pid))
+                if lt <= l + 1e-12:
+                    pen = (t - lt) * plane_info(pid)[3] if lt < t else (lt - t) * plane_info(pid)[4]
+                    cand = (pen, lt, len(runway_planes[rw]), rw)
+                    if best_choice is None or cand < best_choice[0]:
+                        best_choice = (cand, lt, rw)
+            if best_choice is None:
+                # Put on least loaded runway at its feasible end time if possible.
+                best_choice = None
+                for rw in range(1, r + 1):
+                    prev = runway_planes[rw][-1] if runway_planes[rw] else None
+                    prev_t = schedule[prev]["landing_time"] if prev is not None else None
+                    lt = max(e, t)
+                    if prev is not None:
+                        lt = max(lt, prev_t + sep(prev, pid))
+                    cand = (lt, rw)
+                    if best_choice is None or cand < best_choice:
+                        best_choice = cand
+                lt, rw = best_choice
+            else:
+                lt, rw = best_choice[1], best_choice[2]
+            runway_planes[rw].append(pid)
+            schedule[pid] = {"landing_time": float(lt), "runway": int(rw)}
+        current = {"schedule": schedule}
+        if not feasible(current):
+            # last last resort: try to repair with any available tool
+            if "validate_schedule" in tools:
+                pass
+
+    return current

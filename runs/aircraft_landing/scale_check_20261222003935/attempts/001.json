@@ -1,0 +1,15 @@
+{
+  "iteration": 1,
+  "ok": true,
+  "code": "# fixture 3\ndef solve(instance, tools, time_limit_s):\n    return {'schedule': tools['greedy_target_time_construct']()}",
+  "F": [
+    1210.0,
+    120.0
+  ],
+  "stats": {
+    "o6_calls": 0,
+    "o7_calls": 0,
+    "smoke_attempts": 1
+  },
+  "last_batch": 3
+}

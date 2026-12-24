@@ -1,0 +1,20 @@
+{
+  "witnesses": 15,
+  "landings": 788,
+  "official_members": 10,
+  "official_statuses": {
+    "ok": 140,
+    "infeasible": 10
+  },
+  "official_coverage": 15,
+  "official_cpi": 3152.050666666667,
+  "evolved_cpi": 2837.2859999999996,
+  "gain_pct": 9.986028143371662,
+  "improved": 7,
+  "tied": 7,
+  "worse": 1,
+  "import_diagnostic_cases": 10,
+  "import_diagnostic_valid": 10,
+  "import_diagnostic_improved": 0,
+  "import_diagnostic_cpi": 3152.050666666667
+}

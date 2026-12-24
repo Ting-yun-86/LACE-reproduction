@@ -1,0 +1,7 @@
+﻿iteration,zero_rows,k,cells,initially_unneeded,rank_required,rank_optima,min_saved,max_saved,saved_if_archived,saved_if_hash,hash_matches_cbc,saved_process_wall_if_archived,all_process_wall
+1,7,10,340,70,6,1001,28,56,35,42,0,137.263,1948.624
+2,8,10,340,80,6,1001,40,72,40,48,0,247.981,2182.715
+3,8,10,340,80,8,66,48,64,48,48,0,233.154,1974.609
+4,8,10,340,80,9,11,56,64,56,56,0,322.42,2375.128
+5,8,10,340,80,9,11,72,80,72,72,0,481.783,2521.881
+6,8,10,340,80,10,1,72,72,72,72,1,375.894,1900.096

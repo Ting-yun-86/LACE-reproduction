@@ -1,0 +1,129 @@
+{
+  "key": "0ed3b9a49043a9db4ce159a53d2fd2b53285d77c76234963907c6114472a4300",
+  "rows": [
+    [
+      720.0,
+      {
+        "status": "ok",
+        "elapsed": 1.9121389389038086,
+        "wall_s": 2.188
+      }
+    ],
+    [
+      240.0,
+      {
+        "status": "ok",
+        "elapsed": 1.901055097579956,
+        "wall_s": 2.172
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 1.9404642581939697,
+        "wall_s": 2.219
+      }
+    ],
+    [
+      24442.0,
+      {
+        "status": "ok",
+        "elapsed": 0.5018060207366943,
+        "wall_s": 0.766
+      }
+    ],
+    [
+      554.0,
+      {
+        "status": "ok",
+        "elapsed": 2.2400550842285156,
+        "wall_s": 2.5
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 2.0896084308624268,
+        "wall_s": 2.375
+      }
+    ],
+    [
+      1550.0,
+      {
+        "status": "ok",
+        "elapsed": 2.3777236938476562,
+        "wall_s": 2.657
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 3.0926077365875244,
+        "wall_s": 3.375
+      }
+    ],
+    [
+      4110.0,
+      {
+        "status": "ok",
+        "elapsed": 5.821208953857422,
+        "wall_s": 6.078
+      }
+    ],
+    [
+      260.0,
+      {
+        "status": "ok",
+        "elapsed": 5.242595434188843,
+        "wall_s": 5.515
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 5.523572206497192,
+        "wall_s": 5.797
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 3 lands at 1378.0 and Plane 8 at 1401.0 (required gap: 68.0).",
+        "elapsed": 9.83135175704956,
+        "wall_s": 10.11
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 5 lands at 1618.0 and Plane 13 at 1724.0 (required gap: 113.0).",
+        "elapsed": 9.834179639816284,
+        "wall_s": 10.094
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 4 lands at 1502.0 and Plane 7 at 1520.0 (required gap: 90.0).",
+        "elapsed": 9.83444595336914,
+        "wall_s": 10.093
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 5 lands at 1618.0 and Plane 13 at 1724.0 (required gap: 113.0).",
+        "elapsed": 9.834199666976929,
+        "wall_s": 10.094
+      }
+    ]
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "unique_schedules": 26,
+  "exact_matches": 25,
+  "recomputed": 26,
+  "exact_matches_by_rule": {
+    "rank_milp": 15,
+    "favg": 14,
+    "greedy_rank": 15,
+    "top_mean": 15,
+    "greedy_cost": 15,
+    "probe_A54": 2
+  },
+  "pairs_checked": 34512,
+  "landings": 1452
+}

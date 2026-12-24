@@ -1,0 +1,279 @@
+{
+  "key": "623f2cfab5f06c2230f1e9f1de8ca71cc4c68cb46cc070544f3aed2ba04f88c9",
+  "rows": [
+    [
+      1150.0,
+      {
+        "status": "ok",
+        "elapsed": 0.008499860763549805,
+        "wall_s": 0.297
+      }
+    ],
+    [
+      120.0,
+      {
+        "status": "ok",
+        "elapsed": 0.009253501892089844,
+        "wall_s": 0.312
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 0.02419304847717285,
+        "wall_s": 0.312
+      }
+    ],
+    [
+      26063.040000000005,
+      {
+        "status": "ok",
+        "elapsed": 10.629717111587524,
+        "wall_s": 10.937
+      }
+    ],
+    [
+      2368.4500000000003,
+      {
+        "status": "ok",
+        "elapsed": 10.198110103607178,
+        "wall_s": 10.485
+      }
+    ],
+    [
+      250.92,
+      {
+        "status": "ok",
+        "elapsed": 10.142583131790161,
+        "wall_s": 10.437
+      }
+    ],
+    [
+      46.28,
+      {
+        "status": "ok",
+        "elapsed": 10.203744649887085,
+        "wall_s": 10.5
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 9.85818862915039,
+        "wall_s": 10.156
+      }
+    ],
+    [
+      22305.35,
+      {
+        "status": "ok",
+        "elapsed": 12.001760482788086,
+        "wall_s": 12.359
+      }
+    ],
+    [
+      2373.4499999999994,
+      {
+        "status": "ok",
+        "elapsed": 11.158441066741943,
+        "wall_s": 11.484
+      }
+    ],
+    [
+      351.88999999999993,
+      {
+        "status": "ok",
+        "elapsed": 9.99620246887207,
+        "wall_s": 10.312
+      }
+    ],
+    [
+      69.66,
+      {
+        "status": "ok",
+        "elapsed": 11.000959873199463,
+        "wall_s": 11.296
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 10.882615327835083,
+        "wall_s": 11.188
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 4 lands at 1603.0 and Plane 6 at 1639.0 (required gap: 68.0).",
+        "elapsed": 11.30440378189087,
+        "wall_s": 11.61
+      }
+    ],
+    [
+      2978.4499999999994,
+      {
+        "status": "ok",
+        "elapsed": 11.641009330749512,
+        "wall_s": 11.984
+      }
+    ],
+    [
+      270.33,
+      {
+        "status": "ok",
+        "elapsed": 10.160761833190918,
+        "wall_s": 10.469
+      }
+    ],
+    [
+      2.86,
+      {
+        "status": "ok",
+        "elapsed": 10.747353315353394,
+        "wall_s": 11.047
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 10.941053628921509,
+        "wall_s": 11.25
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 2 lands at 1298.0 and Plane 5 at 1400.0 (required gap: 113.0).",
+        "elapsed": 14.487025499343872,
+        "wall_s": 14.812
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 11 lands at 2368.0 and Plane 9 at 2385.0 (required gap: 68.0).",
+        "elapsed": 13.040919065475464,
+        "wall_s": 13.359
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 2: Plane 2 lands at 1298.0 and Plane 5 at 1400.0 (required gap: 113.0).",
+        "elapsed": 10.493428707122803,
+        "wall_s": 10.828
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.016
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.016
+      }
+    ],
+    [
+      1720.0,
+      {
+        "status": "ok",
+        "elapsed": 0.035549163818359375,
+        "wall_s": 0.313
+      }
+    ],
+    [
+      210.0,
+      {
+        "status": "ok",
+        "elapsed": 0.060582637786865234,
+        "wall_s": 0.344
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 0.029970645904541016,
+        "wall_s": 0.328
+      }
+    ],
+    [
+      1610.0,
+      {
+        "status": "ok",
+        "elapsed": 0.13534092903137207,
+        "wall_s": 0.422
+      }
+    ],
+    [
+      60.0,
+      {
+        "status": "ok",
+        "elapsed": 0.15842008590698242,
+        "wall_s": 0.469
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 0.13138771057128906,
+        "wall_s": 0.437
+      }
+    ],
+    [
+      4480.0,
+      {
+        "status": "ok",
+        "elapsed": 0.15166258811950684,
+        "wall_s": 0.437
+      }
+    ],
+    [
+      680.0,
+      {
+        "status": "ok",
+        "elapsed": 0.17182230949401855,
+        "wall_s": 0.469
+      }
+    ],
+    [
+      130.0,
+      {
+        "status": "ok",
+        "elapsed": 0.15212559700012207,
+        "wall_s": 0.437
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 0.48521852493286133,
+        "wall_s": 0.782
+      }
+    ],
+    [
+      4800.0,
+      {
+        "status": "ok",
+        "elapsed": 0.15044379234313965,
+        "wall_s": 0.422
+      }
+    ]
+  ]
+}

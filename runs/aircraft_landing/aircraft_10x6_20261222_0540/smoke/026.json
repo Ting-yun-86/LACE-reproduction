@@ -1,0 +1,11 @@
+{
+  "digest": "c7409ffaefb46558037dfc3b7d9b0ca9340a5c3ac7880b0d706bb739a16d7d03",
+  "cost": 10000000000.0,
+  "info": {
+    "status": "infeasible",
+    "msg": "solve() raised: IndexError: list index out of range",
+    "elapsed": 0.0005033016204833984,
+    "wall_s": 0.203
+  },
+  "call": 33
+}

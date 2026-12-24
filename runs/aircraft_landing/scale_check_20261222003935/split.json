@@ -1,0 +1,30 @@
+{
+  "train": [
+    {
+      "file": "airland1.txt",
+      "case_idx": 0,
+      "split": "train",
+      "path": "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland1.txt::0",
+      "planes": 10,
+      "runways": 1
+    },
+    {
+      "file": "airland1.txt",
+      "case_idx": 1,
+      "split": "train",
+      "path": "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland1.txt::1",
+      "planes": 10,
+      "runways": 2
+    }
+  ],
+  "test": [
+    {
+      "file": "airland5.txt",
+      "case_idx": 1,
+      "split": "test",
+      "path": "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland5.txt::1",
+      "planes": 20,
+      "runways": 2
+    }
+  ]
+}

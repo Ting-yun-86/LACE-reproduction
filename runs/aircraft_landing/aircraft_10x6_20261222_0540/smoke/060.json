@@ -1,0 +1,10 @@
+{
+  "digest": "29cf00cb2dc0fbc90945b4261c6fa0bb5064c6ae5b09f1ca209c940991c412f8",
+  "cost": 10000000000.0,
+  "info": {
+    "status": "exec_error",
+    "msg": "SyntaxError: invalid syntax (<candidate>, line 1)",
+    "wall_s": 0.25
+  },
+  "call": 59
+}

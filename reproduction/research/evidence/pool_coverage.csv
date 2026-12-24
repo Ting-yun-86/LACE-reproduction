@@ -1,0 +1,7 @@
+﻿iteration,exact_shared,all_equal,unique_win_rows,rank_required,rank_optima,cost_cover_min,cost_cover_sets,source_rows
+1,30,0,4,6,1001,4,4,34
+2,26,0,8,6,1001,4,15,34
+3,22,2,12,8,66,5,4,34
+4,26,6,8,9,11,5,3,34
+5,25,0,9,9,11,5,3,34
+6,30,11,4,10,1,5,3,34

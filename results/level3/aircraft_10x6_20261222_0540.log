@@ -1,0 +1,343 @@
+2026-12-22T05:39:53+00:00 START {'mock': False, 'seed': 42, 'portfolio': 10, 'iterations': 6, 'budget': 10, 'engine': 'gpt-5.4-mini', 'workers': 7, 'cap': 140, 'repository': 'd772b74690075f641be8077e69748ec482e9febf', 'manifest_hash': '64cc41542ad0a0a97eb172cb0d48913a4e1788b2f3dc48ec765ddcf24f24477f'}
+2026-12-22 00:39:53,885 INFO    run_lace :: ======================================================================
+2026-12-22 00:39:53,885 INFO    run_lace :: LACE run: aircraft_landing  (model=gpt-5.4-mini)
+2026-12-22 00:39:53,886 INFO    run_lace :: ======================================================================
+2026-12-22 00:39:53,886 INFO    run_lace :: 34 development + 15 test instances
+2026-12-22 00:39:53,886 INFO    run_lace :: Stage One: building initial portfolio (10 heuristics) ...
+2026-12-22T05:39:54+00:00 smoke 1 infeasible
+OpenAI request 1/140
+2026-12-22T05:40:12+00:00 smoke 2 ok
+2026-12-22 00:40:12,160 INFO    run_lace ::   generated initial heuristic 1/10
+OpenAI request 2/140
+2026-12-22T05:40:28+00:00 smoke 3 ok
+2026-12-22 00:40:28,784 INFO    run_lace ::   generated initial heuristic 2/10
+OpenAI request 3/140
+2026-12-22T05:40:42+00:00 smoke 4 ok
+2026-12-22 00:40:42,345 INFO    run_lace ::   generated initial heuristic 3/10
+OpenAI request 4/140
+2026-12-22T05:41:00+00:00 smoke 5 infeasible
+OpenAI request 5/140
+2026-12-22T05:41:12+00:00 smoke 6 ok
+2026-12-22 00:41:12,557 INFO    run_lace ::   generated initial heuristic 4/10
+OpenAI request 6/140
+2026-12-22T05:41:34+00:00 smoke 7 ok
+2026-12-22 00:41:34,486 INFO    run_lace ::   generated initial heuristic 5/10
+OpenAI request 7/140
+2026-12-22T05:41:50+00:00 smoke 8 ok
+2026-12-22 00:41:50,799 INFO    run_lace ::   generated initial heuristic 6/10
+OpenAI request 8/140
+2026-12-22T05:42:13+00:00 smoke 9 ok
+2026-12-22 00:42:13,913 INFO    run_lace ::   generated initial heuristic 7/10
+OpenAI request 9/140
+2026-12-22T05:42:31+00:00 smoke 10 ok
+2026-12-22 00:42:31,189 INFO    run_lace ::   generated initial heuristic 8/10
+OpenAI request 10/140
+2026-12-22T05:42:49+00:00 smoke 11 ok
+2026-12-22 00:42:49,614 INFO    run_lace ::   generated initial heuristic 9/10
+OpenAI request 11/140
+2026-12-22T05:43:05+00:00 smoke 12 ok
+2026-12-22 00:43:05,799 INFO    run_lace ::   generated initial heuristic 10/10
+2026-12-22T05:43:56+00:00 batch=1 round=1 feasible=29/34
+2026-12-22T05:44:33+00:00 batch=2 round=1 feasible=29/34
+2026-12-22T05:45:23+00:00 batch=3 round=1 feasible=29/34
+2026-12-22T05:46:31+00:00 batch=4 round=1 feasible=22/34
+2026-12-22T05:47:04+00:00 batch=5 round=1 feasible=29/34
+2026-12-22T05:47:33+00:00 batch=6 round=1 feasible=29/34
+2026-12-22T05:48:23+00:00 batch=7 round=1 feasible=30/34
+2026-12-22T05:48:56+00:00 batch=8 round=1 feasible=30/34
+2026-12-22T05:50:02+00:00 batch=9 round=1 feasible=23/34
+2026-12-22T05:50:43+00:00 batch=10 round=1 feasible=29/34
+2026-12-22 00:50:43,456 INFO    run_lace :: Stage One complete: 10 heuristics.
+2026-12-22 00:50:43,456 INFO    run_lace :: Stage Two: evolving portfolio (6 iterations) ...
+2026-12-22T05:50:43+00:00 ROUND 0 CPI 1176473809.9529412 calls 11
+OpenAI request 12/140
+OpenAI request 13/140
+OpenAI request 14/140
+OpenAI request 15/140
+OpenAI request 16/140
+OpenAI request 17/140
+OpenAI request 18/140
+OpenAI request 19/140
+OpenAI request 20/140
+OpenAI request 21/140
+2026-12-22T05:53:31+00:00 smoke 13 ok
+2026-12-22T05:54:21+00:00 batch=11 round=1 feasible=29/34
+2026-12-22T05:54:21+00:00 smoke 14 ok
+2026-12-22T05:55:09+00:00 batch=12 round=1 feasible=29/34
+2026-12-22T05:55:10+00:00 smoke 15 ok
+2026-12-22T05:55:54+00:00 batch=13 round=1 feasible=29/34
+2026-12-22T05:55:54+00:00 smoke 16 ok
+2026-12-22T05:56:22+00:00 batch=14 round=1 feasible=29/34
+2026-12-22T05:56:22+00:00 smoke 17 infeasible
+OpenAI request 22/140
+2026-12-22T05:56:46+00:00 smoke 18 ok
+2026-12-22T05:56:49+00:00 batch=15 round=1 feasible=34/34
+2026-12-22T05:56:49+00:00 smoke 19 ok
+2026-12-22T05:57:20+00:00 batch=16 round=1 feasible=34/34
+2026-12-22T05:57:20+00:00 smoke 20 ok
+2026-12-22T05:57:55+00:00 batch=17 round=1 feasible=30/34
+2026-12-22T05:57:55+00:00 smoke 21 ok
+2026-12-22T05:58:54+00:00 batch=18 round=1 feasible=23/34
+OpenAI request 23/140
+2026-12-22T05:59:04+00:00 smoke 22 ok
+2026-12-22T05:59:29+00:00 batch=19 round=1 feasible=32/34
+2026-12-22T05:59:29+00:00 smoke 23 ok
+2026-12-22T06:00:20+00:00 batch=20 round=1 feasible=29/34
+2026-12-22T06:00:20+00:00 smoke 24 ok
+2026-12-22T06:01:00+00:00 batch=21 round=1 feasible=29/34
+2026-12-22T06:01:00+00:00 ROUND 1 CPI 5848.594999999999 calls 23
+OpenAI request 24/140
+OpenAI request 25/140
+OpenAI request 26/140
+OpenAI request 27/140
+OpenAI request 28/140
+OpenAI request 29/140
+OpenAI request 30/140
+OpenAI request 31/140
+OpenAI request 32/140
+OpenAI request 33/140
+2026-12-22T06:03:55+00:00 smoke 25 ok
+2026-12-22T06:04:23+00:00 batch=22 round=2 feasible=30/34
+2026-12-22T06:04:23+00:00 smoke 26 infeasible
+OpenAI request 34/140
+2026-12-22T06:04:41+00:00 smoke 27 ok
+2026-12-22T06:05:27+00:00 batch=23 round=2 feasible=34/34
+2026-12-22T06:05:28+00:00 smoke 28 ok
+2026-12-22T06:06:00+00:00 batch=24 round=2 feasible=29/34
+2026-12-22T06:06:00+00:00 smoke 29 ok
+2026-12-22T06:06:43+00:00 batch=25 round=2 feasible=30/34
+2026-12-22T06:06:43+00:00 smoke 30 ok
+2026-12-22T06:06:49+00:00 batch=26 round=2 feasible=34/34
+2026-12-22T06:06:49+00:00 smoke 31 exec_error
+OpenAI request 35/140
+2026-12-22T06:07:09+00:00 smoke 32 infeasible
+OpenAI request 36/140
+2026-12-22T06:07:29+00:00 smoke 33 infeasible
+OpenAI request 37/140
+2026-12-22T06:07:55+00:00 smoke 34 ok
+2026-12-22T06:08:51+00:00 batch=27 round=2 feasible=23/34
+2026-12-22T06:08:51+00:00 smoke 35 ok
+2026-12-22T06:09:18+00:00 batch=28 round=2 feasible=30/34
+2026-12-22T06:09:18+00:00 smoke 36 ok
+2026-12-22T06:10:08+00:00 batch=29 round=2 feasible=29/34
+2026-12-22T06:10:08+00:00 smoke 37 ok
+2026-12-22T06:11:29+00:00 batch=30 round=2 feasible=10/34
+2026-12-22T06:11:29+00:00 smoke 38 exec_error
+OpenAI request 38/140
+2026-12-22T06:11:47+00:00 smoke 39 ok
+2026-12-22T06:12:13+00:00 batch=31 round=2 feasible=33/34
+2026-12-22T06:12:13+00:00 ROUND 2 CPI 5703.665294117646 calls 38
+OpenAI request 39/140
+OpenAI request 40/140
+OpenAI request 41/140
+OpenAI request 42/140
+OpenAI request 43/140
+OpenAI request 44/140
+OpenAI request 45/140
+OpenAI request 46/140
+OpenAI request 47/140
+OpenAI request 48/140
+2026-12-22T06:15:41+00:00 smoke 40 ok
+2026-12-22T06:15:42+00:00 batch=32 round=3 feasible=34/34
+2026-12-22T06:15:43+00:00 smoke 41 ok
+2026-12-22T06:16:44+00:00 batch=33 round=3 feasible=23/34
+2026-12-22T06:16:44+00:00 smoke 42 ok
+2026-12-22T06:17:20+00:00 batch=34 round=3 feasible=34/34
+2026-12-22T06:17:20+00:00 smoke 43 ok
+2026-12-22T06:17:53+00:00 batch=35 round=3 feasible=16/34
+2026-12-22T06:17:53+00:00 smoke 44 ok
+2026-12-22T06:18:37+00:00 batch=36 round=3 feasible=27/34
+2026-12-22T06:18:38+00:00 smoke 45 ok
+2026-12-22T06:19:12+00:00 batch=37 round=3 feasible=29/34
+2026-12-22T06:19:13+00:00 smoke 46 ok
+2026-12-22T06:19:38+00:00 batch=38 round=3 feasible=32/34
+2026-12-22T06:20:01+00:00 smoke 47 ok
+2026-12-22T06:20:53+00:00 batch=39 round=3 feasible=11/34
+2026-12-22T06:20:53+00:00 smoke 48 ok
+2026-12-22T06:21:22+00:00 batch=40 round=3 feasible=34/34
+2026-12-22T06:21:22+00:00 smoke 49 ok
+2026-12-22T06:21:44+00:00 batch=41 round=3 feasible=33/34
+2026-12-22T06:21:44+00:00 ROUND 3 CPI 4997.761764705881 calls 48
+OpenAI request 49/140
+OpenAI request 50/140
+OpenAI request 51/140
+OpenAI request 52/140
+OpenAI request 53/140
+OpenAI APIConnectionError (None). Check connection and service availability.
+2026-12-22T06:29:24+00:00 START {'mock': False, 'seed': 42, 'portfolio': 10, 'iterations': 6, 'budget': 10, 'engine': 'gpt-5.4-mini', 'workers': 7, 'cap': 140, 'repository': 'd772b74690075f641be8077e69748ec482e9febf', 'manifest_hash': '64cc41542ad0a0a97eb172cb0d48913a4e1788b2f3dc48ec765ddcf24f24477f'}
+2026-12-22 01:29:24,261 INFO    run_lace :: ======================================================================
+2026-12-22 01:29:24,261 INFO    run_lace :: LACE run: aircraft_landing  (model=gpt-5.4-mini)
+2026-12-22 01:29:24,261 INFO    run_lace :: ======================================================================
+2026-12-22 01:29:24,261 INFO    run_lace :: 34 development + 15 test instances
+2026-12-22 01:29:24,261 INFO    run_lace :: Stage One: building initial portfolio (10 heuristics) ...
+2026-12-22 01:29:24,273 INFO    run_lace ::   generated initial heuristic 1/10
+2026-12-22 01:29:24,280 INFO    run_lace ::   generated initial heuristic 2/10
+2026-12-22 01:29:24,287 INFO    run_lace ::   generated initial heuristic 3/10
+2026-12-22 01:29:24,302 INFO    run_lace ::   generated initial heuristic 4/10
+2026-12-22 01:29:24,309 INFO    run_lace ::   generated initial heuristic 5/10
+2026-12-22 01:29:24,318 INFO    run_lace ::   generated initial heuristic 6/10
+2026-12-22 01:29:24,327 INFO    run_lace ::   generated initial heuristic 7/10
+2026-12-22 01:29:24,335 INFO    run_lace ::   generated initial heuristic 8/10
+2026-12-22 01:29:24,337 INFO    run_lace ::   generated initial heuristic 9/10
+2026-12-22 01:29:24,340 INFO    run_lace ::   generated initial heuristic 10/10
+2026-12-22T06:29:24+00:00 batch=1 round=1 feasible=29/34
+2026-12-22T06:29:24+00:00 batch=2 round=1 feasible=29/34
+2026-12-22T06:29:24+00:00 batch=3 round=1 feasible=29/34
+2026-12-22T06:29:24+00:00 batch=4 round=1 feasible=22/34
+2026-12-22T06:29:24+00:00 batch=5 round=1 feasible=29/34
+2026-12-22T06:29:24+00:00 batch=6 round=1 feasible=29/34
+2026-12-22T06:29:24+00:00 batch=7 round=1 feasible=30/34
+2026-12-22T06:29:24+00:00 batch=8 round=1 feasible=30/34
+2026-12-22T06:29:24+00:00 batch=9 round=1 feasible=23/34
+2026-12-22T06:29:24+00:00 batch=10 round=1 feasible=29/34
+2026-12-22 01:29:24,354 INFO    run_lace :: Stage One complete: 10 heuristics.
+2026-12-22 01:29:24,354 INFO    run_lace :: Stage Two: evolving portfolio (6 iterations) ...
+2026-12-22T06:29:24+00:00 ROUND 0 CPI 1176473809.9529412 calls 11
+2026-12-22T06:29:24+00:00 batch=11 round=1 feasible=29/34
+2026-12-22T06:29:24+00:00 batch=12 round=1 feasible=29/34
+2026-12-22T06:29:24+00:00 batch=13 round=1 feasible=29/34
+2026-12-22T06:29:24+00:00 batch=14 round=1 feasible=29/34
+2026-12-22T06:29:24+00:00 batch=15 round=1 feasible=34/34
+2026-12-22T06:29:24+00:00 batch=16 round=1 feasible=34/34
+2026-12-22T06:29:24+00:00 batch=17 round=1 feasible=30/34
+2026-12-22T06:29:24+00:00 batch=18 round=1 feasible=23/34
+2026-12-22T06:29:24+00:00 batch=19 round=1 feasible=32/34
+2026-12-22T06:29:24+00:00 batch=20 round=1 feasible=29/34
+2026-12-22T06:29:24+00:00 batch=21 round=1 feasible=29/34
+2026-12-22T06:29:24+00:00 ROUND 1 CPI 5848.594999999999 calls 23
+2026-12-22T06:29:24+00:00 batch=22 round=2 feasible=30/34
+2026-12-22T06:29:24+00:00 batch=23 round=2 feasible=34/34
+2026-12-22T06:29:24+00:00 batch=24 round=2 feasible=29/34
+2026-12-22T06:29:24+00:00 batch=25 round=2 feasible=30/34
+2026-12-22T06:29:24+00:00 batch=26 round=2 feasible=34/34
+2026-12-22T06:29:24+00:00 batch=27 round=2 feasible=23/34
+2026-12-22T06:29:24+00:00 batch=28 round=2 feasible=30/34
+2026-12-22T06:29:24+00:00 batch=29 round=2 feasible=29/34
+2026-12-22T06:29:24+00:00 batch=30 round=2 feasible=10/34
+2026-12-22T06:29:24+00:00 batch=31 round=2 feasible=33/34
+2026-12-22T06:29:24+00:00 ROUND 2 CPI 5703.665294117646 calls 38
+2026-12-22T06:29:24+00:00 batch=32 round=3 feasible=34/34
+2026-12-22T06:29:24+00:00 batch=33 round=3 feasible=23/34
+2026-12-22T06:29:24+00:00 batch=34 round=3 feasible=34/34
+2026-12-22T06:29:24+00:00 batch=35 round=3 feasible=16/34
+2026-12-22T06:29:24+00:00 batch=36 round=3 feasible=27/34
+2026-12-22T06:29:24+00:00 batch=37 round=3 feasible=29/34
+2026-12-22T06:29:24+00:00 batch=38 round=3 feasible=32/34
+2026-12-22T06:29:24+00:00 batch=39 round=3 feasible=11/34
+2026-12-22T06:29:24+00:00 batch=40 round=3 feasible=34/34
+2026-12-22T06:29:24+00:00 batch=41 round=3 feasible=33/34
+2026-12-22T06:29:24+00:00 ROUND 3 CPI 4997.761764705881 calls 48
+OpenAI request 54/140
+OpenAI request 55/140
+OpenAI request 56/140
+OpenAI request 57/140
+OpenAI request 58/140
+OpenAI request 59/140
+2026-12-22T06:31:55+00:00 smoke 50 ok
+2026-12-22T06:32:46+00:00 batch=42 round=4 feasible=27/34
+OpenAI request 60/140
+2026-12-22T06:33:13+00:00 smoke 51 ok
+2026-12-22T06:33:59+00:00 batch=43 round=4 feasible=29/34
+2026-12-22T06:34:00+00:00 smoke 52 ok
+2026-12-22T06:34:45+00:00 batch=44 round=4 feasible=29/34
+2026-12-22T06:34:45+00:00 smoke 53 ok
+2026-12-22T06:35:18+00:00 batch=45 round=4 feasible=31/34
+2026-12-22T06:35:19+00:00 smoke 54 ok
+2026-12-22T06:36:02+00:00 batch=46 round=4 feasible=28/34
+2026-12-22T06:36:03+00:00 smoke 55 ok
+2026-12-22T06:37:00+00:00 batch=47 round=4 feasible=23/34
+2026-12-22T06:37:00+00:00 smoke 56 ok
+2026-12-22T06:37:08+00:00 batch=48 round=4 feasible=34/34
+2026-12-22T06:37:08+00:00 smoke 57 ok
+2026-12-22T06:37:41+00:00 batch=49 round=4 feasible=14/34
+2026-12-22T06:37:43+00:00 smoke 58 ok
+2026-12-22T06:38:43+00:00 batch=50 round=4 feasible=29/34
+2026-12-22T06:38:44+00:00 smoke 59 ok
+2026-12-22T06:39:22+00:00 batch=51 round=4 feasible=34/34
+2026-12-22T06:39:22+00:00 smoke 60 exec_error
+OpenAI request 61/140
+2026-12-22T06:39:38+00:00 smoke 61 ok
+2026-12-22T06:40:19+00:00 batch=52 round=4 feasible=32/34
+2026-12-22T06:40:19+00:00 ROUND 4 CPI 4939.248235294117 calls 60
+OpenAI request 62/140
+OpenAI request 63/140
+OpenAI request 64/140
+OpenAI request 65/140
+OpenAI request 66/140
+OpenAI request 67/140
+OpenAI request 68/140
+OpenAI request 69/140
+OpenAI request 70/140
+OpenAI request 71/140
+2026-12-22T06:43:48+00:00 smoke 62 ok
+2026-12-22T06:44:39+00:00 batch=53 round=5 feasible=29/34
+2026-12-22T06:44:40+00:00 smoke 63 ok
+2026-12-22T06:45:34+00:00 batch=54 round=5 feasible=18/34
+2026-12-22T06:45:35+00:00 smoke 64 ok
+2026-12-22T06:46:24+00:00 batch=55 round=5 feasible=28/34
+2026-12-22T06:46:24+00:00 smoke 65 exec_error
+OpenAI request 72/140
+2026-12-22T06:47:07+00:00 smoke 66 ok
+2026-12-22T06:48:17+00:00 batch=56 round=5 feasible=26/34
+2026-12-22T06:48:17+00:00 smoke 67 ok
+2026-12-22T06:48:21+00:00 batch=57 round=5 feasible=34/34
+2026-12-22T06:48:21+00:00 smoke 68 ok
+2026-12-22T06:48:57+00:00 batch=58 round=5 feasible=14/34
+2026-12-22T06:48:57+00:00 smoke 69 ok
+2026-12-22T06:49:38+00:00 batch=59 round=5 feasible=32/34
+2026-12-22T06:49:39+00:00 smoke 70 ok
+2026-12-22T06:50:10+00:00 batch=60 round=5 feasible=16/34
+2026-12-22T06:50:10+00:00 smoke 71 ok
+2026-12-22T06:50:42+00:00 batch=61 round=5 feasible=34/34
+2026-12-22T06:50:43+00:00 smoke 72 ok
+2026-12-22T06:51:38+00:00 batch=62 round=5 feasible=27/34
+2026-12-22T06:51:38+00:00 ROUND 5 CPI 4939.248235294117 calls 71
+OpenAI request 73/140
+OpenAI request 74/140
+OpenAI request 75/140
+OpenAI request 76/140
+OpenAI request 77/140
+OpenAI request 78/140
+OpenAI request 79/140
+OpenAI request 80/140
+OpenAI request 81/140
+OpenAI request 82/140
+2026-12-22T06:54:25+00:00 smoke 73 ok
+2026-12-22T06:55:08+00:00 batch=63 round=6 feasible=31/34
+2026-12-22T06:55:08+00:00 smoke 74 ok
+2026-12-22T06:56:00+00:00 batch=64 round=6 feasible=29/34
+2026-12-22T06:56:00+00:00 smoke 75 ok
+2026-12-22T06:56:31+00:00 batch=65 round=6 feasible=30/34
+2026-12-22T06:56:31+00:00 smoke 76 ok
+2026-12-22T06:57:01+00:00 batch=66 round=6 feasible=29/34
+2026-12-22T06:57:01+00:00 smoke 77 ok
+2026-12-22T06:57:54+00:00 batch=67 round=6 feasible=24/34
+OpenAI request 83/140
+2026-12-22T06:58:11+00:00 smoke 78 ok
+2026-12-22T06:58:33+00:00 batch=68 round=6 feasible=34/34
+2026-12-22T06:58:34+00:00 smoke 79 ok
+2026-12-22T06:59:14+00:00 batch=69 round=6 feasible=30/34
+2026-12-22T06:59:14+00:00 smoke 80 ok
+2026-12-22T07:00:02+00:00 batch=70 round=6 feasible=30/34
+2026-12-22T07:00:03+00:00 smoke 81 ok
+2026-12-22T07:00:52+00:00 batch=71 round=6 feasible=29/34
+2026-12-22T07:00:52+00:00 smoke 82 ok
+2026-12-22T07:01:24+00:00 batch=72 round=6 feasible=34/34
+2026-12-22T07:01:25+00:00 smoke 83 ok
+2026-12-22T07:01:41+00:00 batch=73 round=6 feasible=34/34
+2026-12-22T07:01:41+00:00 ROUND 6 CPI 4939.098235294116 calls 82
+2026-12-22 02:01:41,067 INFO    run_lace :: Stage Two complete: final portfolio saved to D:\Users\User\Desktop\Primary\LACE\runs\aircraft_landing\aircraft_10x6_20261222_0540\final_portfolio.json
+2026-12-22 02:01:41,068 INFO    run_lace :: Evaluating final portfolio on held-out test instances ...
+2026-12-22T07:01:54+00:00 batch=74 round=7 feasible=15/15
+2026-12-22T07:02:06+00:00 batch=75 round=7 feasible=15/15
+2026-12-22T07:02:09+00:00 batch=76 round=7 feasible=15/15
+2026-12-22T07:02:24+00:00 batch=77 round=7 feasible=15/15
+2026-12-22T07:02:25+00:00 batch=78 round=7 feasible=15/15
+2026-12-22T07:02:26+00:00 batch=79 round=7 feasible=15/15
+2026-12-22T07:02:38+00:00 batch=80 round=7 feasible=15/15
+2026-12-22T07:02:50+00:00 batch=81 round=7 feasible=15/15
+2026-12-22T07:03:02+00:00 batch=82 round=7 feasible=14/15
+2026-12-22T07:03:04+00:00 batch=83 round=7 feasible=15/15
+2026-12-22 02:03:04,535 INFO    run_lace :: Result: portfolio is feasible on 100.0% of test instances.
+2026-12-22 02:03:04,535 INFO    run_lace :: LLM usage: 82 calls, 1 failed.
+2026-12-22T07:03:04+00:00 COMPLETE {'utc': '2026-12-22T07:03:04+00:00', 'dev_cpi': 4939.098235294116, 'test_cpi': 2837.2859999999996, 'batches': 83, 'smoke': 83, 'requests': 82}

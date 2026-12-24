@@ -1,0 +1,316 @@
+﻿seed,arm,file,case_idx,planes,runways,best,strict,winners
+42,dev_1,airland5.txt,1,20,2,720.0,720.0,H09
+42,dev_1,airland5.txt,2,20,3,240.0,240.0,H09
+42,dev_1,airland5.txt,3,20,4,0.0,0.0,H09
+42,dev_1,airland6.txt,0,30,1,24442.0,24442.0,H09
+42,dev_1,airland6.txt,1,30,2,589.0,589.0,H09
+42,dev_1,airland6.txt,2,30,3,0.0,0.0,H09
+42,dev_1,airland7.txt,0,44,1,2136.0,2136.0,H09
+42,dev_1,airland7.txt,1,44,2,0.0,0.0,H09
+42,dev_1,airland8.txt,0,50,1,10000000000.0,10000000000.0,
+42,dev_1,airland8.txt,1,50,2,160.0,10000000000.0,H09
+42,dev_1,airland8.txt,2,50,3,0.0,0.0,H09
+42,dev_1,airland9.txt,0,100,1,11113.09,11113.09,H09
+42,dev_1,airland9.txt,1,100,2,642.48,10000000000.0,H09
+42,dev_1,airland9.txt,2,100,3,89.08000000000001,89.08000000000001,H09
+42,dev_1,airland9.txt,3,100,4,0.0,0.0,H09
+42,test_1,airland5.txt,1,20,2,720.0,720.0,H07
+42,test_1,airland5.txt,2,20,3,240.0,240.0,H07
+42,test_1,airland5.txt,3,20,4,0.0,0.0,H07
+42,test_1,airland6.txt,0,30,1,24442.0,24442.0,H07
+42,test_1,airland6.txt,1,30,2,554.0,554.0,H07
+42,test_1,airland6.txt,2,30,3,0.0,0.0,H07
+42,test_1,airland7.txt,0,44,1,3974.0,3974.0,H07
+42,test_1,airland7.txt,1,44,2,0.0,0.0,H07
+42,test_1,airland8.txt,0,50,1,4110.0,4110.0,H07
+42,test_1,airland8.txt,1,50,2,160.0,160.0,H07
+42,test_1,airland8.txt,2,50,3,0.0,0.0,H07
+42,test_1,airland9.txt,0,100,1,11113.09,11113.09,H07
+42,test_1,airland9.txt,1,100,2,568.57,568.57,H07
+42,test_1,airland9.txt,2,100,3,88.72,10000000000.0,H07
+42,test_1,airland9.txt,3,100,4,0.0,10000000000.0,H07
+42,dev_2,airland5.txt,1,20,2,720.0,720.0,H09
+42,dev_2,airland5.txt,2,20,3,240.0,240.0,H04 H09
+42,dev_2,airland5.txt,3,20,4,0.0,0.0,H04 H09
+42,dev_2,airland6.txt,0,30,1,24442.0,24442.0,H04 H09
+42,dev_2,airland6.txt,1,30,2,554.0,554.0,H04
+42,dev_2,airland6.txt,2,30,3,0.0,0.0,H04 H09
+42,dev_2,airland7.txt,0,44,1,1550.0,1550.0,H04
+42,dev_2,airland7.txt,1,44,2,0.0,0.0,H04 H09
+42,dev_2,airland8.txt,0,50,1,4110.0,4110.0,H04
+42,dev_2,airland8.txt,1,50,2,160.0,260.0,H09
+42,dev_2,airland8.txt,2,50,3,0.0,0.0,H04 H09
+42,dev_2,airland9.txt,0,100,1,11113.09,11113.09,H09
+42,dev_2,airland9.txt,1,100,2,617.14,617.14,H04
+42,dev_2,airland9.txt,2,100,3,89.08000000000001,89.08000000000001,H04 H09
+42,dev_2,airland9.txt,3,100,4,0.0,10000000000.0,H09
+42,dev_4,airland5.txt,1,20,2,680.0,680.0,H10
+42,dev_4,airland5.txt,2,20,3,170.0,170.0,H10
+42,dev_4,airland5.txt,3,20,4,0.0,0.0,H06 H08 H09 H10
+42,dev_4,airland6.txt,0,30,1,24442.0,24442.0,H06 H08 H09 H10
+42,dev_4,airland6.txt,1,30,2,554.0,554.0,H08 H10
+42,dev_4,airland6.txt,2,30,3,0.0,0.0,H06 H08 H09 H10
+42,dev_4,airland7.txt,0,44,1,1550.0,1550.0,H08
+42,dev_4,airland7.txt,1,44,2,0.0,0.0,H06 H08 H09 H10
+42,dev_4,airland8.txt,0,50,1,3610.0,3610.0,H10
+42,dev_4,airland8.txt,1,50,2,135.0,135.0,H10
+42,dev_4,airland8.txt,2,50,3,0.0,0.0,H06 H08 H09 H10
+42,dev_4,airland9.txt,0,100,1,11113.09,11113.09,H09
+42,dev_4,airland9.txt,1,100,2,586.7399999999999,586.7399999999999,H10
+42,dev_4,airland9.txt,2,100,3,77.03,77.03,H10
+42,dev_4,airland9.txt,3,100,4,0.0,0.0,H06 H09 H10
+42,test_4,airland5.txt,1,20,2,680.0,680.0,H03
+42,test_4,airland5.txt,2,20,3,170.0,170.0,H03
+42,test_4,airland5.txt,3,20,4,0.0,0.0,H02 H03 H04 H07
+42,test_4,airland6.txt,0,30,1,24442.0,24442.0,H02 H03 H04 H07
+42,test_4,airland6.txt,1,30,2,554.0,554.0,H02 H03 H07
+42,test_4,airland6.txt,2,30,3,0.0,0.0,H02 H03 H04 H07
+42,test_4,airland7.txt,0,44,1,1550.0,1550.0,H04
+42,test_4,airland7.txt,1,44,2,0.0,0.0,H02 H03 H04 H07
+42,test_4,airland8.txt,0,50,1,3300.0,3300.0,H02
+42,test_4,airland8.txt,1,50,2,135.0,135.0,H03
+42,test_4,airland8.txt,2,50,3,0.0,0.0,H02 H03 H04 H07
+42,test_4,airland9.txt,0,100,1,11113.09,13585.760000000002,H07
+42,test_4,airland9.txt,1,100,2,538.17,538.17,H03
+42,test_4,airland9.txt,2,100,3,77.03,77.03,H03
+42,test_4,airland9.txt,3,100,4,0.0,0.0,H02 H03 H07
+42,dev_5,airland5.txt,1,20,2,680.0,680.0,H10
+42,dev_5,airland5.txt,2,20,3,170.0,170.0,H10
+42,dev_5,airland5.txt,3,20,4,0.0,0.0,H02 H06 H08 H09 H10
+42,dev_5,airland6.txt,0,30,1,24442.0,24442.0,H02 H06 H08 H09 H10
+42,dev_5,airland6.txt,1,30,2,554.0,554.0,H02 H08 H10
+42,dev_5,airland6.txt,2,30,3,0.0,0.0,H02 H06 H08 H09 H10
+42,dev_5,airland7.txt,0,44,1,1550.0,1550.0,H08
+42,dev_5,airland7.txt,1,44,2,0.0,0.0,H02 H06 H08 H09 H10
+42,dev_5,airland8.txt,0,50,1,3300.0,3300.0,H02
+42,dev_5,airland8.txt,1,50,2,135.0,135.0,H10
+42,dev_5,airland8.txt,2,50,3,0.0,0.0,H02 H06 H08 H09 H10
+42,dev_5,airland9.txt,0,100,1,11113.09,11113.09,H09
+42,dev_5,airland9.txt,1,100,2,568.57,586.7399999999999,H02
+42,dev_5,airland9.txt,2,100,3,77.03,77.03,H10
+42,dev_5,airland9.txt,3,100,4,0.0,0.0,H02 H06 H09 H10
+42,full_10,airland5.txt,1,20,2,680.0,680.0,H03 H10
+42,full_10,airland5.txt,2,20,3,170.0,170.0,H03 H10
+42,full_10,airland5.txt,3,20,4,0.0,0.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+42,full_10,airland6.txt,0,30,1,24442.0,24442.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+42,full_10,airland6.txt,1,30,2,554.0,554.0,H01 H02 H03 H07 H10
+42,full_10,airland6.txt,2,30,3,0.0,0.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+42,full_10,airland7.txt,0,44,1,1550.0,1550.0,H04 H08
+42,full_10,airland7.txt,1,44,2,0.0,0.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+42,full_10,airland8.txt,0,50,1,3300.0,3300.0,H02
+42,full_10,airland8.txt,1,50,2,135.0,135.0,H03 H10
+42,full_10,airland8.txt,2,50,3,0.0,0.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+42,full_10,airland9.txt,0,100,1,11113.09,11113.09,H07 H09
+42,full_10,airland9.txt,1,100,2,538.17,538.17,H03
+42,full_10,airland9.txt,2,100,3,77.03,77.03,H03 H10
+42,full_10,airland9.txt,3,100,4,0.0,0.0,H01 H02 H03 H05 H06 H07 H09 H10
+43,dev_1,airland5.txt,1,20,2,720.0,720.0,H09
+43,dev_1,airland5.txt,2,20,3,240.0,240.0,H09
+43,dev_1,airland5.txt,3,20,4,0.0,0.0,H09
+43,dev_1,airland6.txt,0,30,1,24442.0,24442.0,H09
+43,dev_1,airland6.txt,1,30,2,589.0,589.0,H09
+43,dev_1,airland6.txt,2,30,3,0.0,0.0,H09
+43,dev_1,airland7.txt,0,44,1,2136.0,2136.0,H09
+43,dev_1,airland7.txt,1,44,2,0.0,0.0,H09
+43,dev_1,airland8.txt,0,50,1,10000000000.0,10000000000.0,
+43,dev_1,airland8.txt,1,50,2,160.0,160.0,H09
+43,dev_1,airland8.txt,2,50,3,0.0,0.0,H09
+43,dev_1,airland9.txt,0,100,1,11113.09,11113.09,H09
+43,dev_1,airland9.txt,1,100,2,642.48,10000000000.0,H09
+43,dev_1,airland9.txt,2,100,3,89.08000000000001,89.08000000000001,H09
+43,dev_1,airland9.txt,3,100,4,0.0,0.0,H09
+43,test_1,airland5.txt,1,20,2,720.0,720.0,H07
+43,test_1,airland5.txt,2,20,3,240.0,240.0,H07
+43,test_1,airland5.txt,3,20,4,0.0,0.0,H07
+43,test_1,airland6.txt,0,30,1,24442.0,24442.0,H07
+43,test_1,airland6.txt,1,30,2,554.0,554.0,H07
+43,test_1,airland6.txt,2,30,3,0.0,0.0,H07
+43,test_1,airland7.txt,0,44,1,3974.0,3974.0,H07
+43,test_1,airland7.txt,1,44,2,0.0,0.0,H07
+43,test_1,airland8.txt,0,50,1,4110.0,4110.0,H07
+43,test_1,airland8.txt,1,50,2,160.0,160.0,H07
+43,test_1,airland8.txt,2,50,3,0.0,0.0,H07
+43,test_1,airland9.txt,0,100,1,11113.09,11113.09,H07
+43,test_1,airland9.txt,1,100,2,568.57,568.57,H07
+43,test_1,airland9.txt,2,100,3,88.72,88.72,H07
+43,test_1,airland9.txt,3,100,4,0.0,0.0,H07
+43,dev_2,airland5.txt,1,20,2,720.0,720.0,H09
+43,dev_2,airland5.txt,2,20,3,240.0,240.0,H04 H09
+43,dev_2,airland5.txt,3,20,4,0.0,0.0,H04 H09
+43,dev_2,airland6.txt,0,30,1,24442.0,24442.0,H04 H09
+43,dev_2,airland6.txt,1,30,2,554.0,554.0,H04
+43,dev_2,airland6.txt,2,30,3,0.0,0.0,H04 H09
+43,dev_2,airland7.txt,0,44,1,1550.0,1550.0,H04
+43,dev_2,airland7.txt,1,44,2,0.0,0.0,H04 H09
+43,dev_2,airland8.txt,0,50,1,4110.0,4110.0,H04
+43,dev_2,airland8.txt,1,50,2,160.0,260.0,H09
+43,dev_2,airland8.txt,2,50,3,0.0,0.0,H04 H09
+43,dev_2,airland9.txt,0,100,1,11113.09,11113.09,H09
+43,dev_2,airland9.txt,1,100,2,617.14,617.14,H04
+43,dev_2,airland9.txt,2,100,3,89.08000000000001,89.08000000000001,H04 H09
+43,dev_2,airland9.txt,3,100,4,0.0,10000000000.0,H09
+43,dev_4,airland5.txt,1,20,2,680.0,680.0,H10
+43,dev_4,airland5.txt,2,20,3,170.0,170.0,H10
+43,dev_4,airland5.txt,3,20,4,0.0,0.0,H06 H08 H09 H10
+43,dev_4,airland6.txt,0,30,1,24442.0,24442.0,H06 H08 H09 H10
+43,dev_4,airland6.txt,1,30,2,554.0,554.0,H08 H10
+43,dev_4,airland6.txt,2,30,3,0.0,0.0,H06 H08 H09 H10
+43,dev_4,airland7.txt,0,44,1,1550.0,1550.0,H08
+43,dev_4,airland7.txt,1,44,2,0.0,0.0,H06 H08 H09 H10
+43,dev_4,airland8.txt,0,50,1,3610.0,3610.0,H10
+43,dev_4,airland8.txt,1,50,2,135.0,135.0,H10
+43,dev_4,airland8.txt,2,50,3,0.0,0.0,H06 H08 H09 H10
+43,dev_4,airland9.txt,0,100,1,11113.09,11113.09,H09
+43,dev_4,airland9.txt,1,100,2,586.7399999999999,586.7399999999999,H10
+43,dev_4,airland9.txt,2,100,3,77.03,77.03,H10
+43,dev_4,airland9.txt,3,100,4,0.0,0.0,H06 H09 H10
+43,test_4,airland5.txt,1,20,2,680.0,680.0,H03
+43,test_4,airland5.txt,2,20,3,170.0,170.0,H03
+43,test_4,airland5.txt,3,20,4,0.0,0.0,H02 H03 H04 H07
+43,test_4,airland6.txt,0,30,1,24442.0,24442.0,H02 H03 H04 H07
+43,test_4,airland6.txt,1,30,2,554.0,554.0,H02 H03 H07
+43,test_4,airland6.txt,2,30,3,0.0,0.0,H02 H03 H04 H07
+43,test_4,airland7.txt,0,44,1,1550.0,1550.0,H04
+43,test_4,airland7.txt,1,44,2,0.0,0.0,H02 H03 H04 H07
+43,test_4,airland8.txt,0,50,1,3300.0,3300.0,H02
+43,test_4,airland8.txt,1,50,2,135.0,135.0,H03
+43,test_4,airland8.txt,2,50,3,0.0,0.0,H02 H03 H04 H07
+43,test_4,airland9.txt,0,100,1,11113.09,13585.760000000002,H07
+43,test_4,airland9.txt,1,100,2,538.17,538.17,H03
+43,test_4,airland9.txt,2,100,3,77.03,77.03,H03
+43,test_4,airland9.txt,3,100,4,0.0,0.0,H02 H03 H07
+43,dev_5,airland5.txt,1,20,2,680.0,680.0,H10
+43,dev_5,airland5.txt,2,20,3,170.0,170.0,H10
+43,dev_5,airland5.txt,3,20,4,0.0,0.0,H02 H06 H08 H09 H10
+43,dev_5,airland6.txt,0,30,1,24442.0,24442.0,H02 H06 H08 H09 H10
+43,dev_5,airland6.txt,1,30,2,554.0,554.0,H02 H08 H10
+43,dev_5,airland6.txt,2,30,3,0.0,0.0,H02 H06 H08 H09 H10
+43,dev_5,airland7.txt,0,44,1,1550.0,1550.0,H08
+43,dev_5,airland7.txt,1,44,2,0.0,0.0,H02 H06 H08 H09 H10
+43,dev_5,airland8.txt,0,50,1,3300.0,3300.0,H02
+43,dev_5,airland8.txt,1,50,2,135.0,135.0,H10
+43,dev_5,airland8.txt,2,50,3,0.0,0.0,H02 H06 H08 H09 H10
+43,dev_5,airland9.txt,0,100,1,11113.09,11113.09,H09
+43,dev_5,airland9.txt,1,100,2,568.57,586.7399999999999,H02
+43,dev_5,airland9.txt,2,100,3,77.03,77.03,H10
+43,dev_5,airland9.txt,3,100,4,0.0,0.0,H02 H06 H09 H10
+43,full_10,airland5.txt,1,20,2,680.0,680.0,H03 H10
+43,full_10,airland5.txt,2,20,3,170.0,170.0,H03 H10
+43,full_10,airland5.txt,3,20,4,0.0,0.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+43,full_10,airland6.txt,0,30,1,24442.0,24442.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+43,full_10,airland6.txt,1,30,2,554.0,554.0,H01 H02 H03 H07 H10
+43,full_10,airland6.txt,2,30,3,0.0,0.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+43,full_10,airland7.txt,0,44,1,1550.0,1550.0,H04 H08
+43,full_10,airland7.txt,1,44,2,0.0,0.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+43,full_10,airland8.txt,0,50,1,3300.0,3300.0,H02
+43,full_10,airland8.txt,1,50,2,135.0,135.0,H03 H10
+43,full_10,airland8.txt,2,50,3,0.0,0.0,H01 H02 H03 H04 H05 H06 H07 H08 H10
+43,full_10,airland9.txt,0,100,1,11113.09,11113.09,H07 H09
+43,full_10,airland9.txt,1,100,2,538.17,538.17,H03
+43,full_10,airland9.txt,2,100,3,77.03,77.03,H03 H10
+43,full_10,airland9.txt,3,100,4,0.0,0.0,H01 H02 H03 H05 H06 H07 H09 H10
+44,dev_1,airland5.txt,1,20,2,720.0,720.0,H09
+44,dev_1,airland5.txt,2,20,3,240.0,240.0,H09
+44,dev_1,airland5.txt,3,20,4,0.0,0.0,H09
+44,dev_1,airland6.txt,0,30,1,24442.0,24442.0,H09
+44,dev_1,airland6.txt,1,30,2,589.0,589.0,H09
+44,dev_1,airland6.txt,2,30,3,0.0,0.0,H09
+44,dev_1,airland7.txt,0,44,1,2136.0,2136.0,H09
+44,dev_1,airland7.txt,1,44,2,0.0,0.0,H09
+44,dev_1,airland8.txt,0,50,1,10000000000.0,10000000000.0,
+44,dev_1,airland8.txt,1,50,2,160.0,160.0,H09
+44,dev_1,airland8.txt,2,50,3,0.0,0.0,H09
+44,dev_1,airland9.txt,0,100,1,11113.09,11113.09,H09
+44,dev_1,airland9.txt,1,100,2,642.48,10000000000.0,H09
+44,dev_1,airland9.txt,2,100,3,89.08000000000001,89.08000000000001,H09
+44,dev_1,airland9.txt,3,100,4,0.0,0.0,H09
+44,test_1,airland5.txt,1,20,2,720.0,720.0,H07
+44,test_1,airland5.txt,2,20,3,240.0,240.0,H07
+44,test_1,airland5.txt,3,20,4,0.0,0.0,H07
+44,test_1,airland6.txt,0,30,1,24442.0,24442.0,H07
+44,test_1,airland6.txt,1,30,2,554.0,554.0,H07
+44,test_1,airland6.txt,2,30,3,0.0,0.0,H07
+44,test_1,airland7.txt,0,44,1,3974.0,3974.0,H07
+44,test_1,airland7.txt,1,44,2,0.0,0.0,H07
+44,test_1,airland8.txt,0,50,1,4110.0,4110.0,H07
+44,test_1,airland8.txt,1,50,2,160.0,160.0,H07
+44,test_1,airland8.txt,2,50,3,0.0,0.0,H07
+44,test_1,airland9.txt,0,100,1,11113.09,11113.09,H07
+44,test_1,airland9.txt,1,100,2,568.57,568.57,H07
+44,test_1,airland9.txt,2,100,3,88.72,88.72,H07
+44,test_1,airland9.txt,3,100,4,0.0,0.0,H07
+44,dev_2,airland5.txt,1,20,2,720.0,720.0,H09
+44,dev_2,airland5.txt,2,20,3,240.0,240.0,H04 H09
+44,dev_2,airland5.txt,3,20,4,0.0,0.0,H04 H09
+44,dev_2,airland6.txt,0,30,1,24442.0,24442.0,H04 H09
+44,dev_2,airland6.txt,1,30,2,554.0,554.0,H04
+44,dev_2,airland6.txt,2,30,3,0.0,0.0,H04 H09
+44,dev_2,airland7.txt,0,44,1,1550.0,1550.0,H04
+44,dev_2,airland7.txt,1,44,2,0.0,0.0,H04 H09
+44,dev_2,airland8.txt,0,50,1,4110.0,4110.0,H04
+44,dev_2,airland8.txt,1,50,2,160.0,260.0,H09
+44,dev_2,airland8.txt,2,50,3,0.0,0.0,H04 H09
+44,dev_2,airland9.txt,0,100,1,11113.09,11113.09,H09
+44,dev_2,airland9.txt,1,100,2,617.14,617.14,H04
+44,dev_2,airland9.txt,2,100,3,89.08000000000001,10000000000.0,H04 H09
+44,dev_2,airland9.txt,3,100,4,0.0,10000000000.0,H09
+44,dev_4,airland5.txt,1,20,2,680.0,680.0,H10
+44,dev_4,airland5.txt,2,20,3,170.0,170.0,H10
+44,dev_4,airland5.txt,3,20,4,0.0,0.0,H06 H08 H09 H10
+44,dev_4,airland6.txt,0,30,1,24442.0,24442.0,H06 H08 H09 H10
+44,dev_4,airland6.txt,1,30,2,554.0,554.0,H08 H10
+44,dev_4,airland6.txt,2,30,3,0.0,0.0,H06 H08 H09 H10
+44,dev_4,airland7.txt,0,44,1,1550.0,1550.0,H08
+44,dev_4,airland7.txt,1,44,2,0.0,0.0,H06 H08 H09 H10
+44,dev_4,airland8.txt,0,50,1,3610.0,3610.0,H10
+44,dev_4,airland8.txt,1,50,2,135.0,135.0,H10
+44,dev_4,airland8.txt,2,50,3,0.0,0.0,H06 H08 H09 H10
+44,dev_4,airland9.txt,0,100,1,11113.09,11113.09,H09
+44,dev_4,airland9.txt,1,100,2,586.7399999999999,586.7399999999999,H10
+44,dev_4,airland9.txt,2,100,3,77.03,77.03,H10
+44,dev_4,airland9.txt,3,100,4,0.0,0.0,H06 H09 H10
+44,test_4,airland5.txt,1,20,2,680.0,680.0,H03
+44,test_4,airland5.txt,2,20,3,170.0,170.0,H03
+44,test_4,airland5.txt,3,20,4,0.0,0.0,H02 H03 H04 H07
+44,test_4,airland6.txt,0,30,1,24442.0,24442.0,H02 H03 H04 H07
+44,test_4,airland6.txt,1,30,2,554.0,554.0,H02 H03 H07
+44,test_4,airland6.txt,2,30,3,0.0,0.0,H02 H03 H04 H07
+44,test_4,airland7.txt,0,44,1,1550.0,1550.0,H04
+44,test_4,airland7.txt,1,44,2,0.0,0.0,H02 H03 H04 H07
+44,test_4,airland8.txt,0,50,1,3300.0,3300.0,H02
+44,test_4,airland8.txt,1,50,2,135.0,135.0,H03
+44,test_4,airland8.txt,2,50,3,0.0,0.0,H02 H03 H04 H07
+44,test_4,airland9.txt,0,100,1,11113.09,13585.760000000002,H07
+44,test_4,airland9.txt,1,100,2,538.17,538.17,H03
+44,test_4,airland9.txt,2,100,3,77.03,77.03,H03
+44,test_4,airland9.txt,3,100,4,0.0,0.0,H02 H03 H07
+44,dev_5,airland5.txt,1,20,2,680.0,680.0,H10
+44,dev_5,airland5.txt,2,20,3,170.0,170.0,H10
+44,dev_5,airland5.txt,3,20,4,0.0,0.0,H02 H06 H08 H09 H10
+44,dev_5,airland6.txt,0,30,1,24442.0,24442.0,H02 H06 H08 H09 H10
+44,dev_5,airland6.txt,1,30,2,554.0,554.0,H02 H08 H10
+44,dev_5,airland6.txt,2,30,3,0.0,0.0,H02 H06 H08 H09 H10
+44,dev_5,airland7.txt,0,44,1,1550.0,1550.0,H08
+44,dev_5,airland7.txt,1,44,2,0.0,0.0,H02 H06 H08 H09 H10
+44,dev_5,airland8.txt,0,50,1,3300.0,3300.0,H02
+44,dev_5,airland8.txt,1,50,2,135.0,135.0,H10
+44,dev_5,airland8.txt,2,50,3,0.0,0.0,H02 H06 H08 H09 H10
+44,dev_5,airland9.txt,0,100,1,11113.09,11113.09,H09
+44,dev_5,airland9.txt,1,100,2,568.57,586.7399999999999,H02
+44,dev_5,airland9.txt,2,100,3,77.03,77.03,H10
+44,dev_5,airland9.txt,3,100,4,0.0,0.0,H02 H06 H09 H10
+44,full_10,airland5.txt,1,20,2,680.0,680.0,H03 H10
+44,full_10,airland5.txt,2,20,3,170.0,170.0,H03 H10
+44,full_10,airland5.txt,3,20,4,0.0,0.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+44,full_10,airland6.txt,0,30,1,24442.0,24442.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+44,full_10,airland6.txt,1,30,2,554.0,554.0,H01 H02 H03 H07 H10
+44,full_10,airland6.txt,2,30,3,0.0,0.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+44,full_10,airland7.txt,0,44,1,1550.0,1550.0,H04 H08
+44,full_10,airland7.txt,1,44,2,0.0,0.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+44,full_10,airland8.txt,0,50,1,3300.0,3300.0,H02
+44,full_10,airland8.txt,1,50,2,135.0,135.0,H03 H10
+44,full_10,airland8.txt,2,50,3,0.0,0.0,H01 H02 H03 H04 H05 H06 H07 H08 H09 H10
+44,full_10,airland9.txt,0,100,1,11113.09,13512.039999999997,H07 H09
+44,full_10,airland9.txt,1,100,2,538.17,538.17,H03
+44,full_10,airland9.txt,2,100,3,77.03,77.03,H03 H10
+44,full_10,airland9.txt,3,100,4,0.0,0.0,H01 H02 H03 H05 H06 H07 H09 H10

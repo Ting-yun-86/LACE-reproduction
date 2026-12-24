@@ -1,0 +1,125 @@
+{
+  "config": {
+    "mock": false,
+    "seed": 42,
+    "portfolio": 10,
+    "iterations": 6,
+    "budget": 10,
+    "engine": "gpt-5.4-mini",
+    "workers": 7,
+    "cap": 140,
+    "repository": "d772b74690075f641be8077e69748ec482e9febf",
+    "manifest_hash": "64cc41542ad0a0a97eb172cb0d48913a4e1788b2f3dc48ec765ddcf24f24477f"
+  },
+  "primary": {
+    "utc": "2026-12-22T07:03:04+00:00",
+    "dev_cpi": 4939.098235294116,
+    "test_cpi": 2837.2859999999996,
+    "batches": 83,
+    "smoke": 83,
+    "requests": 82
+  },
+  "initial_dev": {
+    "cpi": 1176473809.9529412,
+    "valid": 30,
+    "uncovered": 4,
+    "valid_only": 3651.2800000000007,
+    "best_single": "H08",
+    "best_single_cpi": 1176473810.7335296,
+    "gain_vs_best": 6.634983127727234e-08
+  },
+  "initial_test": {
+    "cpi": 3002.1306666666665,
+    "valid": 15,
+    "uncovered": 0,
+    "valid_only": 3002.1306666666665,
+    "best_single": "H03",
+    "best_single_cpi": 3199.2033333333334,
+    "gain_vs_best": 6.160054430217531
+  },
+  "final_dev": {
+    "cpi": 4939.098235294116,
+    "valid": 34,
+    "uncovered": 0,
+    "valid_only": 4939.098235294116,
+    "best_single": "H09",
+    "best_single_cpi": 5146.6944117647045,
+    "gain_vs_best": 4.033582720513753
+  },
+  "final_test": {
+    "cpi": 2837.2859999999996,
+    "valid": 15,
+    "uncovered": 0,
+    "valid_only": 2837.2859999999996,
+    "best_single": "H07",
+    "best_single_cpi": 3064.692,
+    "gain_vs_best": 7.420191001249079,
+    "fixed_id": "H09",
+    "fixed_cpi": 666669342.11,
+    "fixed_gain": 99.99957440880797,
+    "fixed_improved_cases": 8,
+    "fixed_feasible": 14,
+    "oracle_id": "H07",
+    "oracle_cpi": 3064.692,
+    "oracle_gain": 7.420191001249079,
+    "oracle_improved_cases": 7,
+    "oracle_feasible": 15
+  },
+  "dev_gain": 99.99958017779966,
+  "test_gain": 5.490922447079814,
+  "min_test_size": {
+    "k": 4,
+    "selected_on_dev": "H06 H08 H09 H10",
+    "dev_cpi": 4939.266764705881,
+    "test_of_dev_choice": 2859.6066666666666,
+    "test_oracle": "H02 H03 H04 H07",
+    "test_oracle_cpi": 2837.2859999999996
+  },
+  "min_dev_size": {
+    "k": 5,
+    "selected_on_dev": "H02 H06 H08 H09 H10",
+    "dev_cpi": 4939.098235294116,
+    "test_of_dev_choice": 2838.94,
+    "test_oracle": "H01 H02 H03 H04 H07",
+    "test_oracle_cpi": 2837.2859999999996
+  },
+  "unique_candidates": 70,
+  "distinct_chosen": 29,
+  "operator_counts": {
+    "O1": 12,
+    "O2": 6,
+    "O3": 15,
+    "O4": 17,
+    "O5": 10,
+    "O6": 8,
+    "O7": 3
+  },
+  "discarded": 0,
+  "test_cases_unique_best": 2,
+  "test_contributors": 2,
+  "test_files_shared": [
+    "airland5.txt"
+  ],
+  "statuses": {
+    "ok": 2212,
+    "hard_timeout": 258,
+    "timeout": 45,
+    "infeasible": 117
+  },
+  "eval_pairs": 2632,
+  "ok_over_budget": 383,
+  "calls": 83,
+  "failed_calls": 1,
+  "efforts": {
+    "low": 83
+  },
+  "model_versions": {
+    "gpt-5.4-mini-2026-03-17": 82,
+    "null": 1
+  },
+  "estimated_usd": 1.85479275,
+  "prompt_tokens": 959377,
+  "completion_tokens": 321688,
+  "cached_tokens": 462720,
+  "reasoning_tokens": 28077
+}

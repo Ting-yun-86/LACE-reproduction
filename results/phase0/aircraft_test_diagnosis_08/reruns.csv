@@ -1,0 +1,11 @@
+﻿file,case_idx,seed,budget_s,feasible,new_penalty,elapsed_s,error,original_portfolio_best,improved
+airland6.txt,1,89,10.0,True,584.0,9.000381469726562,,554.0,False
+airland7.txt,0,109,10.0,True,3974.0,9.000396728515625,,3974.0,False
+airland7.txt,1,119,10.0,True,0.0,9.000394344329834,,0.0,False
+airland8.txt,0,129,10.0,True,4110.0,9.000902891159058,,3780.0,False
+airland8.txt,1,139,10.0,True,260.0,9.000414371490479,,160.0,False
+airland8.txt,2,149,10.0,True,0.0,9.000162839889526,,0.0,False
+airland9.txt,0,159,10.0,True,14265.890000000003,9.00216007232666,,12765.51,False
+airland9.txt,1,169,10.0,True,596.15,9.002458333969116,,514.41,False
+airland9.txt,2,179,10.0,True,88.72,9.00016474723816,,88.72,False
+airland9.txt,3,189,10.0,True,0.0,9.002156257629395,,0.0,False

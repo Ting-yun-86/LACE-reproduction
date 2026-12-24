@@ -1,0 +1,6 @@
+OFFLINE ONLY: six shipped heuristics, no LLM or evolution
+Development: ['airland1.txt', 'airland1.txt::1', 'airland1.txt::2']
+Test: ['airland2.txt', 'airland2.txt::1']
+Development penalty matrix: [[1210.0, 1210.0, 700.0, 1210.0, 1150.0, 1210.0], [120.0, 120.0, 90.0, 120.0, 120.0, 120.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+MILP selected ['heuristic_01', 'heuristic_03', 'heuristic_04'] verified against 20 combinations
+Offline test: [1480.0, 210.0] 2/2 feasible

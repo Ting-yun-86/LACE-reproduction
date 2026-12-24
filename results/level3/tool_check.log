@@ -1,0 +1,10 @@
+airland1.txt True [700.0] 700.0 0.328
+airland1.txt False [] 1150.0 0.003
+airland1.txt::1 True [90.0] 90.0 1.313
+airland1.txt::1 False [] 120.0 0.003
+airland1.txt::2 True [0.0] 0.0 0.549
+airland1.txt::2 False [] 0.0 0.002
+airland2.txt True [1480.0] 1480.0 0.706
+airland2.txt False [] 2030.0 0.006
+airland2.txt::1 True [210.0] 210.0 2.987
+airland2.txt::1 False [] 210.0 0.006

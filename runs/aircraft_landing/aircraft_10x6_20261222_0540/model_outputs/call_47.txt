@@ -1,0 +1,470 @@
+```python
+import time
+import math
+import random
+
+
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    start = time.time()
+    time_limit_s = max(0.0, float(time_limit_s))
+    deadline = start + time_limit_s * 0.985
+
+    n = int(instance["num_planes"])
+    r = int(instance["num_runways"])
+    planes = instance["planes"]
+    sep = instance["separation"]
+
+    validate_schedule = tools.get("validate_schedule")
+    penalty_of_schedule = tools.get("penalty_of_schedule")
+    greedy_target_time_construct = tools.get("greedy_target_time_construct")
+    construct_by_appearance_order = tools.get("construct_by_appearance_order")
+    apply_swap_landings = tools.get("apply_swap_landings")
+    apply_reassign_runway = tools.get("apply_reassign_runway")
+    ilp_aircraft_landing = tools.get("ilp_aircraft_landing")
+
+    rng = random.Random(0xA57C0B ^ (n << 7) ^ (r << 3))
+
+    def now():
+        return time.time()
+
+    def left():
+        return deadline - time.time()
+
+    def p(i):
+        return planes[i - 1]
+
+    def earliest(i):
+        return float(p(i)["earliest"])
+
+    def target(i):
+        return float(p(i)["target"])
+
+    def latest(i):
+        return float(p(i)["latest"])
+
+    def pe(i):
+        return float(p(i)["penalty_early"])
+
+    def pl(i):
+        return float(p(i)["penalty_late"])
+
+    def sep_ij(i, j):
+        return float(sep[i - 1][j - 1])
+
+    def plane_penalty(i, t):
+        tg = target(i)
+        if t < tg:
+            return (tg - t) * pe(i)
+        if t > tg:
+            return (t - tg) * pl(i)
+        return 0.0
+
+    def validate(schedule):
+        if validate_schedule is not None:
+            try:
+                return validate_schedule(schedule)
+            except Exception as e:
+                return False, str(e)
+        if not isinstance(schedule, dict) or len(schedule) != n:
+            return False, "bad schedule"
+        for i in range(1, n + 1):
+            if i not in schedule:
+                return False, f"missing {i}"
+            e = schedule[i]
+            if not isinstance(e, dict) or "landing_time" not in e or "runway" not in e:
+                return False, f"bad entry {i}"
+            rw = e["runway"]
+            if not isinstance(rw, int) or rw < 1 or rw > r:
+                return False, f"bad runway {i}"
+            t = float(e["landing_time"])
+            if t < earliest(i) - 1e-9 or t > latest(i) + 1e-9:
+                return False, f"window violation {i}"
+        for i in range(1, n + 1):
+            ti = float(schedule[i]["landing_time"])
+            ri = int(schedule[i]["runway"])
+            for j in range(i + 1, n + 1):
+                if int(schedule[j]["runway"]) != ri:
+                    continue
+                tj = float(schedule[j]["landing_time"])
+                if ti <= tj:
+                    if tj - ti + 1e-9 < sep_ij(i, j):
+                        return False, f"sep violation {i},{j}"
+                else:
+                    if ti - tj + 1e-9 < sep_ij(j, i):
+                        return False, f"sep violation {j},{i}"
+        return True, None
+
+    def score(schedule):
+        if schedule is None:
+            return math.inf
+        if penalty_of_schedule is not None:
+            try:
+                return float(penalty_of_schedule(schedule))
+            except Exception:
+                pass
+        s = 0.0
+        for i in range(1, n + 1):
+            s += plane_penalty(i, float(schedule[i]["landing_time"]))
+        return s
+
+    # --- cheap instance features for dispatch ---
+    widths = [latest(i) - earliest(i) for i in range(1, n + 1)]
+    median_width = sorted(widths)[len(widths) // 2] if widths else 0.0
+    avg_width = sum(widths) / max(1, n)
+    sep_vals = []
+    asym = 0.0
+    for i in range(1, n + 1):
+        for j in range(1, n + 1):
+            if i != j:
+                v = sep_ij(i, j)
+                sep_vals.append(v)
+                asym += abs(v - sep_ij(j, i))
+    avg_sep = sum(sep_vals) / max(1, len(sep_vals))
+    max_sep = max(sep_vals) if sep_vals else 0.0
+    asym /= max(1, n * (n - 1))
+    tight_ratio = avg_sep / max(1e-9, avg_width)
+    tightest = min(widths) if widths else 0.0
+    loose = avg_width / max(1e-9, avg_sep + 1e-9)
+
+    # Hypothesis:
+    # - A-style works best when the instance is relatively tight and/or asymmetric, where
+    #   sequential runway packing and simple greedy ordering produce strong feasible schedules.
+    # - B-style works better for larger/looser instances, where exploring assignment moves
+    #   and randomized packings helps more than one-shot greedy construction.
+    use_a_style = (
+        n <= 40
+        or r >= 3 and tight_ratio >= 0.35
+        or asym >= 0.10
+        or max_sep >= 0.35 * avg_width
+        or tightest <= 0.45 * median_width
+    )
+
+    # Also adapt by scale: very large instances benefit from B-style regardless.
+    if n >= 70 and loose > 1.5:
+        use_a_style = False
+
+    def local_validate(schedule):
+        ok, msg = validate(schedule)
+        return ok, msg
+
+    def construct_by_order(order):
+        runway_loads = [[] for _ in range(r + 1)]  # (pid, time)
+        schedule = {}
+        for pid in order:
+            lo, tg, hi = earliest(pid), target(pid), latest(pid)
+            best = None
+            best_r = None
+            best_t = None
+            for rw in range(1, r + 1):
+                lb = max(lo, tg)
+                for qid, qtime in runway_loads[rw]:
+                    req = sep_ij(qid, pid)
+                    if qtime + req > lb:
+                        lb = qtime + req
+                if lb <= hi + 1e-12:
+                    pen = plane_penalty(pid, lb)
+                    cand = (pen, lb, len(runway_loads[rw]))
+                    if best is None or cand < best:
+                        best = cand
+                        best_r = rw
+                        best_t = lb
+            if best_r is None:
+                return None
+            schedule[pid] = {"landing_time": float(best_t), "runway": int(best_r)}
+            runway_loads[best_r].append((pid, float(best_t)))
+        return schedule
+
+    def order_sets():
+        ids = list(range(1, n + 1))
+        arr = []
+        arr.append(sorted(ids, key=lambda i: (target(i), latest(i) - earliest(i), i)))
+        arr.append(sorted(ids, key=lambda i: (earliest(i), target(i), i)))
+        arr.append(sorted(ids, key=lambda i: (latest(i), target(i), i)))
+        arr.append(sorted(ids, key=lambda i: ((latest(i) - earliest(i)), target(i), i)))
+        base = ids[:]
+        for _ in range(2 if n <= 50 else 3):
+            tmp = base[:]
+            rng.shuffle(tmp)
+            arr.append(tmp)
+        return arr
+
+    def balanced_assignment(order):
+        assign = {}
+        cnt = [0] * (r + 1)
+        for pid in order:
+            rw = min(range(1, r + 1), key=lambda x: (cnt[x], x))
+            assign[pid] = rw
+            cnt[rw] += 1
+        return assign
+
+    def build_schedule_from_assignment(assign, mode=0):
+        runway_planes = {rw: [] for rw in range(1, r + 1)}
+        for pid, rw in assign.items():
+            runway_planes[rw].append(pid)
+        sched = {}
+        for rw in range(1, r + 1):
+            if mode == 0:
+                seq = sorted(runway_planes[rw], key=lambda pid: (target(pid), latest(pid) - earliest(pid), pid))
+            elif mode == 1:
+                seq = sorted(runway_planes[rw], key=lambda pid: (earliest(pid), target(pid), pid))
+            elif mode == 2:
+                seq = sorted(runway_planes[rw], key=lambda pid: (latest(pid), target(pid), pid))
+            else:
+                seq = sorted(runway_planes[rw], key=lambda pid: (latest(pid) - earliest(pid), target(pid), pid))
+            prev = None
+            prev_t = None
+            for pid in seq:
+                lo, tg, hi = earliest(pid), target(pid), latest(pid)
+                t = max(lo, min(tg, hi)) if prev is None else max(lo, prev_t + sep_ij(prev, pid))
+                if t > hi + 1e-9:
+                    return None
+                sched[pid] = {"landing_time": float(t), "runway": int(rw)}
+                prev, prev_t = pid, t
+        return sched if len(sched) == n else None
+
+    def anneal_like(seed_assign, seed_mode=0):
+        cur_assign = dict(seed_assign)
+        cur_sched = build_schedule_from_assignment(cur_assign, mode=seed_mode)
+        if cur_sched is None:
+            return None, math.inf
+        cur_cost = score(cur_sched)
+        best_sched = cur_sched
+        best_cost = cur_cost
+        best_assign = dict(cur_assign)
+
+        t0 = max(1.0, 0.1 * cur_cost + 5.0)
+        T = t0
+        alpha = 0.996 if n <= 50 else 0.9985
+        steps = 0
+        while left() > 0.03:
+            steps += 1
+            if steps > (3500 if n <= 40 else 2200 if n <= 80 else 1200):
+                break
+            pid = rng.randrange(1, n + 1)
+            if rng.random() < 0.7 or r == 1:
+                new_assign = dict(cur_assign)
+                choices = [rw for rw in range(1, r + 1) if rw != cur_assign[pid]]
+                if not choices:
+                    break
+                new_assign[pid] = rng.choice(choices)
+            else:
+                q = rng.randrange(1, n + 1)
+                if q == pid:
+                    continue
+                new_assign = dict(cur_assign)
+                new_assign[pid], new_assign[q] = new_assign[q], new_assign[pid]
+
+            modes = [seed_mode, 0, 1, 2, 3]
+            rng.shuffle(modes)
+            cand = None
+            cand_cost = math.inf
+            for m in modes[:3]:
+                if left() <= 0.02:
+                    break
+                s = build_schedule_from_assignment(new_assign, mode=m)
+                if s is None:
+                    continue
+                c = score(s)
+                if c < cand_cost:
+                    cand = s
+                    cand_cost = c
+            if cand is None:
+                T *= alpha
+                continue
+            delta = cand_cost - cur_cost
+            if delta <= 0 or rng.random() < math.exp(-delta / max(1e-9, T)):
+                cur_assign = new_assign
+                cur_sched = cand
+                cur_cost = cand_cost
+                if cur_cost < best_cost:
+                    best_cost = cur_cost
+                    best_sched = cur_sched
+                    best_assign = dict(cur_assign)
+            if steps % (200 if n <= 50 else 140) == 0 and left() > 0.05:
+                shake = dict(best_assign)
+                ids = list(range(1, n + 1))
+                rng.shuffle(ids)
+                for pid in ids[: max(1, n // 10)]:
+                    shake[pid] = 1 + rng.randrange(r)
+                s = build_schedule_from_assignment(shake, mode=rng.randrange(4))
+                if s is not None:
+                    c = score(s)
+                    if c < best_cost:
+                        best_cost = c
+                        best_sched = s
+                        best_assign = shake
+            T *= alpha
+        return best_sched, best_cost
+
+    best_schedule = None
+    best_cost = math.inf
+
+    # Seed candidates from tools
+    seeds = []
+    if use_a_style:
+        if greedy_target_time_construct is not None and left() > 0.03:
+            try:
+                c = greedy_target_time_construct()
+                if isinstance(c, dict):
+                    ok, _ = local_validate(c)
+                    if ok:
+                        seeds.append(c)
+            except Exception:
+                pass
+        if construct_by_appearance_order is not None and left() > 0.03:
+            try:
+                c = construct_by_appearance_order()
+                if isinstance(c, dict):
+                    ok, _ = local_validate(c)
+                    if ok:
+                        seeds.append(c)
+            except Exception:
+                pass
+    else:
+        # B-style: build multiple balanced randomized starts
+        ids = list(range(1, n + 1))
+        for order in order_sets():
+            assign = balanced_assignment(order)
+            s = build_schedule_from_assignment(assign, mode=rng.randrange(4))
+            if s is not None:
+                ok, _ = local_validate(s)
+                if ok:
+                    seeds.append(s)
+
+    for s in seeds:
+        c = score(s)
+        if c < best_cost:
+            best_cost = c
+            best_schedule = s
+
+    # Main search phase
+    if use_a_style:
+        # A-style: deterministic constructions + local improvements
+        for order in order_sets():
+            if left() <= 0.03:
+                break
+            cand = construct_by_order(order)
+            if cand is not None:
+                ok, _ = local_validate(cand)
+                if ok:
+                    c = score(cand)
+                    if c < best_cost:
+                        best_cost = c
+                        best_schedule = cand
+                    if apply_swap_landings is not None and left() > 0.05:
+                        try:
+                            nxt = apply_swap_landings(cand, t_limit=min(1.2, max(0.05, left() * 0.5)))
+                            ok2, _ = local_validate(nxt)
+                            if ok2:
+                                c2 = score(nxt)
+                                if c2 < best_cost:
+                                    best_cost = c2
+                                    best_schedule = nxt
+                        except Exception:
+                            pass
+        # modest repair/reassign attempts if needed
+        if best_schedule is None and seeds:
+            cur = dict(seeds[0])
+            if apply_reassign_runway is not None:
+                for _ in range(min(3, n)):
+                    if left() <= 0.03:
+                        break
+                    improved = False
+                    for pid in range(1, n + 1):
+                        for rw in range(1, r + 1):
+                            if int(cur[pid]["runway"]) == rw:
+                                continue
+                            try:
+                                nxt = apply_reassign_runway(cur, pid, rw)
+                            except Exception:
+                                continue
+                            ok, _ = local_validate(nxt)
+                            if ok:
+                                cur = nxt
+                                improved = True
+                                break
+                        if improved:
+                            break
+                    if improved and score(cur) < best_cost:
+                        best_schedule = cur
+                        best_cost = score(cur)
+    else:
+        # B-style: randomized annealing over balanced assignments
+        starts = []
+        ids = list(range(1, n + 1))
+        for order in order_sets():
+            starts.append((balanced_assignment(order), rng.randrange(4)))
+        for _ in range(2 if n <= 50 else 4):
+            tmp = ids[:]
+            rng.shuffle(tmp)
+            starts.append((balanced_assignment(tmp), rng.randrange(4)))
+
+        for assign, mode in starts:
+            if left() <= 0.05:
+                break
+            sched, c = anneal_like(assign, seed_mode=mode)
+            if sched is not None and c < best_cost:
+                best_cost = c
+                best_schedule = sched
+
+    # Exact solver fallback
+    if best_schedule is None and ilp_aircraft_landing is not None and left() > 0.1:
+        try:
+            cand = ilp_aircraft_landing(time_limit_s=min(2.0, max(0.05, left() * 0.6)))
+            if cand is not None:
+                ok, _ = local_validate(cand)
+                if ok:
+                    best_schedule = cand
+                    best_cost = score(cand)
+        except Exception:
+            pass
+
+    # Universal fallback: simple sequential packing
+    if best_schedule is None:
+        order = sorted(range(1, n + 1), key=lambda i: (target(i), latest(i), earliest(i), i))
+        best_schedule = construct_by_order(order)
+        if best_schedule is None:
+            best_schedule = {}
+            runway_loads = [[] for _ in range(r + 1)]
+            for pid in order:
+                lo, tg, hi = earliest(pid), target(pid), latest(pid)
+                placed = False
+                for rw in range(1, r + 1):
+                    t = max(lo, tg)
+                    for qid, qtime in runway_loads[rw]:
+                        t = max(t, qtime + sep_ij(qid, pid))
+                    if t <= hi + 1e-12:
+                        best_schedule[pid] = {"landing_time": float(t), "runway": int(rw)}
+                        runway_loads[rw].append((pid, float(t)))
+                        placed = True
+                        break
+                if not placed:
+                    rw = 1
+                    t = max(lo, min(tg, hi))
+                    for qid, qtime in runway_loads[rw]:
+                        t = max(t, qtime + sep_ij(qid, pid))
+                    t = min(max(t, lo), hi)
+                    best_schedule[pid] = {"landing_time": float(t), "runway": int(rw)}
+                    runway_loads[rw].append((pid, float(t)))
+
+    ok, _ = local_validate(best_schedule)
+    if not ok:
+        # Last attempt: try rebuilding with a different order
+        order = sorted(range(1, n + 1), key=lambda i: (earliest(i), target(i), latest(i), i))
+        cand = construct_by_order(order)
+        if cand is not None and local_validate(cand)[0]:
+            best_schedule = cand
+        else:
+            # ensure return format
+            if not isinstance(best_schedule, dict):
+                best_schedule = {}
+            for pid in range(1, n + 1):
+                if pid not in best_schedule or not isinstance(best_schedule[pid], dict):
+                    lo, tg, hi = earliest(pid), target(pid), latest(pid)
+                    best_schedule[pid] = {
+                        "landing_time": float(max(lo, min(tg, hi))),
+                        "runway": 1 + ((pid - 1) % max(1, r)),
+                    }
+
+    return {"schedule": best_schedule}
+```

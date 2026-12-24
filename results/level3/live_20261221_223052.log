@@ -1,0 +1,16 @@
+Official Level 3 demo: --problem aircraft_landing --N 3 --I-iter 1 --T-max 6 --n-train 3 --n-test 2
+Model: gpt-5.4-mini
+OPENAI_API_KEY present and format plausible: True
+Output: D:\Users\User\Desktop\Primary\LACE\runs\aircraft_landing\level3_openai_20261222T033053_096084Z
+2026-12-21 22:30:53,098 INFO    run_lace :: ======================================================================
+2026-12-21 22:30:53,098 INFO    run_lace :: LACE run: aircraft_landing  (model=gpt-5.4-mini)
+2026-12-21 22:30:53,098 INFO    run_lace :: ======================================================================
+2026-12-21 22:30:53,106 INFO    run_lace :: 3 development + 2 test instances
+2026-12-21 22:30:53,115 INFO    run_lace :: Stage One: building initial portfolio (3 heuristics) ...
+OpenAI request 1/20
+2026-12-21 22:31:52,375 WARNING run_lace :: O5.generate raised: OpenAI returned no candidate text
+OpenAI request 2/20
+2026-12-21 22:32:47,973 WARNING run_lace :: O5.generate raised: OpenAI returned no candidate text
+OpenAI request 3/20
+2026-12-21 22:33:43,524 WARNING run_lace :: O5.generate raised: OpenAI returned no candidate text
+OpenAI request 4/20

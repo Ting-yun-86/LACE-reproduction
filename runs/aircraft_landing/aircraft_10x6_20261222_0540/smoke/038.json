@@ -1,0 +1,10 @@
+{
+  "digest": "f11af3090418f4f473aa07905f000033277e39e8764ca58c516a60617bddb314",
+  "cost": 10000000000.0,
+  "info": {
+    "status": "exec_error",
+    "msg": "SyntaxError: invalid hexadecimal literal (<candidate>, line 16)",
+    "wall_s": 0.219
+  },
+  "call": 37
+}

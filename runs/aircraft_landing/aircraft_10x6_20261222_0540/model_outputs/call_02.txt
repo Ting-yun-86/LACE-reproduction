@@ -1,0 +1,208 @@
+```python
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    import time
+    import math
+    import random
+
+    start = time.time()
+    deadline = start + max(0.0, float(time_limit_s)) * 0.98
+
+    num_planes = int(instance["num_planes"])
+    num_runways = int(instance["num_runways"])
+    planes = instance["planes"]
+    separation = instance["separation"]
+
+    # Optional helpers
+    validate_schedule = tools.get("validate_schedule")
+    objective = tools.get("objective")
+    apply_swap_landings = tools.get("apply_swap_landings")
+    apply_reassign_runway = tools.get("apply_reassign_runway")
+
+    def tleft():
+        return deadline - time.time()
+
+    def penalty(i, t):
+        p = planes[i - 1]
+        if t < p["target"]:
+            return (p["target"] - t) * p["penalty_early"]
+        if t > p["target"]:
+            return (t - p["target"]) * p["penalty_late"]
+        return 0.0
+
+    def clamp(x, lo, hi):
+        return lo if x < lo else hi if x > hi else x
+
+    def feasible_and_score(schedule):
+        if schedule is None:
+            return None
+        if validate_schedule is not None:
+            ok, _ = validate_schedule(schedule)
+            if not ok:
+                return None
+        else:
+            # Fallback sanity checks
+            if not isinstance(schedule, dict) or len(schedule) != num_planes:
+                return None
+        if objective is not None:
+            try:
+                return float(objective(schedule))
+            except Exception:
+                return None
+        # Fallback objective
+        s = 0.0
+        for i in range(1, num_planes + 1):
+            s += penalty(i, schedule[i]["landing_time"])
+        return s
+
+    def construct(order):
+        # runway_loads[r] = list[(plane_id, landing_time)]
+        runway_loads = {r: [] for r in range(1, num_runways + 1)}
+        schedule = {}
+
+        for i in order:
+            earliest = planes[i - 1]["earliest"]
+            target = planes[i - 1]["target"]
+            latest = planes[i - 1]["latest"]
+
+            best = None  # (score, runway, t)
+            for r in range(1, num_runways + 1):
+                loads = runway_loads[r]
+                if not loads:
+                    tmin = earliest
+                else:
+                    prev = loads[-1][0]
+                    tmin = max(earliest, loads[-1][1] + separation[prev - 1][i - 1])
+
+                if tmin > latest:
+                    continue
+
+                t = clamp(target, tmin, latest)
+                # If target is earlier than tmin, t=tmin; if target is later than latest, t=latest
+                # Score by induced penalty, then by smaller completion time.
+                sc = penalty(i, t) + 1e-9 * t
+                if best is None or sc < best[0]:
+                    best = (sc, r, t)
+
+            if best is None:
+                return None
+
+            _, r, t = best
+            schedule[i] = {"landing_time": float(t), "runway": int(r)}
+            runway_loads[r].append((i, t))
+
+        return schedule
+
+    # Candidate orders
+    idxs = list(range(1, num_planes + 1))
+    candidates = []
+
+    # Core deterministic orders
+    candidates.append(sorted(idxs, key=lambda i: (planes[i - 1]["target"], planes[i - 1]["latest"], planes[i - 1]["earliest"], i)))
+    candidates.append(sorted(idxs, key=lambda i: (planes[i - 1]["earliest"], planes[i - 1]["target"], planes[i - 1]["latest"], i)))
+    candidates.append(sorted(idxs, key=lambda i: (planes[i - 1]["latest"], planes[i - 1]["target"], planes[i - 1]["earliest"], i)))
+    if "appearance" in planes[0]:
+        candidates.append(sorted(idxs, key=lambda i: (planes[i - 1].get("appearance", 0.0), planes[i - 1]["target"], i)))
+
+    rng = random.Random(0)
+    # A few randomized restarts based on target order
+    base = sorted(idxs, key=lambda i: (planes[i - 1]["target"], planes[i - 1]["latest"], i))
+    for _ in range(3):
+        cand = base[:]
+        rng.shuffle(cand)
+        candidates.append(cand)
+
+    best_schedule = None
+    best_obj = float("inf")
+
+    # Try constructions until time is nearly exhausted
+    for order in candidates:
+        if tleft() <= 0.02:
+            break
+        sch = construct(order)
+        sc = feasible_and_score(sch)
+        if sc is not None and sc < best_obj:
+            best_obj = sc
+            best_schedule = sch
+
+    # If greedy fails, try a simple fallback: assign each plane to a fresh runway cyclically.
+    if best_schedule is None:
+        sch = {}
+        for i in idxs:
+            p = planes[i - 1]
+            t = clamp(p["target"], p["earliest"], p["latest"])
+            r = ((i - 1) % num_runways) + 1
+            sch[i] = {"landing_time": float(t), "runway": int(r)}
+        if validate_schedule is not None:
+            ok, _ = validate_schedule(sch)
+            if ok:
+                best_schedule = sch
+                best_obj = feasible_and_score(sch)
+
+    # Local search improvements, if any feasible schedule exists.
+    if best_schedule is not None and tleft() > 0.05:
+        current = best_schedule
+        current_obj = best_obj
+
+        # Use built-in local search if available
+        try:
+            if apply_swap_landings is not None and tleft() > 0.05:
+                improved = apply_swap_landings(current, t_limit=max(0.01, min(1.5, tleft())))
+                sc = feasible_and_score(improved)
+                if sc is not None and sc < current_obj:
+                    current, current_obj = improved, sc
+        except Exception:
+            pass
+
+        # Targeted reassignments for some planes
+        if apply_reassign_runway is not None and tleft() > 0.05:
+            # Try moving a few planes to other runways if it helps.
+            plane_order = sorted(
+                idxs,
+                key=lambda i: (
+                    abs(planes[i - 1]["target"] - current[i]["landing_time"]),
+                    -max(planes[i - 1]["penalty_early"], planes[i - 1]["penalty_late"]),
+                    i,
+                ),
+                reverse=True,
+            )
+            for i in plane_order[: min(num_planes, 12)]:
+                if tleft() <= 0.02:
+                    break
+                cur_r = current[i]["runway"]
+                for r in range(1, num_runways + 1):
+                    if r == cur_r:
+                        continue
+                    try:
+                        cand = apply_reassign_runway(current, i, r)
+                    except Exception:
+                        continue
+                    sc = feasible_and_score(cand)
+                    if sc is not None and sc < current_obj:
+                        current, current_obj = cand, sc
+                        break
+
+        # One more swap pass if time remains
+        try:
+            if apply_swap_landings is not None and tleft() > 0.05:
+                improved = apply_swap_landings(current, t_limit=max(0.01, min(1.5, tleft())))
+                sc = feasible_and_score(improved)
+                if sc is not None and sc < current_obj:
+                    current, current_obj = improved, sc
+        except Exception:
+            pass
+
+        best_schedule = current
+        best_obj = current_obj
+
+    # Absolute fallback: ensure a returned dict with the required shape.
+    if best_schedule is None:
+        best_schedule = {}
+        # Greedy independent assignment, each plane to a unique runway if possible, else cyclic.
+        for i in idxs:
+            p = planes[i - 1]
+            t = clamp(p["target"], p["earliest"], p["latest"])
+            r = ((i - 1) % num_runways) + 1
+            best_schedule[i] = {"landing_time": float(t), "runway": int(r)}
+
+    return {"schedule": best_schedule}
+```

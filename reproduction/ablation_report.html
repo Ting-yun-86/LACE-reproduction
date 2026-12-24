@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Aircraft Landing · MILP 互补性消融实验</title>
+<style>
+:root{--ink:#142f42;--muted:#415f70;--teal:#007365;--blue:#1b57a5;--line:#d5e1e7;--soft:#edf6f5;--orange:#a7430d;--paper:#fff;--fog:#f1f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f4;color:var(--ink);font:16px/1.73 "Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1094px,100%);margin:0 auto}
+.sheet{padding:clamp(21px,5.5vw,66px);margin:18px 0;background:white;border-top:3px solid var(--ink);position:relative}
+header,.mast,footer{display:flex;gap:10px;justify-content:space-between;align-items:center;font-weight:650;color:var(--teal);font-size:.85em;letter-spacing:.04em}
+header span:last-child,footer{color:var(--muted)}
+header{border-bottom:1px solid var(--line);padding-bottom:.88em;margin-bottom:1.28em}
+footer{font-size:.81em;border-top:1px solid var(--line);margin-top:1.7em;padding-top:.85em;letter-spacing:0;font-weight:400}
+h1,h2,h3{line-height:1.35;letter-spacing:-.025em;margin:0 0 .5em}
+h1{font-size:clamp(27px,3.7vw,42px)}
+h2{font-size:clamp(23px,3vw,32px)}
+h3{font-size:1.18em;margin:1.1em 0 .32em}
+p{margin:.48em 0 .85em}
+.lead{font-size:1.08em;max-width:55em}
+em{font-style:normal;color:var(--teal);font-weight:700}
+a{color:var(--blue);text-underline-offset:3px}
+nav{display:flex;gap:1em;flex-wrap:wrap;justify-content:center;padding:.45em .7em .15em}
+nav a{padding:.55em .25em;font-size:.9rem;font-weight:600}
+.note,caption{color:var(--muted);font-size:.87em}
+.caption{font-weight:500;color:var(--muted);font-size:.89em;margin:.35em 0 .65em}
+.callout{background:var(--soft);border-left:4px solid var(--teal);padding:.7em 1em;margin:.9em 0}
+.callout p{margin:0}
+.scroll,figure{overflow:auto;overscroll-behavior-x:contain;max-width:100%}
+figure{margin:1em auto}
+img{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin:.6em 0 .7em;font-size:.93em;text-align:right}
+thead{background:var(--fog);color:var(--muted)}
+caption{text-align:left;white-space:normal;padding-bottom:.42em}
+td,th{border-bottom:1px solid var(--line);padding:.51em .66em}
+td:first-child,th:first-child,.definition td{text-align:left}
+th{font-weight:600}
+.highlight{background:#e7f1fb;color:#154a87}
+.changed td{background:#fef4e7}
+.win{color:var(--teal);font-weight:650}
+.loss{color:var(--orange);font-weight:650}
+.tag{color:var(--teal);font-weight:650;margin-right:.42em}
+.printOnly{display:none}
+[hidden]{display:none!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.6em}
+.controls{display:flex;gap:.75em;flex-wrap:wrap;align-items:end;margin:.85em 0}
+label{color:var(--muted);font-size:.9em;font-weight:600;flex:1 0 auto}
+select,button{background:#fff;color:var(--ink);font:inherit;display:block;border:1px solid #98adb8;border-radius:5px;padding:.45em .62em;min-height:44px;cursor:pointer;margin:.24em 0 0}
+select{width:100%;font-weight:500}
+button{color:var(--teal);border-color:var(--teal);font-size:.9em}
+button:hover,select:hover{background:var(--soft)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.totals{display:flex;justify-content:space-between;gap:.65em;flex-wrap:wrap;padding:.76em 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.totals span{display:block;color:var(--muted);font-size:.86em}
+.totals b{display:block;font-size:1.32em;line-height:1.4}
+summary{padding:.65em 0;font-weight:600;color:var(--blue);cursor:pointer}
+ul{padding-left:1.33em;margin:.4em 0}
+li{margin-bottom:.4em}
+code{font-family:Consolas,monospace;overflow-wrap:anywhere;font-size:.97em}
+#armnames{overflow-wrap:anywhere}
+#explorer{border-top-color:var(--teal)}
+.phone{display:none}
+@media(max-width:690px){
+body{font-size:15px;background:#fff}nav{justify-content:flex-start;gap:.3em .8em}
+.sheet{margin:.4em 0;padding:20px 5% 24px}.two{grid-template-columns:1fr;gap:.15em}
+header,footer{align-items:start;flex-direction:column;gap:.23em}
+table{font-size:.87em}td,th{padding:.45em .4em}figure img{min-width:710px}.phone{display:block}
+.controls label{flex:1 0 44%}select{font-size:16px}.totals{display:grid;grid-template-columns:1fr 1fr}
+.totals b{font-size:1.08em}button{width:100%}p{line-height:1.65}
+}
+@page{size:A4;margin:0}
+@media print{
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{background:white;font-size:10pt;line-height:1.58}
+main{width:210mm}.sheet{border:none;margin:0;width:210mm;height:296.8mm;break-after:page;padding:14mm 16mm 16mm}
+#method{break-after:auto}
+header{margin-bottom:4.5mm;border-bottom:1.3pt solid var(--ink);padding-bottom:2.5mm}
+footer{position:absolute;bottom:9mm;left:16mm;right:16mm;padding-top:2mm;line-height:1.25}
+h1{font-size:21pt}h2{font-size:17.5pt}h3{font-size:11.6pt;margin:3mm 0 1.4mm}
+.lead{font-size:10.6pt}p{margin:1.6mm 0 2.4mm}
+.scroll,figure{overflow:visible}figure{width:100%;margin:2mm auto}figure img{min-width:0}
+table{font-size:9.1pt;margin:2mm 0}td,th{padding:1.23mm 1.8mm}
+.callout{padding:2.3mm 3.4mm;margin:3mm 0}
+.note,caption{font-size:8.7pt}
+.screenOnly,.phone{display:none!important}.printOnly{display:block}
+figure.narrow{width:91%}
+.two{gap:5mm}
+}
+</style>
+</head>
+<body>
+<main>
+<nav class="screenOnly" aria-label="报告章节">
+<a href="#results">主要结果</a><a href="#explorer">逐例交互对照</a>
+<a href="#path">各轮贡献</a><a href="#reliability">复测与排序</a>
+<a href="#probes">随机组分析</a><a href="#method">方法说明</a>
+</nav>
+<section class="sheet" id="results">
+<header><span>LACE　 /　 AIRCRAFT LANDING</span><span>选择机制消融实验　·　2026 年 12 月 22 日</span></header>
+<h1>组合选择带来了多少改进？</h1>
+<p class="lead">在本次 10 个算法、6 轮的固定候选回放中，排名 MILP 相比按单算法平均排名选前 10，末轮测试 CPI <em>降低 10.32%</em>。按同一排名目标逐个加入成员的贪心法，最终选中了与 MILP 完全相同的组合。</p>
+<p class="note phone">在图表内左右滑动查看全部内容。下方表格给出主要数值。</p>
+<figure tabindex="0"><img id="mainChart" src="@@ROLL@@" alt="各规则逐轮测试 CPI。排名 MILP 在第 2、3 轮达到 2747.286，末轮 2837.286。平均排名组从第 2 轮起停在 3163.731。"></figure>
+<div class="scroll" tabindex="0"><table>
+<caption>主测试采用求解种子 42。CPI 越低越好，平均得分和达标率越高越好。</caption>
+<thead><tr><th>第 6 轮选择方法</th><th>开发 CPI</th><th>测试 CPI</th><th>平均得分</th><th>99% 达标率</th></tr></thead>
+<tbody>@@ENDPOINT@@</tbody></table></div>
+<p class="note">随机组给出均匀抽取的精确期望。开发 CPI 包含未解时的 100 亿罚值，少量失败会显著拉高均值。各方法只使用开发集选择成员。</p>
+<p>@@PROCESS@@</p>
+<div class="callout"><b>结论范围</b>　这一结果支持考虑算法间的互补性。它未显示出精确 MILP 相对排名贪心的末轮增益，平均罚分优化和随机选择的测试 CPI 也更低。单问题结果不足以断言某个选择器普遍最优。</div>
+<footer><span>34 个开发实例　·　15 个测试实例　·　70 个候选算法</span><span>01　/　05</span></footer>
+</section>
+<section class="sheet screenOnly" id="explorer">
+<header><span>INTERACTIVE　 /　 逐例交互对照</span><span>所有计算由本地实验数据提供</span></header>
+<h2>对照同一轮中的每一个测试实例</h2>
+<noscript><p>交互表格需要 JavaScript。其余结果、图表与方法说明均可直接阅读。</p></noscript>
+<div id="app" hidden>
+<p>选择规则、轮次和测试种子，查看哪几个实例解释 CPI 差异。控件只影响本节，下方报告保留主实验口径。页面可以离线使用。</p>
+<div class="controls">
+<label>候选池路径<select id="mode"><option value="rolling">逐轮保留成员</option><option value="matched">同池单轮选择</option></select></label>
+<label>测试种子<select id="seed">@@SEEDS@@</select></label>
+<label>进化轮次<select id="round">@@ROUNDS@@</select></label>
+<label>与排名 MILP 对比<select id="rule">
+<option value="top_mean">平均排名前 10</option><option value="greedy_rank">排名贪心</option>
+<option value="favg">平均罚分优化</option><option value="random">随机选择期望</option>
+<option value="greedy_cost">罚分贪心（补充）</option></select></label>
+<button type="button" id="reset">恢复主对照</button>
+</div>
+<div class="totals" aria-live="polite">
+<div><span>排名 MILP 的 CPI</span><b id="milp"></b></div>
+<div><span>对照组 CPI</span><b id="other"></b></div>
+<div><span>相对对照组的降幅</span><b id="percent"></b></div>
+<div><span>MILP 胜 / 平 / 负</span><b id="wins"></b></div>
+</div>
+<p id="interpret" class="note"></p>
+<figure tabindex="0"><img id="liveplot" alt="当前回放方式和求解种子下的 5 组 CPI 曲线"></figure>
+<p id="armnames" class="note"></p>
+<details><summary>查看该轮所有选择规则的指标</summary>
+<div class="scroll" tabindex="0"><table><thead><tr><th>方法</th><th>测试 CPI</th><th>平均得分</th><th>达标率</th><th>开发覆盖率</th></tr></thead><tbody id="summary"></tbody></table></div>
+</details>
+<div class="scroll" tabindex="0"><table>
+<caption>正数表示排名 MILP 减少的罚分，背景色标出分数变化的实例。索引从 0 开始。</caption>
+<thead><tr><th>实例</th><th>飞机 / 跑道</th><th>排名 MILP</th><th>对照组</th><th>罚分减少</th><th>对照组最优成员</th></tr></thead>
+<tbody id="cases"></tbody></table></div>
+</div>
+</section>
+<section class="sheet" id="path">
+<header><span>LACE　 /　 选择路径</span><span>主测试　·　求解种子 42</span></header>
+<h2>差距来自此前保留的成员</h2>
+<p>当所有选择器都从原始的末轮 20 个候选中选 10 个时，排名 MILP、排名贪心和平均排名组得到相同的组合。让各组继承自己上一轮的结果后，平均排名组从第 3 轮起没有接纳新算法。</p>
+<figure class="narrow" tabindex="0"><img id="matchedChart" src="@@MATCH@@" alt="同一候选池内选 10 个，末轮三种选择法均为 2837.286，随机期望为 2873.816。"></figure>
+<h3>两个单跑道实例解释了全部差额</h3>
+<div class="scroll" tabindex="0"><table><thead><tr><th>实例</th><th>排名 MILP</th><th>平均排名前 10</th><th>减少罚分</th><th>获胜成员</th></tr></thead>
+<tbody>@@IMPROVED@@</tbody></table></div>
+<p class="note">其余 13 个测试实例持平。两例共减少 4,896.67 分，除以 15 得到 326.445 的 CPI 改进。</p>
+<figure class="narrow" tabindex="0"><img src="@@SWITCH@@" alt="仅替换第六轮减少 4.915。将所有 64 个策略结果按 Shapley 公式分解，第五轮的平均边际贡献为 165.921。"></figure>
+<footer><span>逐轮回放固定每批新增候选，同池对照还固定当轮的 10 个父代。</span><span>02　/　05</span></footer>
+</section>
+<section class="sheet" id="reliability">
+<header><span>LACE　 /　 稳健性</span><span>固定一次生成与进化的候选程序</span></header>
+<h2>复测与并列排序会改变相对表现</h2>
+<p>在不改动选择结果的前提下，用三个外部求解种子评估所有候选。表中给出逐轮回放的末轮测试 CPI。部分候选在内部固定随机种子，求解时间与求解器也会影响结果。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>选择方法</th>@@SEEDHEADER@@</tr></thead><tbody>@@SEEDTABLE@@</tbody></table></div>
+<p>@@STABILITY@@</p>
+<figure tabindex="0"><img src="@@ORDER@@" alt="256 组候选优先顺序中，排名 MILP 相比平均排名组有 158 胜 41 平 57 负，相比排名贪心有 18 胜 188 平 50 负。"></figure>
+<h3>同分时的处理方式影响有多大？</h3>
+<p>官方按候选出现顺序分配不同名次。原始末轮有 30/34 例并列最佳，其中 11 例全部同分。改用并列平均名次后，MILP 为 2,857.953，平均排名组为 2,817.953，前后顺序发生反转。</p>
+<p>@@AGECHECK@@</p>
+<div class="callout">256 组共同随机优先次序下，MILP 对平均排名组的 CPI 改进中位数为 3.424，低于原始排序时的 326.445。原始排序带来的数值优势不宜外推到新候选或其他问题。</div>
+<footer><span>排序变化也可能使求解器在多个最优组合中返回不同成员。</span><span>03　/　05</span></footer>
+</section>
+<section class="sheet" id="probes">
+<header><span>LACE　 /　 随机选择与计时</span><span>主测试　·　求解种子 42</span></header>
+<h2>为什么随机选择的测试均值更低？</h2>
+<p>逐轮随机保留成员的测试期望为 <b>2,740.719</b>。在固定原始末轮候选池时，随机选择为 <b>2,873.816</b>，高于排名 MILP 的 2,837.286。这两种对照允许到达的候选组合不同。</p>
+<p>@@RANDOMDETAIL@@</p>
+<h3>第 5 轮未入选的 A54 改变了测试表现</h3>
+<p>A54 在 34 个开发实例中解出 26 个，有 17 个并列最佳，按官方排序没有一例排名第一。原始 MILP 在第 5 轮淘汰了它。它在测试集的 airland8 和 airland9 单跑道上分别得到 1,950 和 7,505.45，低于主组合的 3,300 和 11,113.09。</p>
+<div class="scroll" tabindex="0"><table>
+<caption>随机组每轮从 20 个成员中等概率取 10 个。A54 从第 5 轮进入候选池，连续入选两轮的概率为 25%。</caption>
+<thead><tr><th>末轮组合</th><th>概率</th><th>条件期望 CPI</th><th>5 万条模拟路径均值</th></tr></thead>
+<tbody>@@CONDITIONAL@@</tbody></table></div>
+<p class="note">这是按一个候选的入选情况分组后的条件均值。包含 A54 的组合还改变了其他成员，不能将全部差额解释为 A54 的独立因果效应。</p>
+<h3>严格计时会缩小或逆转差距</h3>
+<div class="scroll" tabindex="0"><table>
+<caption>每成员名义预算 10 秒。下面的严格结果来自剔除日志中超过 10 秒的返回值，未重新进化。</caption>
+<thead><tr><th>选择方法与口径</th>@@SEEDHEADER2@@</tr></thead>
+<tbody>@@STRICT@@</tbody></table></div>
+<p>主测试中 A54 在 airland9 单跑道上用时 10.212 秒。按仓库允许的 1.5 倍时限该解有效。若严格执行 10 秒，随机组在种子 42 仍略优于 MILP，在 43、44 上略差。</p>
+<h3>同一外部种子也会有波动</h3>
+<p>独立重建的 26 份时刻表全部通过原评价器和单独实现的约束检查，25 份精确重现原罚分。唯一差异是 A52 在 airland8 单跑道上从 2,985 变为 1,950。主表保留原始数值。随后对两个敏感案例分别追加 10 次同种子复测。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>候选与单跑道实例</th><th>罚分 × 出现次数</th><th>10 秒内完成</th></tr></thead>
+<tbody>@@REPEATS@@</tbody></table></div>
+<footer><span>随机分布反映在固定候选下选择不同成员的差异，不能用作独立进化的置信区间。</span><span>04　/　05</span></footer>
+</section>
+<section class="sheet" id="method">
+<header><span>LACE　 /　 方法与适用范围</span><span>一次固定候选的选择机制消融</span></header>
+<h2>选择、评估与复核方法</h2>
+<p>沿用 10 × 6 实验的初始 10 个算法和 6 批各 10 个新候选。主线逐轮回放，另一组在原始候选池内单轮替换。新候选来自原始 LACE 路径，未按替代选择器重新生成，结论限于这批候选。全部测试分数均在选择完成后用于评价。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>选择规则</th><th style="text-align:left">仅在开发集上使用的目标</th></tr></thead>
+<tbody class="definition">
+<tr><th>排名 MILP</th><td>用官方 CBC 模型最小化每例最佳名次的平均值。</td></tr>
+<tr><th>平均罚分优化</th><td>保留同样的选择约束，用逐例最低罚分的均值替代排名。</td></tr>
+<tr><th>排名贪心</th><td>每步加入最能降低组合平均最佳名次的算法。同分按候选顺序。</td></tr>
+<tr><th>平均排名前 10</th><td>按单个算法的开发集平均名次选择前 10，忽略成员间的互补。</td></tr>
+<tr><th>随机选择</th><td>均匀无放回抽取 10 个。逐轮递推精确均值，另模拟 50,000 条路径。</td></tr>
+</tbody></table></div>
+<h3>指标如何计算</h3>
+<p><b>CPI</b> 对每个实例取组合中最小罚分，再取算术平均。整组未解时该例记 100 亿。<b>平均得分</b> 对每例计算实际罚分与参考罚分中的较小值除以较大值，两者均为 0 记 1，失败记 0。<b>达标率</b> 统计该比值至少为 0.99 的比例。</p>
+<p>有些解优于配置参考值，双向比值会降低这类解的分数。改用单向阈值 0.99 × 实际罚分 ≤ 参考罚分，主测试 MILP 为 12/15，平均排名组为 11/15，差距仍为 1 例。</p>
+<h3>对照与边界</h3>
+<ul>
+<li>每个原始池穷举 184,756 个十成员组合。六轮 MILP 都重现存档选择，组合逐例最佳排名总和均为 34。排名贪心在六个原始池也达到该下界。末轮按原始顺序有 1 个排名最优组合，平均罚分目标有 7,007 个并列最优组合。</li>
+<li>把保留数量从 1 扫描到 10，六个原始池共 60 个设置。精确 MILP 只在其中 5 个设置取得严格更优的开发排名目标，分别出现在保留 2、4、5 或 6 个算法时。其余 55 个设置中，贪心也达到全局最优。目标值相等的组合仍可能在测试集上表现不同。</li>
+<li>34 个开发实例与 15 个测试实例按文件和索引联合去重。剔除两组共有的 airland5 文件后，主测试 MILP 的 CPI 为 3,475.774，平均排名组为 3,883.830。</li>
+<li>本地搜索使用 GPT-5.4 mini 和 CBC。三个外部种子仅用于求解复测。结论适用于本次 Aircraft Landing，不能直接代替论文对 40 个问题的汇总。</li>
+</ul>
+<div class="callout"><b>下一步</b>　按原始文件分组，另设验证集，独立重复候选生成。重点比较排名 MILP、排名贪心与平均排名前 10，并提前固定并列规则和时间限制。</div>
+<p class="note">方法依据为论文 <i>Large language models discover complementary heuristics for combinatorial optimization</i> 正文图 2、方法部分和补充说明 5.1、补充图 4。DOI 10.1038/s42256-026-01307-8。仓库版本 PJ-NTU/LACE d772b74。</p>
+<footer><span>含 2,380 个开发分数和三组各 1,050 个测试分数。消融阶段未调用模型。</span><span>05　/　05</span></footer>
+</section>
+<section class="sheet screenOnly" id="extra">
+<header><span>LACE　 /　 补充图表</span><span>主测试　·　求解种子 42</span></header>
+<h2>得分、开发集覆盖、组合规模与排序</h2>
+<figure tabindex="0"><img src="@@SCORES@@" alt="五种选择规则的平均得分和百分之九十九达标率对比"></figure>
+<figure tabindex="0"><img src="@@DEV@@" alt="排名 MILP 从第一轮覆盖全部开发实例，平均排名组到第二轮才覆盖全部开发实例"></figure>
+<figure tabindex="0"><img src="@@SIZE@@" alt="比较各原始候选池中保留 1 至 10 个算法的平均最佳名次和测试得分"></figure>
+<figure tabindex="0"><img src="@@AGE@@" alt="四种批次排序或并列处理下，排名 MILP 对平均排名与排名贪心的末轮 CPI 差值分布"></figure>
+<p>每个候选使用固定的随机优先数，按生成批次排序的两组保留相同的批内顺序。混排组只用随机优先数，平均名次组在相同混排下给同分者相同名次。排序也会影响求解器从多组最优解中返回哪个组合。</p>
+<p>以平均排名组为例，较早批次优先时每轮平均引入 0.97 个新成员，较晚批次优先时增至 8.26 个。两种设置下，MILP 分别引入 3.01 个和 5.93 个。改变并列规则会改变后续的候选池。</p>
+</section>
+</main>
+<script type="application/json" id="data">@@JSON@@</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const dataset=JSON.parse(el('data').textContent);
+const fmt=(v,k=3)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:k,minimumFractionDigits:k});
+const pct=v=>fmt(100*v,2)+'%';
+const addRow=(table,values,kind='')=>{
+  const tr=document.createElement('tr');
+  tr.className=kind;
+  values.forEach((v,j)=>{const cell=document.createElement(j?'td':'th');cell.textContent=v;
+    if(!j)cell.scope='row';tr.append(cell)});
+  el(table).append(tr);return tr;
+};
+const controls=['mode','seed','round','rule'];
+const defaults=['rolling','42','6','top_mean'];
+function draw(update){
+  const [mode,seed,t,rule]=controls.map(id=>el(id).value);
+  const key=[mode,seed,t].join('/');
+  const current=dataset.groups[key];
+  const own=current.rank_milp,alt=current[rule];
+  const cost=own.test_cpi,other=alt.test_cpi;
+  el('milp').textContent=fmt(cost);
+  el('other').textContent=fmt(other);
+  const gain=(other-cost)/other;
+  el('percent').textContent=pct(Math.abs(gain)<1e-9?0:gain);
+  el('percent').className=gain>1e-7?'win':gain< -1e-7?'loss':'';
+  el('interpret').textContent='第 '+t+' 轮　·　'+dataset.names[rule]+'　·　'+
+      (rule==='random'?'逐例比较随机组的期望罚分。': '正的降幅表示排名 MILP 罚分更低。')+
+      (rule==='greedy_cost'?'补充的罚分贪心只列在表格中。':'');
+  const plot=dataset.images[[mode,seed].join('/')];
+  el('liveplot').src=plot.startsWith('ref:')?el(plot.slice(4)).src:plot;
+  el('armnames').textContent='排名 MILP　'+own.members+'　｜　'+dataset.names[rule]+'　'+(alt.members||'无固定成员，显示精确期望');
+  el('summary').replaceChildren();
+  Object.entries(dataset.names).forEach(([tag,label])=>{
+    const r=current[tag];
+    addRow('summary',[label,fmt(r.test_cpi),fmt(r.test_avg_score,4),pct(r.test_survival),pct(r.dev_coverage)],
+        tag==='rank_milp'?'highlight':tag===rule?'changed':'');
+  });
+  el('cases').replaceChildren();
+  let w=0,l=0;
+  dataset.instances.forEach((c,i)=>{
+    const a=own.rows[i][0],b=alt.rows[i][0],delta=b-a;
+    if(delta>1e-6)w++;if(delta< -1e-6)l++;
+    const wins=alt.rows[i][1]||'期望值';
+    const row=addRow('cases',[c[0],c[1]+' / '+c[2],fmt(a,2),fmt(b,2),
+      Math.abs(delta)<1e-6?'0':(delta>0?'+':'')+fmt(delta,2),wins],
+      Math.abs(delta)>1e-6?'changed':'');
+    row.cells[4].className=delta>1e-6?'win':delta< -1e-6?'loss':'';
+  });
+  el('wins').textContent=w+' / '+(dataset.instances.length-w-l)+' / '+l;
+  if(update)location.hash=new URLSearchParams(controls.map(id=>[id,el(id).value])).toString();
+}
+function restore(){
+  const s=new URLSearchParams(location.hash.slice(1));
+  controls.forEach((id,k)=>{
+    const v=s.get(id);
+    el(id).value=[...el(id).options].some(opt=>opt.value===v)?v:defaults[k];
+  });draw(false);
+}
+controls.forEach(id=>el(id).addEventListener('change',()=>draw(true)));
+el('reset').addEventListener('click',()=>{controls.forEach((id,k)=>el(id).value=defaults[k]);draw(true)});
+window.addEventListener('hashchange',()=>{if(location.hash.includes('='))restore()});
+restore();el('app').hidden=false;
+</script>
+</body>
+</html>

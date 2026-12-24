@@ -1,0 +1,6 @@
+﻿group,count,cpi,valid,uncovered,valid_only,best_single,best_single_cpi,gain_vs_best,fixed_id,fixed_cpi,fixed_gain,fixed_improved_cases,fixed_feasible,oracle_id,oracle_cpi,oracle_gain,oracle_improved_cases,oracle_feasible
+test_seed_42,1,1220.0,1,0,1220.0,H01,1220.0,0.0,H01,1220.0,0.0,0,1,H01,1220.0,0.0,0,1
+test_excluding_shared_files,1,1220.0,1,0,1220.0,H01,1220.0,0.0,H01,1220.0,0.0,0,1,H01,1220.0,0.0,0,1
+strict_budget,1,1220.0,1,0,1220.0,H01,1220.0,0.0,H01,1220.0,0.0,0,1,H01,1220.0,0.0,0,1
+test_seed_43,1,1220.0,1,0,1220.0,H01,1220.0,0.0,H01,1220.0,0.0,0,1,H01,1220.0,0.0,0,1
+test_seed_44,1,1220.0,1,0,1220.0,H01,1220.0,0.0,H01,1220.0,0.0,0,1,H01,1220.0,0.0,0,1

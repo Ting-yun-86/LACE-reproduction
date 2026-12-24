@@ -1,0 +1,33 @@
+{
+  "model": "gpt-5.4-mini",
+  "n_calls": 0,
+  "n_failed_calls": 3,
+  "prompt_tokens_total": 12024,
+  "completion_tokens_total": 24576,
+  "calls": [
+    {
+      "call": 1,
+      "status": "error",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "length",
+      "prompt_tokens": 4008,
+      "completion_tokens": 8192
+    },
+    {
+      "call": 2,
+      "status": "error",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "length",
+      "prompt_tokens": 4008,
+      "completion_tokens": 8192
+    },
+    {
+      "call": 3,
+      "status": "error",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "length",
+      "prompt_tokens": 4008,
+      "completion_tokens": 8192
+    }
+  ]
+}

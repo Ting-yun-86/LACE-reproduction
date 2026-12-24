@@ -1,0 +1,469 @@
+```python
+import time
+import math
+import random
+from collections import deque
+
+
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    start = time.time()
+    deadline = start + max(0.0, float(time_limit_s)) * 0.98
+
+    n = int(instance["num_planes"])
+    r = int(instance["num_runways"])
+    planes = instance["planes"]
+    sep_mat = instance["separation"]
+
+    validate_schedule = tools.get("validate_schedule")
+    penalty_of_schedule = tools.get("penalty_of_schedule")
+    is_feasible_tool = tools.get("is_feasible")
+
+    rng = random.Random(1234567)
+
+    def now():
+        return time.time()
+
+    def time_left():
+        return deadline - time.time()
+
+    def info(i):
+        p = planes[i - 1]
+        return (
+            float(p.get("appearance", p["earliest"])),
+            float(p["earliest"]),
+            float(p["target"]),
+            float(p["latest"]),
+            float(p["penalty_early"]),
+            float(p["penalty_late"]),
+        )
+
+    def sep(i, j):
+        return float(sep_mat[i - 1][j - 1])
+
+    def penalty(i, t):
+        _, _, target, _, pe, pl = info(i)
+        if t < target:
+            return (target - t) * pe
+        if t > target:
+            return (t - target) * pl
+        return 0.0
+
+    def score(schedule):
+        if schedule is None:
+            return math.inf
+        if penalty_of_schedule is not None:
+            try:
+                return float(penalty_of_schedule(schedule))
+            except Exception:
+                pass
+        s = 0.0
+        for i in range(1, n + 1):
+            s += penalty(i, float(schedule[i]["landing_time"]))
+        return s
+
+    def validate(schedule):
+        if validate_schedule is not None:
+            try:
+                return validate_schedule(schedule)
+            except Exception:
+                return False, "validation exception"
+        if is_feasible_tool is not None:
+            try:
+                return is_feasible_tool({"schedule": schedule})
+            except Exception as e:
+                return False, str(e)
+        if not isinstance(schedule, dict) or len(schedule) != n:
+            return False, "bad schedule"
+        for i in range(1, n + 1):
+            e = schedule.get(i)
+            if not isinstance(e, dict) or "landing_time" not in e or "runway" not in e:
+                return False, f"bad entry {i}"
+            rw = e["runway"]
+            if not isinstance(rw, int) or rw < 1 or rw > r:
+                return False, f"bad runway {i}"
+            t = float(e["landing_time"])
+            _, e0, _, l0, _, _ = info(i)
+            if t < e0 - 1e-9 or t > l0 + 1e-9:
+                return False, f"window violation {i}"
+        for i in range(1, n + 1):
+            ti = float(schedule[i]["landing_time"])
+            ri = int(schedule[i]["runway"])
+            for j in range(i + 1, n + 1):
+                if int(schedule[j]["runway"]) != ri:
+                    continue
+                tj = float(schedule[j]["landing_time"])
+                if ti <= tj:
+                    if tj - ti < sep(i, j) - 1e-9:
+                        return False, f"sep violation {i},{j}"
+                else:
+                    if ti - tj < sep(j, i) - 1e-9:
+                        return False, f"sep violation {j},{i}"
+        return True, None
+
+    def forward_times(seq):
+        times = {}
+        prev = None
+        prev_t = None
+        for pid in seq:
+            _, e0, target, l0, _, _ = info(pid)
+            if prev is None:
+                t = max(e0, target)
+            else:
+                t = max(e0, prev_t + sep(prev, pid))
+            if t > l0 + 1e-12:
+                return None
+            times[pid] = float(t)
+            prev, prev_t = pid, t
+        return times
+
+    def backward_feasible(seq, times):
+        # Check latest compatibility from the tail; if any plane has too little slack, fail.
+        # This is a conservative check, not a repair.
+        for idx in range(len(seq) - 2, -1, -1):
+            i = seq[idx]
+            j = seq[idx + 1]
+            if times[j] - times[i] < sep(i, j) - 1e-9:
+                return False
+        return True
+
+    def build_schedule_from_paths(paths):
+        schedule = {}
+        used_runways = min(r, len(paths))
+        # Assign longest / most constrained paths to distinct runways first.
+        paths = sorted(paths, key=lambda seq: (-len(seq), seq[0] if seq else 10**9))
+        for rw, seq in enumerate(paths[:r], start=1):
+            times = forward_times(seq)
+            if times is None or not backward_feasible(seq, times):
+                return None
+            for pid in seq:
+                schedule[pid] = {"landing_time": float(times[pid]), "runway": int(rw)}
+        if len(schedule) != n:
+            return None
+        ok, _ = validate(schedule)
+        return schedule if ok else None
+
+    # --- Min-cost max-flow on a DAG path-cover style construction ---
+    # Nodes: left copy i_L and right copy i_R for each plane.
+    # Edge i_L -> j_R if i can precede j in target order and the earliest feasible
+    # landing for j after i is within j's latest. Costs approximate penalty increase.
+    class MCMF:
+        __slots__ = ("g", "n")
+
+        def __init__(self, nn):
+            self.n = nn
+            self.g = [[] for _ in range(nn)]
+
+        def add_edge(self, u, v, cap, cost):
+            self.g[u].append([v, cap, cost, len(self.g[v])])
+            self.g[v].append([u, 0, -cost, len(self.g[u]) - 1])
+
+        def min_cost_flow(self, s, t, f):
+            INF = 10**18
+            n = self.n
+            res = 0
+            pot = [0.0] * n
+            # Bellman-Ford / SPFA for initial potentials on negative costs
+            dist = [INF] * n
+            dist[s] = 0
+            inq = [False] * n
+            q = deque([s])
+            inq[s] = True
+            while q:
+                u = q.popleft()
+                inq[u] = False
+                du = dist[u]
+                for v, cap, cost, rev in self.g[u]:
+                    if cap > 0 and du + cost < dist[v]:
+                        dist[v] = du + cost
+                        if not inq[v]:
+                            inq[v] = True
+                            q.append(v)
+            for i in range(n):
+                if dist[i] < INF:
+                    pot[i] = float(dist[i])
+
+            import heapq
+            while f > 0:
+                dist = [INF] * n
+                pv = [-1] * n
+                pe = [-1] * n
+                dist[s] = 0
+                pq = [(0, s)]
+                while pq:
+                    d, u = heapq.heappop(pq)
+                    if d != dist[u]:
+                        continue
+                    if u == t:
+                        break
+                    gu = self.g[u]
+                    for ei, e in enumerate(gu):
+                        v, cap, cost, rev = e
+                        if cap <= 0:
+                            continue
+                        nd = d + cost + pot[u] - pot[v]
+                        if nd < dist[v]:
+                            dist[v] = nd
+                            pv[v] = u
+                            pe[v] = ei
+                            heapq.heappush(pq, (nd, v))
+                if pv[t] == -1:
+                    break
+                for i in range(n):
+                    if dist[i] < INF:
+                        pot[i] += dist[i]
+                add = f
+                v = t
+                while v != s:
+                    u = pv[v]
+                    e = self.g[u][pe[v]]
+                    add = min(add, e[1])
+                    v = u
+                v = t
+                path_cost = 0.0
+                while v != s:
+                    u = pv[v]
+                    e = self.g[u][pe[v]]
+                    e[1] -= add
+                    self.g[v][e[3]][1] += add
+                    path_cost += e[2]
+                    v = u
+                res += add * path_cost
+                f -= add
+            return res, f
+
+    def construct_via_path_cover(order_key):
+        # Sort planes by a chosen key to orient the DAG.
+        order = sorted(range(1, n + 1), key=order_key)
+        pos = {pid: k for k, pid in enumerate(order)}
+
+        # Add source->left, right->sink, and left->right edges for feasible precedence.
+        # We use costs as a proxy for the incremental penalty of placing j after i.
+        N = 2 * n + 2
+        S = 2 * n
+        T = 2 * n + 1
+        mcmf = MCMF(N)
+
+        for i in range(1, n + 1):
+            mcmf.add_edge(S, i - 1, 1, 0.0)
+            mcmf.add_edge(n + i - 1, T, 1, 0.0)
+
+        # Candidate predecessor edges.
+        # Only orient from earlier to later in the chosen order to avoid cycles.
+        for a_idx, i in enumerate(order):
+            _, ei, ti, li, pei, pli = info(i)
+            for b_idx in range(a_idx + 1, n):
+                j = order[b_idx]
+                _, ej, tj, lj, pej, plj = info(j)
+                req = sep(i, j)
+                # j can follow i on same runway only if even with earliest feasible j after i
+                # it can still stay within its latest.
+                earliest_j_after_i = max(ej, ti + req)
+                if earliest_j_after_i > lj + 1e-12:
+                    continue
+                # Also prefer edges that keep j near target and leave slack.
+                c = penalty(j, earliest_j_after_i)
+                # A mild tie-breaker using separation and window tightness.
+                c += 1e-6 * (li - ei) + 1e-7 * req
+                mcmf.add_edge(i - 1, n + j - 1, 1, c)
+
+        # Need exactly n-r links in a path cover of at most r paths.
+        need_links = max(0, n - r)
+        _, rem = mcmf.min_cost_flow(S, T, need_links)
+        if rem != 0:
+            # If not enough links, still may be possible with fewer runways used.
+            pass
+
+        # Extract selected successor edges from residual graph.
+        succ = {i: None for i in range(1, n + 1)}
+        pred = {i: None for i in range(1, n + 1)}
+        for i in range(1, n + 1):
+            u = i - 1
+            for v, cap, cost, rev in mcmf.g[u]:
+                if n <= v < 2 * n and cap == 0:
+                    j = v - n + 1
+                    succ[i] = j
+                    pred[j] = i
+                    break
+
+        # Build paths
+        starts = [i for i in range(1, n + 1) if pred[i] is None]
+        # Sort starts by path "hardness" descending
+        def path_len_and_tightness(s):
+            length = 0
+            tight = 0.0
+            x = s
+            while x is not None:
+                length += 1
+                _, e0, t0, l0, _, _ = info(x)
+                tight += max(0.0, 1.0 / (1e-9 + (l0 - e0)))
+                x = succ[x]
+            return (-length, -tight, s)
+
+        starts.sort(key=path_len_and_tightness)
+        paths = []
+        seen = set()
+        for s in starts:
+            if s in seen:
+                continue
+            path = []
+            x = s
+            while x is not None and x not in seen:
+                seen.add(x)
+                path.append(x)
+                x = succ[x]
+            if path:
+                paths.append(path)
+        # Any missing planes become singletons.
+        missing = [i for i in range(1, n + 1) if i not in seen]
+        for i in missing:
+            paths.append([i])
+
+        # Adjust each path with forward times.
+        sched = build_schedule_from_paths(paths)
+        if sched is not None:
+            return sched
+
+        # If the extracted paths failed due to timing, try a refined schedule by
+        # re-sorting each path by target within the same precedence skeleton.
+        refined = []
+        for path in paths:
+            refined.append(sorted(path, key=lambda i: (info(i)[2], info(i)[1], i)))
+        sched = build_schedule_from_paths(refined)
+        return sched
+
+    def fallback_construct():
+        # Non-greedy but simple: repeatedly choose the longest feasible extension
+        # of a runway path by a scored compatibility rule.
+        unassigned = set(range(1, n + 1))
+        paths = []
+        # Seed paths with the most constrained planes.
+        seeds = sorted(
+            range(1, n + 1),
+            key=lambda i: ((info(i)[3] - info(i)[1]), abs(info(i)[2] - (info(i)[1] + info(i)[3]) * 0.5), i),
+        )
+        while unassigned:
+            if time_left() <= 0.02:
+                break
+            start_pid = None
+            for pid in seeds:
+                if pid in unassigned:
+                    start_pid = pid
+                    break
+            if start_pid is None:
+                start_pid = next(iter(unassigned))
+            path = [start_pid]
+            unassigned.remove(start_pid)
+            changed = True
+            while changed and unassigned:
+                changed = False
+                last = path[-1]
+                cand = []
+                for j in list(unassigned):
+                    e0, t0, l0, _, _ = info(j)
+                    t = max(e0, info(last)[2] + sep(last, j))
+                    if t <= l0 + 1e-12:
+                        cand.append((penalty(j, t), l0 - e0, t, j))
+                if cand:
+                    cand.sort()
+                    _, _, _, j = cand[0]
+                    path.append(j)
+                    unassigned.remove(j)
+                    changed = True
+            paths.append(path)
+        sched = build_schedule_from_paths(paths)
+        return sched
+
+    # Try several DAG orientations to diversify path cover structure.
+    candidates = []
+
+    order_keys = [
+        lambda i: (info(i)[2], info(i)[1], info(i)[0], i),  # target, earliest
+        lambda i: (info(i)[3], info(i)[2], info(i)[1], i),  # latest
+        lambda i: (info(i)[0], info(i)[2], info(i)[1], i),  # appearance
+        lambda i: (info(i)[3] - info(i)[1], info(i)[2], i),  # tightness
+        lambda i: (-(info(i)[4] + info(i)[5]), info(i)[2], i),  # penalty intensity
+    ]
+    for key in order_keys:
+        if time_left() <= 0.04:
+            break
+        try:
+            sch = construct_via_path_cover(key)
+            if sch is not None:
+                ok, _ = validate(sch)
+                if ok:
+                    candidates.append(sch)
+        except Exception:
+            pass
+
+    # A fallback constructive strategy based on path extension.
+    if not candidates and time_left() > 0.03:
+        try:
+            sch = fallback_construct()
+            if sch is not None:
+                ok, _ = validate(sch)
+                if ok:
+                    candidates.append(sch)
+        except Exception:
+            pass
+
+    # If still none, try a tiny ILP helper or provided constructors as a backup.
+    if not candidates:
+        for name in ("greedy_target_time_construct", "construct_by_appearance_order", "ilp_aircraft_landing"):
+            if time_left() <= 0.05:
+                break
+            fn = tools.get(name)
+            if fn is None:
+                continue
+            try:
+                if name == "ilp_aircraft_landing":
+                    sch = fn(time_limit_s=max(0.05, min(1.0, time_left() * 0.5)))
+                else:
+                    sch = fn()
+                if sch is not None:
+                    ok, _ = validate(sch)
+                    if ok:
+                        candidates.append(sch)
+            except Exception:
+                pass
+
+    # Local polishing is intentionally minimal and non-iterative to stay distinct from
+    # the portfolio's repeated swap/reassign loops.
+    best = None
+    best_val = math.inf
+    for sch in candidates:
+        if time_left() <= 0.01:
+            break
+        val = score(sch)
+        if val < best_val:
+            best = sch
+            best_val = val
+
+    if best is None:
+        # Final fallback: deterministic but simple.
+        order = sorted(range(1, n + 1), key=lambda i: (info(i)[3] - info(i)[1], info(i)[2], i))
+        seqs = [[] for _ in range(max(1, r))]
+        for idx, pid in enumerate(order):
+            seqs[idx % max(1, r)].append(pid)
+        sch = {}
+        ok = True
+        for rw, seq in enumerate(seqs, start=1):
+            times = forward_times(seq)
+            if times is None:
+                ok = False
+                break
+            for pid in seq:
+                sch[pid] = {"landing_time": float(times[pid]), "runway": int(rw)}
+        if ok and len(sch) == n:
+            ok2, _ = validate(sch)
+            if ok2:
+                best = sch
+        if best is None:
+            # Absolute emergency: clamp targets on separate runways if possible.
+            sch = {}
+            for i in range(1, n + 1):
+                _, e0, t0, l0, _, _ = info(i)
+                sch[i] = {"landing_time": float(min(max(t0, e0), l0)), "runway": int(1 + ((i - 1) % max(1, r)))}
+            best = sch
+
+    return {"schedule": best}
+```

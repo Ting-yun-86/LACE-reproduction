@@ -1,5 +1,7 @@
 # LACE — LLM-driven Algorithm Construction via Complementary Evolution
 
+> **个人复现仓库，非官方。** 官方实现见 [PJ-NTU/LACE](https://github.com/PJ-NTU/LACE)，复现进度见 [PROGRESS.md](PROGRESS.md)。以下为官方 README 原文。
+
 Reference implementation of the paper **"Large Language Models Discover
 Complementary Heuristics for Combinatorial Optimization."**
 

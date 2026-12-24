@@ -1,0 +1,42 @@
+=== aircraft_landing: 10 heuristics x 3 instances (T_max=5.0s) ===
+
+[airland1.txt]
+   heuristic_01: 1210
+   heuristic_02: 1210
+   heuristic_03: 700
+   heuristic_04: 1210
+   heuristic_05: 1150
+   heuristic_06: 1210
+   heuristic_07: 1150
+   heuristic_08: 700
+   heuristic_09: 1210
+   heuristic_10: 1150
+   -> portfolio best: 700
+
+[airland2.txt]
+   heuristic_01: 2030
+   heuristic_02: 2030
+   heuristic_03: 1480
+   heuristic_04: 2030
+   heuristic_05: 1720
+   heuristic_06: 2030
+   heuristic_07: 1890
+   heuristic_08: 1480
+   heuristic_09: 2030
+   heuristic_10: 1720
+   -> portfolio best: 1480
+
+[airland4.txt]
+   heuristic_01: 4480
+   heuristic_02: 4480
+   heuristic_03: 2520
+   heuristic_04: 4480
+   heuristic_05: 4480
+   heuristic_06: 4480
+   heuristic_07: 4480
+   heuristic_08: 2520
+   heuristic_09: 4480
+   heuristic_10: 4480
+   -> portfolio best: 2520
+
+portfolio feasible on 3/3 instances

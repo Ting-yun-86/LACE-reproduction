@@ -1,0 +1,124 @@
+{
+  "key": "f72267bc8e396951c16088488117993cb02ed5d59eef7fad68ba0e732a07b1a1",
+  "rows": [
+    [
+      760.0,
+      {
+        "status": "ok",
+        "elapsed": 1.2649035453796387,
+        "wall_s": 1.562
+      }
+    ],
+    [
+      240.0,
+      {
+        "status": "ok",
+        "elapsed": 1.25587797164917,
+        "wall_s": 1.547
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 1.2764532566070557,
+        "wall_s": 1.578
+      }
+    ],
+    [
+      24442.0,
+      {
+        "status": "ok",
+        "elapsed": 0.2989463806152344,
+        "wall_s": 0.594
+      }
+    ],
+    [
+      554.0,
+      {
+        "status": "ok",
+        "elapsed": 1.440096378326416,
+        "wall_s": 1.718
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 1.4090237617492676,
+        "wall_s": 1.703
+      }
+    ],
+    [
+      1550.0,
+      {
+        "status": "ok",
+        "elapsed": 1.5324556827545166,
+        "wall_s": 1.828
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 1.5386326313018799,
+        "wall_s": 1.843
+      }
+    ],
+    [
+      4110.0,
+      {
+        "status": "ok",
+        "elapsed": 1.4752857685089111,
+        "wall_s": 1.765
+      }
+    ],
+    [
+      260.0,
+      {
+        "status": "ok",
+        "elapsed": 1.6428241729736328,
+        "wall_s": 1.921
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 1.7454464435577393,
+        "wall_s": 2.047
+      }
+    ],
+    [
+      14265.890000000003,
+      {
+        "status": "ok",
+        "elapsed": 1.9439582824707031,
+        "wall_s": 2.25
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "timeout",
+        "elapsed": 4.058885097503662,
+        "instance_path": "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland9.txt::1",
+        "wall_s": 4.36
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 5.015
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 5.031
+      }
+    ]
+  ]
+}

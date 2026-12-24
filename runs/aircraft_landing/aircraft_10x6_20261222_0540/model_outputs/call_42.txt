@@ -1,0 +1,384 @@
+```python
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    import time
+    import math
+    import random
+    import heapq
+
+    start = time.time()
+    deadline = start + max(0.0, float(time_limit_s)) * 0.985
+
+    n = int(instance["num_planes"])
+    R = int(instance["num_runways"])
+    planes = instance["planes"]
+    sep = instance["separation"]
+
+    validate_schedule = tools.get("validate_schedule")
+    objective = tools.get("objective")
+    ilp_aircraft_landing = tools.get("ilp_aircraft_landing")
+
+    rng = random.Random(0xC0B1)
+
+    def now():
+        return time.time()
+
+    def tleft():
+        return deadline - now()
+
+    def p(i):
+        return planes[i - 1]
+
+    def earliest(i):
+        return float(p(i)["earliest"])
+
+    def target(i):
+        return float(p(i)["target"])
+
+    def latest(i):
+        return float(p(i)["latest"])
+
+    def pe(i):
+        return float(p(i)["penalty_early"])
+
+    def pl(i):
+        return float(p(i)["penalty_late"])
+
+    def ap(i):
+        return float(p(i).get("appearance", earliest(i)))
+
+    def sep_ij(i, j):
+        return float(sep[i - 1][j - 1])
+
+    def pen(i, t):
+        tg = target(i)
+        if t < tg:
+            return (tg - t) * pe(i)
+        if t > tg:
+            return (t - tg) * pl(i)
+        return 0.0
+
+    def schedule_cost(schedule):
+        if objective is not None:
+            try:
+                return float(objective({"schedule": schedule}))
+            except Exception:
+                pass
+        s = 0.0
+        for i in range(1, n + 1):
+            s += pen(i, float(schedule[i]["landing_time"]))
+        return s
+
+    def is_valid(schedule):
+        if validate_schedule is not None:
+            try:
+                ok, _ = validate_schedule(schedule)
+                return bool(ok)
+            except Exception:
+                return False
+        if not isinstance(schedule, dict) or len(schedule) != n:
+            return False
+        for i in range(1, n + 1):
+            e = schedule.get(i)
+            if not isinstance(e, dict):
+                return False
+            if "landing_time" not in e or "runway" not in e:
+                return False
+            rw = e["runway"]
+            if not isinstance(rw, int) or rw < 1 or rw > R:
+                return False
+            t = float(e["landing_time"])
+            if t < earliest(i) - 1e-9 or t > latest(i) + 1e-9:
+                return False
+        for i in range(1, n + 1):
+            ti = float(schedule[i]["landing_time"])
+            ri = int(schedule[i]["runway"])
+            for j in range(i + 1, n + 1):
+                if int(schedule[j]["runway"]) != ri:
+                    continue
+                tj = float(schedule[j]["landing_time"])
+                if ti <= tj:
+                    if tj - ti + 1e-9 < sep_ij(i, j):
+                        return False
+                else:
+                    if ti - tj + 1e-9 < sep_ij(j, i):
+                        return False
+        return True
+
+    def order_variants():
+        ids = list(range(1, n + 1))
+        deg = []
+        for i in ids:
+            s = 0.0
+            # sample-based interaction score to emphasize conflicting planes
+            for j in ids[: min(n, 24)]:
+                if i == j:
+                    continue
+                s += sep_ij(i, j) + sep_ij(j, i)
+            deg.append((s, i))
+        deg.sort(reverse=True)
+        conflict_order = [i for _, i in deg]
+        return [
+            sorted(ids, key=lambda i: (target(i), latest(i), earliest(i), i)),
+            sorted(ids, key=lambda i: (latest(i), target(i), earliest(i), i)),
+            sorted(ids, key=lambda i: (latest(i) - earliest(i), target(i), i)),
+            sorted(ids, key=lambda i: (ap(i), target(i), i)),
+            conflict_order,
+        ]
+
+    def pack_sequence(seq):
+        """
+        Exact feasibility/packing for a fixed runway order.
+
+        We compute the latest feasible times from the end, then place each plane as
+        close to its target as possible without breaking future constraints.
+        """
+        m = len(seq)
+        if m == 0:
+            return {}, 0.0
+
+        ub = [0.0] * m
+        # Backward propagation of latest feasible times.
+        for k in range(m - 1, -1, -1):
+            pid = seq[k]
+            u = latest(pid)
+            for h in range(k + 1, m):
+                q = seq[h]
+                u = min(u, ub[h] - sep_ij(pid, q))
+            ub[k] = u
+
+        times = {}
+        total = 0.0
+        prev_pid = None
+        prev_t = None
+        for k, pid in enumerate(seq):
+            lo = earliest(pid)
+            if prev_pid is not None:
+                lo = max(lo, prev_t + sep_ij(prev_pid, pid))
+            hi = ub[k]
+            if lo > hi + 1e-12:
+                return None
+            t = target(pid)
+            if t < lo:
+                t = lo
+            elif t > hi:
+                t = hi
+            if t < lo - 1e-12 or t > hi + 1e-12:
+                return None
+            times[pid] = float(t)
+            total += pen(pid, t)
+            prev_pid, prev_t = pid, t
+        return times, total
+
+    def build_schedule_from_seqs(seqs):
+        schedule = {}
+        total = 0.0
+        for rw in range(1, R + 1):
+            packed = pack_sequence(seqs[rw])
+            if packed is None:
+                return None, math.inf
+            times, cost = packed
+            total += cost
+            for pid in seqs[rw]:
+                schedule[pid] = {"landing_time": float(times[pid]), "runway": int(rw)}
+        if len(schedule) != n:
+            return None, math.inf
+        return schedule, total
+
+    def insert_with_best_position(seq, pid):
+        """
+        Enumerate all insertion positions in a runway sequence and keep the one
+        that minimizes the packing cost of that runway.
+        """
+        best = None
+        for pos in range(len(seq) + 1):
+            cand_seq = seq[:pos] + [pid] + seq[pos:]
+            packed = pack_sequence(cand_seq)
+            if packed is None:
+                continue
+            _, cost = packed
+            # Lexicographic tie-breaks favor less disruption and tighter windows.
+            key = (cost, abs(target(pid) - (earliest(pid) + latest(pid)) * 0.5), pos)
+            if best is None or key < best[0]:
+                best = (key, cand_seq, cost)
+        return None if best is None else (best[1], best[2])
+
+    def partial_bound(seqs, placed_set):
+        """
+        Lower bound for beam ranking:
+        current packed cost + optimistic penalties for unplaced planes.
+        """
+        cur_cost = 0.0
+        for rw in range(1, R + 1):
+            packed = pack_sequence(seqs[rw])
+            if packed is None:
+                return math.inf
+            _, c = packed
+            cur_cost += c
+
+        # Optimistic per-plane penalty bound: zero if target lies in window.
+        optimistic = 0.0
+        for i in range(1, n + 1):
+            if i in placed_set:
+                continue
+            tg = target(i)
+            if tg < earliest(i):
+                optimistic += (earliest(i) - tg) * pe(i)
+            elif tg > latest(i):
+                optimistic += (tg - latest(i)) * pl(i)
+        return cur_cost + optimistic * 0.25
+
+    def beam_construct(order, beam_width=40):
+        # State: (bound, tie, seqs, placed_set)
+        init_seqs = {rw: [] for rw in range(1, R + 1)}
+        beam = [(0.0, 0.0, init_seqs, set())]
+
+        for step, pid in enumerate(order):
+            if tleft() <= 0.02:
+                break
+            next_beam = []
+            # Diversify by preferring different runways/positions in different states.
+            for _, _, seqs, placed in beam:
+                for rw in range(1, R + 1):
+                    res = insert_with_best_position(seqs[rw], pid)
+                    if res is None:
+                        continue
+                    new_seq, runway_cost = res
+                    new_seqs = {k: list(v) for k, v in seqs.items()}
+                    new_seqs[rw] = new_seq
+                    new_placed = set(placed)
+                    new_placed.add(pid)
+                    b = partial_bound(new_seqs, new_placed)
+                    if math.isinf(b):
+                        continue
+                    # tie-breaker encourages balanced runway loads and some randomness
+                    loads = [len(new_seqs[x]) for x in range(1, R + 1)]
+                    imbalance = max(loads) - min(loads)
+                    tie = runway_cost + 1e-4 * imbalance + 1e-6 * rng.random()
+                    next_beam.append((b, tie, new_seqs, new_placed))
+
+            if not next_beam:
+                return None
+
+            next_beam.sort(key=lambda x: (x[0], x[1]))
+            # Keep diversity: preserve a mix of globally best and some distinct load profiles.
+            pruned = []
+            seen_profiles = set()
+            for item in next_beam:
+                profile = tuple(len(item[2][rw]) for rw in range(1, R + 1))
+                if profile not in seen_profiles or len(pruned) < max(3, beam_width // 4):
+                    seen_profiles.add(profile)
+                    pruned.append(item)
+                if len(pruned) >= beam_width:
+                    break
+            beam = pruned
+
+        best_schedule = None
+        best_cost = math.inf
+        for _, _, seqs, placed in beam:
+            if len(placed) != n:
+                continue
+            sch, c = build_schedule_from_seqs(seqs)
+            if sch is not None and c < best_cost:
+                best_schedule, best_cost = sch, c
+        return best_schedule
+
+    def quick_greedy(order):
+        seqs = {rw: [] for rw in range(1, R + 1)}
+        for pid in order:
+            best = None
+            for rw in range(1, R + 1):
+                res = insert_with_best_position(seqs[rw], pid)
+                if res is None:
+                    continue
+                new_seq, c = res
+                key = (c, len(new_seq), rw)
+                if best is None or key < best[0]:
+                    best = (key, rw, new_seq)
+            if best is None:
+                return None
+            _, rw, new_seq = best
+            seqs[rw] = new_seq
+        sch, _ = build_schedule_from_seqs(seqs)
+        return sch
+
+    best_schedule = None
+    best_cost = math.inf
+
+    # 1) Try a few beam-search constructions with different orders.
+    for order in order_variants():
+        if tleft() <= 0.03:
+            break
+        sch = beam_construct(order, beam_width=35 if n <= 45 else 20)
+        if sch is not None and is_valid(sch):
+            c = schedule_cost(sch)
+            if c < best_cost:
+                best_schedule, best_cost = sch, c
+
+    # 2) Fallback greedy constructions if beam did not find anything.
+    if best_schedule is None:
+        for order in order_variants():
+            if tleft() <= 0.02:
+                break
+            sch = quick_greedy(order)
+            if sch is not None and is_valid(sch):
+                c = schedule_cost(sch)
+                if c < best_cost:
+                    best_schedule, best_cost = sch, c
+
+    # 3) A very different backup: randomized multi-start beam search with perturbed priorities.
+    if best_schedule is None and tleft() > 0.05:
+        base = list(range(1, n + 1))
+        for _ in range(min(8, 2 + n // 20)):
+            if tleft() <= 0.03:
+                break
+            priorities = {}
+            for i in base:
+                width = latest(i) - earliest(i)
+                priorities[i] = (
+                    target(i) + rng.uniform(-0.2, 0.2) * max(1.0, width),
+                    width,
+                    -((pe(i) + pl(i)) / max(1e-9, width)),
+                    i,
+                )
+            order = sorted(base, key=lambda i: priorities[i])
+            sch = beam_construct(order, beam_width=25 if n <= 45 else 15)
+            if sch is not None and is_valid(sch):
+                c = schedule_cost(sch)
+                if c < best_cost:
+                    best_schedule, best_cost = sch, c
+
+    # 4) Optional exact solver as a rescue, only after constructive methods.
+    if best_schedule is None and ilp_aircraft_landing is not None and tleft() > 0.08:
+        try:
+            sch = ilp_aircraft_landing(time_limit_s=min(2.0, max(0.05, tleft() * 0.7)))
+            if sch is not None and is_valid(sch):
+                c = schedule_cost(sch)
+                best_schedule, best_cost = sch, c
+        except Exception:
+            pass
+
+    # 5) Final feasibility rescue: if something went wrong, try deterministic greedy in a few orders.
+    if best_schedule is None:
+        rescue_orders = [
+            sorted(range(1, n + 1), key=lambda i: (target(i), earliest(i), i)),
+            sorted(range(1, n + 1), key=lambda i: (latest(i), target(i), i)),
+            sorted(range(1, n + 1), key=lambda i: (latest(i) - earliest(i), target(i), i)),
+        ]
+        for order in rescue_orders:
+            if tleft() <= 0.01:
+                break
+            sch = quick_greedy(order)
+            if sch is not None and is_valid(sch):
+                best_schedule = sch
+                break
+
+    # 6) Absolute last resort: structured schedule with target clipping and round-robin runways.
+    if best_schedule is None:
+        sch = {}
+        for i in range(1, n + 1):
+            t = min(max(target(i), earliest(i)), latest(i))
+            sch[i] = {"landing_time": float(t), "runway": int(1 + ((i - 1) % max(1, R)))}
+        best_schedule = sch
+
+    return {"schedule": best_schedule}
+```

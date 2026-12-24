@@ -1,0 +1,24 @@
+{
+  "train_size": 2,
+  "test_size": 1,
+  "common": 2,
+  "dev_best_all_id": "A01",
+  "dev_best_all": 665.0,
+  "dev_best_retained": true,
+  "train_best_selected": [
+    "A01",
+    "A02"
+  ],
+  "main_dev_evaluations": 8,
+  "main_test_evaluations": 2,
+  "selected_train_cover": [
+    2,
+    2
+  ],
+  "strict_train_cover": [
+    2,
+    2
+  ],
+  "unaccepted_attempts": 0,
+  "unique_programs": 4
+}

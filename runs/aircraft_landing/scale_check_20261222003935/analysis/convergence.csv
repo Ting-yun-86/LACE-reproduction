@@ -1,0 +1,3 @@
+﻿iteration,new_members,dev_cpi,dev_valid,dev_uncovered,dev_valid_only,dev_best_single,dev_best_single_cpi,dev_gain_vs_best,test_cpi,test_valid,test_uncovered,test_valid_only,test_best_single,test_best_single_cpi,test_gain_vs_best,test_of_dev_single
+0,2,665.0,2,0,665.0,H01,665.0,0.0,1220.0,1,0,1220.0,H01,1220.0,0.0,1220.0
+1,0,665.0,2,0,665.0,H01,665.0,0.0,1220.0,1,0,1220.0,H01,1220.0,0.0,1220.0

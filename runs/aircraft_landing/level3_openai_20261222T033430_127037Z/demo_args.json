@@ -1,0 +1,21 @@
+{
+  "args": [
+    "--problem",
+    "aircraft_landing",
+    "--N",
+    "3",
+    "--I-iter",
+    "1",
+    "--T-max",
+    "6",
+    "--n-train",
+    "3",
+    "--n-test",
+    "2"
+  ],
+  "model": "gpt-5.4-mini",
+  "run_tag": "level3_openai_20261222T033430_127037Z",
+  "provider": "openai",
+  "max_calls": 16,
+  "reasoning_effort": "low"
+}

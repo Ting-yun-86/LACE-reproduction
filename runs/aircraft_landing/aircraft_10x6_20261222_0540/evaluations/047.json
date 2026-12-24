@@ -1,0 +1,274 @@
+{
+  "key": "1db5c86196d76becabc3a10c81ef3b3e00b42f07d3db5fdafb5084f9ba78744e",
+  "rows": [
+    [
+      700.0,
+      {
+        "status": "ok",
+        "elapsed": 0.3159000873565674,
+        "wall_s": 0.594
+      }
+    ],
+    [
+      90.0,
+      {
+        "status": "ok",
+        "elapsed": 1.6541180610656738,
+        "wall_s": 1.953
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 0.9099609851837158,
+        "wall_s": 1.187
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 1 lands at 1157.0 and Plane 4 at 1181.0 (required gap: 68.0).",
+        "elapsed": 10.982101440429688,
+        "wall_s": 11.297
+      }
+    ],
+    [
+      1800.8600000000004,
+      {
+        "status": "ok",
+        "elapsed": 14.742091417312622,
+        "wall_s": 15.062
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.062
+      }
+    ],
+    [
+      46.28,
+      {
+        "status": "ok",
+        "elapsed": 10.657612085342407,
+        "wall_s": 11.031
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 11.055699110031128,
+        "wall_s": 11.422
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 2 lands at 1359.0 and Plane 4 at 1417.0 (required gap: 135.0).",
+        "elapsed": 12.598714351654053,
+        "wall_s": 12.937
+      }
+    ],
+    [
+      1981.3599999999997,
+      {
+        "status": "ok",
+        "elapsed": 12.432114839553833,
+        "wall_s": 12.796
+      }
+    ],
+    [
+      370.18999999999994,
+      {
+        "status": "ok",
+        "elapsed": 11.413476467132568,
+        "wall_s": 11.812
+      }
+    ],
+    [
+      69.66,
+      {
+        "status": "ok",
+        "elapsed": 12.037328958511353,
+        "wall_s": 12.485
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 14.02387285232544,
+        "wall_s": 14.484
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 4 lands at 1603.0 and Plane 6 at 1639.0 (required gap: 68.0).",
+        "elapsed": 13.688246726989746,
+        "wall_s": 14.094
+      }
+    ],
+    [
+      2631.2599999999998,
+      {
+        "status": "ok",
+        "elapsed": 13.809833765029907,
+        "wall_s": 14.234
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "timeout",
+        "elapsed": 16.610572814941406,
+        "instance_path": "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland12.txt::2",
+        "wall_s": 17.172
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.031
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 14.28966236114502,
+        "wall_s": 14.922
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.047
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.063
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.14
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.125
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "hard_timeout",
+        "wall_s": 20.078
+      }
+    ],
+    [
+      1480.0,
+      {
+        "status": "ok",
+        "elapsed": 1.2456278800964355,
+        "wall_s": 1.532
+      }
+    ],
+    [
+      210.0,
+      {
+        "status": "ok",
+        "elapsed": 1.6742961406707764,
+        "wall_s": 1.969
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 1.5056991577148438,
+        "wall_s": 1.781
+      }
+    ],
+    [
+      820.0,
+      {
+        "status": "ok",
+        "elapsed": 0.5223360061645508,
+        "wall_s": 0.828
+      }
+    ],
+    [
+      60.0,
+      {
+        "status": "ok",
+        "elapsed": 1.7210001945495605,
+        "wall_s": 2.047
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 1.7125663757324219,
+        "wall_s": 2.0
+      }
+    ],
+    [
+      2520.0,
+      {
+        "status": "ok",
+        "elapsed": 1.7069511413574219,
+        "wall_s": 2.0
+      }
+    ],
+    [
+      680.0,
+      {
+        "status": "ok",
+        "elapsed": 1.7032225131988525,
+        "wall_s": 1.984
+      }
+    ],
+    [
+      130.0,
+      {
+        "status": "ok",
+        "elapsed": 1.7123277187347412,
+        "wall_s": 2.032
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 1.7234978675842285,
+        "wall_s": 2.016
+      }
+    ],
+    [
+      5420.0,
+      {
+        "status": "ok",
+        "elapsed": 1.705923318862915,
+        "wall_s": 1.984
+      }
+    ]
+  ]
+}

@@ -1,0 +1,3 @@
+﻿slot,candidate,sha256,dev_cpi,dev_valid,dev_any_best,dev_only_best,dev_tie_adjusted_wins,dev_drop_delta,dev_lost_cases,test_cpi,test_valid,test_any_best,test_only_best,test_tie_adjusted_wins,test_drop_delta,test_lost_cases
+H01,A01,fae283bcc7e87d71700bd93afc794e5e7b56e905947f1e47a5e075495545fb8a,665.0,2,2,0,1.0,0.0,0,1220.0,1,1,0,0.5,0.0,0
+H02,A02,fb8391e1b04b7fd6b641cd75bec93d8a0f42b1bdc43be4ffb0151f8b960cdf68,665.0,2,2,0,1.0,0.0,0,1220.0,1,1,0,0.5,0.0,0

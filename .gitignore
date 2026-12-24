@@ -9,8 +9,7 @@ venv/
 # Secrets
 .env
 
-# LACE run outputs
-runs/
+# LACE run outputs (runs/ and results/ are tracked in this reproduction)
 _hf_tmp/
 
 # Large artifacts (data ships per-problem under problems/<slug>/instances)
@@ -21,3 +20,13 @@ _hf_tmp/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Reproduction records override local exclude rules
+!/results/phase0/
+!/results/level3/
+!/runs/**/*.npy
+
+# Local environment
+/.local-tools/
+.pytest_cache/
+/tmp/

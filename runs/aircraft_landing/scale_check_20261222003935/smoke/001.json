@@ -1,0 +1,11 @@
+{
+  "digest": "103ce4b5ac60c9f44d2e50a15d74f397d6fcb794b8fbfd1ccf0ebb5687f3348c",
+  "cost": 10000000000.0,
+  "info": {
+    "status": "infeasible",
+    "msg": "solve() raised: NameError: name 'schedule' is not defined",
+    "elapsed": 0.0,
+    "wall_s": 0.203
+  },
+  "call": 0
+}

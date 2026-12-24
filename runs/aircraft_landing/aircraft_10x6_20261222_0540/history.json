@@ -1,0 +1,224 @@
+[
+  {
+    "iteration": 1,
+    "elapsed_s": 617.5165755748749,
+    "cpi": 5848.594999999999,
+    "op_usage": {
+      "O1": 3,
+      "O2": 1,
+      "O3": 2,
+      "O4": 3,
+      "O5": 1
+    },
+    "op_success": {
+      "O1": 3,
+      "O2": 1,
+      "O3": 2,
+      "O4": 3,
+      "O5": 1
+    },
+    "repair_stats": {
+      "o6_calls": 1,
+      "o7_calls": 1
+    },
+    "discarded": 0,
+    "selected_indices_in_pool": [
+      0,
+      1,
+      2,
+      6,
+      7,
+      12,
+      14,
+      15,
+      16,
+      17
+    ],
+    "new_count_from_pool": 5
+  },
+  {
+    "iteration": 2,
+    "elapsed_s": 672.500640630722,
+    "cpi": 5703.665294117646,
+    "op_usage": {
+      "O1": 1,
+      "O2": 0,
+      "O3": 3,
+      "O4": 4,
+      "O5": 2
+    },
+    "op_success": {
+      "O1": 1,
+      "O2": 0,
+      "O3": 3,
+      "O4": 4,
+      "O5": 2
+    },
+    "repair_stats": {
+      "o6_calls": 5,
+      "o7_calls": 0
+    },
+    "discarded": 0,
+    "selected_indices_in_pool": [
+      0,
+      2,
+      4,
+      5,
+      6,
+      11,
+      12,
+      14,
+      15,
+      17
+    ],
+    "new_count_from_pool": 5
+  },
+  {
+    "iteration": 3,
+    "elapsed_s": 571.4952323436737,
+    "cpi": 4997.761764705881,
+    "op_usage": {
+      "O1": 1,
+      "O2": 1,
+      "O3": 4,
+      "O4": 2,
+      "O5": 2
+    },
+    "op_success": {
+      "O1": 1,
+      "O2": 1,
+      "O3": 4,
+      "O4": 2,
+      "O5": 2
+    },
+    "repair_stats": {
+      "o6_calls": 0,
+      "o7_calls": 0
+    },
+    "discarded": 0,
+    "selected_indices_in_pool": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      7,
+      12,
+      13,
+      14,
+      15
+    ],
+    "new_count_from_pool": 4
+  },
+  {
+    "iteration": 4,
+    "elapsed_s": 655.223664522171,
+    "cpi": 4939.248235294117,
+    "op_usage": {
+      "O1": 2,
+      "O2": 2,
+      "O3": 2,
+      "O4": 1,
+      "O5": 3
+    },
+    "op_success": {
+      "O1": 2,
+      "O2": 2,
+      "O3": 2,
+      "O4": 1,
+      "O5": 3
+    },
+    "repair_stats": {
+      "o6_calls": 1,
+      "o7_calls": 1
+    },
+    "discarded": 0,
+    "selected_indices_in_pool": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      10,
+      14,
+      18
+    ],
+    "new_count_from_pool": 3
+  },
+  {
+    "iteration": 5,
+    "elapsed_s": 678.6619787216187,
+    "cpi": 4939.248235294117,
+    "op_usage": {
+      "O1": 2,
+      "O2": 1,
+      "O3": 1,
+      "O4": 4,
+      "O5": 2
+    },
+    "op_success": {
+      "O1": 2,
+      "O2": 1,
+      "O3": 1,
+      "O4": 4,
+      "O5": 2
+    },
+    "repair_stats": {
+      "o6_calls": 1,
+      "o7_calls": 0
+    },
+    "discarded": 0,
+    "selected_indices_in_pool": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      16
+    ],
+    "new_count_from_pool": 1
+  },
+  {
+    "iteration": 6,
+    "elapsed_s": 602.3999118804932,
+    "cpi": 4939.098235294116,
+    "op_usage": {
+      "O1": 3,
+      "O2": 1,
+      "O3": 3,
+      "O4": 3,
+      "O5": 0
+    },
+    "op_success": {
+      "O1": 3,
+      "O2": 1,
+      "O3": 3,
+      "O4": 3,
+      "O5": 0
+    },
+    "repair_stats": {
+      "o6_calls": 0,
+      "o7_calls": 1
+    },
+    "discarded": 0,
+    "selected_indices_in_pool": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      12
+    ],
+    "new_count_from_pool": 1
+  }
+]

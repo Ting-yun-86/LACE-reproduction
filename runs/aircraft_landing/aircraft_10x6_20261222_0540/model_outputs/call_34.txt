@@ -1,0 +1,391 @@
+```python
+import time
+import math
+import random
+
+
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    start = time.time()
+    time_limit_s = max(0.0, float(time_limit_s))
+    deadline = start + time_limit_s * 0.985
+
+    n = int(instance["num_planes"])
+    r = int(instance["num_runways"])
+    planes = instance["planes"]
+    sep = instance["separation"]
+    rng = random.Random(0xC0FFEE ^ (n << 8) ^ r)
+
+    validate_schedule = tools.get("validate_schedule")
+    penalty_of_schedule = tools.get("penalty_of_schedule")
+    greedy_target_time_construct = tools.get("greedy_target_time_construct")
+    construct_by_appearance_order = tools.get("construct_by_appearance_order")
+    ilp_aircraft_landing = tools.get("ilp_aircraft_landing")
+
+    def time_left():
+        return deadline - time.time()
+
+    def p(i):
+        return planes[i - 1]
+
+    def earliest(i):
+        return float(p(i)["earliest"])
+
+    def target(i):
+        return float(p(i)["target"])
+
+    def latest(i):
+        return float(p(i)["latest"])
+
+    def pe(i):
+        return float(p(i)["penalty_early"])
+
+    def pl(i):
+        return float(p(i)["penalty_late"])
+
+    def sep_ij(i, j):
+        return float(sep[i - 1][j - 1])
+
+    def plane_penalty(i, t):
+        tg = target(i)
+        if t < tg:
+            return (tg - t) * pe(i)
+        if t > tg:
+            return (t - tg) * pl(i)
+        return 0.0
+
+    def schedule_cost(schedule):
+        if schedule is None:
+            return math.inf
+        if penalty_of_schedule is not None:
+            try:
+                return float(penalty_of_schedule(schedule))
+            except Exception:
+                pass
+        s = 0.0
+        for i in range(1, n + 1):
+            s += plane_penalty(i, float(schedule[i]["landing_time"]))
+        return s
+
+    def validate(schedule):
+        if validate_schedule is not None:
+            try:
+                return validate_schedule(schedule)
+            except Exception as e:
+                return False, str(e)
+        if not isinstance(schedule, dict) or len(schedule) != n:
+            return False, "bad schedule"
+        for i in range(1, n + 1):
+            if i not in schedule:
+                return False, f"missing {i}"
+            e = schedule[i]
+            if not isinstance(e, dict) or "landing_time" not in e or "runway" not in e:
+                return False, f"bad entry {i}"
+            rw = e["runway"]
+            if not isinstance(rw, int) or rw < 1 or rw > r:
+                return False, f"bad runway {i}"
+            t = float(e["landing_time"])
+            if t < earliest(i) - 1e-9 or t > latest(i) + 1e-9:
+                return False, f"window violation {i}"
+        for i in range(1, n + 1):
+            ti = float(schedule[i]["landing_time"])
+            ri = int(schedule[i]["runway"])
+            for j in range(i + 1, n + 1):
+                if int(schedule[j]["runway"]) != ri:
+                    continue
+                tj = float(schedule[j]["landing_time"])
+                if ti <= tj:
+                    if tj - ti + 1e-9 < sep_ij(i, j):
+                        return False, f"sep violation {i},{j}"
+                else:
+                    if ti - tj + 1e-9 < sep_ij(j, i):
+                        return False, f"sep violation {j},{i}"
+        return True, None
+
+    def runway_order_key(pid, mode):
+        lo, tg, hi = earliest(pid), target(pid), latest(pid)
+        width = hi - lo
+        if mode == 0:
+            return (tg, width, hi, pid)
+        if mode == 1:
+            return (lo, tg, width, pid)
+        if mode == 2:
+            return (width, tg, lo, pid)
+        if mode == 3:
+            return (hi, width, tg, pid)
+        return (tg + 0.07 * width * rng.uniform(-1.0, 1.0), width, pid)
+
+    def pack_runway(planes_on_runway, mode=0):
+        seq = sorted(planes_on_runway, key=lambda pid: runway_order_key(pid, mode))
+        times = {}
+        prev = None
+        prev_t = None
+        for pid in seq:
+            lo, tg, hi = earliest(pid), target(pid), latest(pid)
+            if prev is None:
+                t = max(lo, min(tg, hi))
+            else:
+                t = max(lo, prev_t + sep_ij(prev, pid))
+                if t < tg:
+                    t = max(t, lo)
+            if t > hi + 1e-9:
+                return None
+            times[pid] = float(t)
+            prev, prev_t = pid, t
+        return times
+
+    def build_schedule(assign, mode=0):
+        runway_planes = {rw: [] for rw in range(1, r + 1)}
+        for pid, rw in assign.items():
+            runway_planes[rw].append(pid)
+        sched = {}
+        for rw in range(1, r + 1):
+            times = pack_runway(runway_planes[rw], mode=mode)
+            if times is None:
+                return None
+            for pid, t in times.items():
+                sched[pid] = {"landing_time": float(t), "runway": int(rw)}
+        if len(sched) != n:
+            return None
+        ok, _ = validate(sched)
+        return sched if ok else None
+
+    def balanced_initial_assignment():
+        ids = list(range(1, n + 1))
+        ids.sort(key=lambda i: (target(i), latest(i), earliest(i), i))
+        assign = {}
+        loads = [0] * (r + 1)
+        for idx, pid in enumerate(ids):
+            rw = 1 + (idx % r)
+            assign[pid] = rw
+            loads[rw] += 1
+
+        tight = sorted(ids, key=lambda i: (latest(i) - earliest(i), target(i), i))
+        for pid in tight[: min(n, max(1, r))]:
+            assign[pid] = 1 + (pid % r)
+        return assign
+
+    def candidate_orders():
+        ids = list(range(1, n + 1))
+        return [
+            sorted(ids, key=lambda i: (target(i), latest(i) - earliest(i), i)),
+            sorted(ids, key=lambda i: (latest(i) - earliest(i), target(i), i)),
+            sorted(ids, key=lambda i: (earliest(i), target(i), i)),
+        ]
+
+    def randomised_assignment_from_order(order):
+        assign = {}
+        load = [0] * (r + 1)
+        for pid in order:
+            cand = list(range(1, r + 1))
+            cand.sort(key=lambda rw: (load[rw], rng.random(), rw))
+            assign[pid] = cand[0]
+            load[cand[0]] += 1
+        return assign
+
+    def modify_assign(assign, schedule, temperature):
+        ids = list(range(1, n + 1))
+        pid = rng.choice(ids)
+        current_r = assign[pid]
+
+        if rng.random() < 0.67:
+            if r <= 1:
+                return dict(assign), ("noop",)
+            options = list(range(1, r + 1))
+            options.remove(current_r)
+            rng.shuffle(options)
+            options.sort(key=lambda rw: (sum(1 for x in assign.values() if x == rw), rng.random()))
+            new_r = options[0]
+            new_assign = dict(assign)
+            new_assign[pid] = new_r
+            return new_assign, ("move", pid, current_r, new_r)
+        else:
+            if r <= 1:
+                return dict(assign), ("noop",)
+            other = None
+            for _ in range(8):
+                q = rng.choice(ids)
+                if assign[q] != current_r:
+                    other = q
+                    break
+            if other is None:
+                return dict(assign), ("noop",)
+            new_assign = dict(assign)
+            new_assign[pid], new_assign[other] = assign[other], assign[pid]
+            return new_assign, ("swap", pid, other)
+
+    def anneal(seed_assign, seed_mode=0):
+        cur_assign = dict(seed_assign)
+        cur_sched = build_schedule(cur_assign, mode=seed_mode)
+        if cur_sched is None:
+            return None, math.inf
+        cur_cost = schedule_cost(cur_sched)
+        best_assign = dict(cur_assign)
+        best_sched = cur_sched
+        best_cost = cur_cost
+        best_mode = seed_mode
+
+        T0 = max(1.0, cur_cost * 0.08 + 5.0)
+        T = T0
+        alpha = 0.995 if n <= 40 else 0.998
+        steps = 0
+
+        while time_left() > 0.03:
+            steps += 1
+            if steps > (4000 if n <= 30 else 2200 if n <= 60 else 1200):
+                break
+
+            proposal, _ = modify_assign(cur_assign, cur_sched, T)
+            cand_sched = None
+            cand_cost = math.inf
+            modes = [seed_mode, 1, 2, 0] if seed_mode != 0 else [0, 1, 2, 3]
+            rng.shuffle(modes)
+            for mode in modes[:3]:
+                if time_left() <= 0.02:
+                    break
+                s = build_schedule(proposal, mode=mode)
+                if s is None:
+                    continue
+                c = schedule_cost(s)
+                if c < cand_cost:
+                    cand_cost = c
+                    cand_sched = s
+                    best_mode = mode
+
+            if cand_sched is None:
+                T *= alpha
+                continue
+
+            delta = cand_cost - cur_cost
+            accept = False
+            if delta <= 0:
+                accept = True
+            else:
+                prob = math.exp(-delta / max(1e-9, T))
+                if rng.random() < prob:
+                    accept = True
+
+            if accept:
+                cur_assign = proposal
+                cur_sched = cand_sched
+                cur_cost = cand_cost
+                if cur_cost + 1e-12 < best_cost:
+                    best_cost = cur_cost
+                    best_assign = dict(cur_assign)
+                    best_sched = cand_sched
+                    best_mode = best_mode
+
+            if steps % (250 if n <= 40 else 180) == 0 and time_left() > 0.05:
+                shake = dict(best_assign)
+                ids = list(range(1, n + 1))
+                rng.shuffle(ids)
+                for pid in ids[: max(1, n // 12)]:
+                    shake[pid] = 1 + rng.randrange(r)
+                s = build_schedule(shake, mode=best_mode)
+                if s is not None:
+                    c = schedule_cost(s)
+                    if c < best_cost:
+                        best_cost = c
+                        best_sched = s
+                        best_assign = shake
+
+            T *= alpha
+            if T < 1e-6:
+                T = T0 * 0.25
+
+        return best_sched, best_cost
+
+    best_schedule = None
+    best_cost = math.inf
+
+    seed_candidates = []
+    if greedy_target_time_construct is not None and time_left() > 0.05:
+        try:
+            c = greedy_target_time_construct()
+            if isinstance(c, dict):
+                ok, _ = validate(c)
+                if ok:
+                    seed_candidates.append((c, schedule_cost(c)))
+        except Exception:
+            pass
+    if construct_by_appearance_order is not None and time_left() > 0.05:
+        try:
+            c = construct_by_appearance_order()
+            if isinstance(c, dict):
+                ok, _ = validate(c)
+                if ok:
+                    seed_candidates.append((c, schedule_cost(c)))
+        except Exception:
+            pass
+
+    starts = []
+    starts.append((balanced_initial_assignment(), 0))
+    for order in candidate_orders():
+        starts.append((randomised_assignment_from_order(order), 1))
+
+    ids = list(range(1, n + 1))
+    for _ in range(2 if n <= 40 else 3):
+        if time_left() <= 0.03:
+            break
+        order = ids[:]
+        rng.shuffle(order)
+        starts.append((randomised_assignment_from_order(order), rng.randrange(4)))
+
+    for s, c in seed_candidates:
+        if c < best_cost:
+            best_cost = c
+            best_schedule = s
+
+    for assign, mode in starts:
+        if time_left() <= 0.05:
+            break
+        sched, cost = anneal(assign, seed_mode=mode)
+        if sched is not None and cost < best_cost:
+            best_cost = cost
+            best_schedule = sched
+
+    if best_schedule is None and ilp_aircraft_landing is not None and time_left() > 0.1:
+        try:
+            cand = ilp_aircraft_landing(time_limit_s=min(1.5, max(0.05, time_left() * 0.6)))
+            if cand is not None:
+                ok, _ = validate(cand)
+                if ok:
+                    best_schedule = cand
+                    best_cost = schedule_cost(cand)
+        except Exception:
+            pass
+
+    if best_schedule is None:
+        order = sorted(range(1, n + 1), key=lambda i: (target(i), latest(i), earliest(i), i))
+        assign = randomised_assignment_from_order(order)
+        cand = build_schedule(assign, mode=0)
+        if cand is not None:
+            best_schedule = cand
+            best_cost = schedule_cost(cand)
+
+    if best_schedule is None:
+        schedule = {}
+        for i in range(1, n + 1):
+            lo, tg, hi = earliest(i), target(i), latest(i)
+            schedule[i] = {"landing_time": float(max(lo, min(tg, hi))), "runway": 1 + ((i - 1) % max(1, r))}
+        best_schedule = schedule
+
+    ok, _ = validate(best_schedule)
+    if not ok and time_left() > 0.03:
+        for mode in (0, 1, 2, 3):
+            if time_left() <= 0.02:
+                break
+            assign = balanced_initial_assignment()
+            ids = list(range(1, n + 1))
+            rng.shuffle(ids)
+            for pid in ids:
+                if rng.random() < 0.25:
+                    assign[pid] = 1 + rng.randrange(r)
+            cand = build_schedule(assign, mode=mode)
+            if cand is not None:
+                ok, _ = validate(cand)
+                if ok:
+                    best_schedule = cand
+                    break
+
+    return {"schedule": best_schedule}
+```

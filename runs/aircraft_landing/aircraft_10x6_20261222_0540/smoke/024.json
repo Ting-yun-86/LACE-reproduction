@@ -1,0 +1,10 @@
+{
+  "digest": "fe6134f1bbc8398c7f26559ebec06550dd7cf7cc4d136e517f38e61a3f261e48",
+  "cost": 1210.0,
+  "info": {
+    "status": "ok",
+    "elapsed": 0.0014996528625488281,
+    "wall_s": 0.203
+  },
+  "call": 23
+}

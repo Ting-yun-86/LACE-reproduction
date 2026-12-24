@@ -1,0 +1,12 @@
+{
+  "mock": true,
+  "seed": 42,
+  "portfolio": 2,
+  "iterations": 1,
+  "budget": 2,
+  "engine": "fixture",
+  "workers": 3,
+  "cap": 140,
+  "repository": "d772b74690075f641be8077e69748ec482e9febf",
+  "manifest_hash": "64cc41542ad0a0a97eb172cb0d48913a4e1788b2f3dc48ec765ddcf24f24477f"
+}

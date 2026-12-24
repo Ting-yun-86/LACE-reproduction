@@ -1,0 +1,82 @@
+{
+  "total_seconds": 10,
+  "members": {
+    "dev_1": [
+      8
+    ],
+    "test_1": [
+      6
+    ],
+    "dev_2": [
+      3,
+      8
+    ],
+    "dev_4": [
+      5,
+      7,
+      8,
+      9
+    ],
+    "test_4": [
+      1,
+      2,
+      3,
+      6
+    ],
+    "dev_5": [
+      1,
+      5,
+      7,
+      8,
+      9
+    ],
+    "full_10": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "seed": 42,
+  "extra_seeds": [
+    43,
+    44
+  ],
+  "hashes": [
+    "a6a22ee4e2a3f6d10b2821f34ceb50e95db80d2beb2de38645366531c0d21002",
+    "3b4fd33fc7dddb55b582dd3f57c735a18ffe78ea79ac352de76695d5a478da63",
+    "9945e5e04097c25854ba4ac0ab6cb1edf8349abdc9e76ce2973982a178179bd7",
+    "e478b6ad6c7e8194d8c85d811755392031e99119683f94ab4fdc910f2eb73ab5",
+    "476147d447460321da3b4eb898611bda7d45f155ff77ed5d76d693ff58ad04b1",
+    "a9417d4982dbac8d2cd1af9e4b74d3524ebaf6db571db0dc2219cdd4beb84122",
+    "2354313a835ec48f0622c44b0ca4d6a3ac005e92b7c0b572798b910f2057cb60",
+    "59ffaa76e6c2f6fee0b8231ec0ae9fdd61ef6aeca7b5a3e8a6f7991b6161adb0",
+    "ddd1cb967cbcfcc607db7eda5fbd108907bb66392dad384092a162b27d25890c",
+    "15b0a9105f981b658385bc9801f9a609fca7e18c5a7da981b908949f6db5f389"
+  ],
+  "paths": [
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland5.txt::1",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland5.txt::2",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland5.txt::3",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland6.txt::0",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland6.txt::1",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland6.txt::2",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland7.txt::0",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland7.txt::1",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland8.txt::0",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland8.txt::1",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland8.txt::2",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland9.txt::0",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland9.txt::1",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland9.txt::2",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland9.txt::3"
+  ],
+  "pythonhashseed": 42,
+  "workers": 7
+}

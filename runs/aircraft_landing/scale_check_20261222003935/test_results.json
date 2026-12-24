@@ -1,0 +1,29 @@
+{
+  "F_test": [
+    [
+      1220.0,
+      1220.0
+    ]
+  ],
+  "infos": [
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.0,
+        "wall_s": 0.203
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.0,
+        "wall_s": 0.203
+      }
+    ]
+  ],
+  "cpi_test": 1220.0,
+  "per_instance_best": [
+    1220.0
+  ],
+  "instance_paths": [
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland5.txt::1"
+  ]
+}

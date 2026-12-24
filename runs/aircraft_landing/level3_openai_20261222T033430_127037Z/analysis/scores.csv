@@ -1,0 +1,11 @@
+﻿split,stage,case,H1,H2,H3,best_penalty,feasible
+dev,initial,airland1.txt::0,1210.0,4390.0,1210.0,1210.0,True
+dev,initial,airland1.txt::1,120.0,1950.0,120.0,120.0,True
+dev,initial,airland1.txt::2,0.0,1740.0,0.0,0.0,True
+dev,final,airland1.txt::0,1210.0,1210.0,700.0,700.0,True
+dev,final,airland1.txt::1,120.0,120.0,90.0,90.0,True
+dev,final,airland1.txt::2,0.0,0.0,0.0,0.0,True
+test,initial_posthoc,airland2.txt::0,2030.0,10700.0,2030.0,2030.0,True
+test,initial_posthoc,airland2.txt::1,210.0,4790.0,210.0,210.0,True
+test,final,airland2.txt::0,2030.0,2030.0,1480.0,1480.0,True
+test,final,airland2.txt::1,210.0,210.0,210.0,210.0,True

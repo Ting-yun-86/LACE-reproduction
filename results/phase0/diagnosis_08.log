@@ -1,0 +1,10 @@
+{'file': 'airland6.txt', 'case_idx': '1', 'seed': 89, 'budget_s': '10.0', 'feasible': True, 'new_penalty': 584.0, 'elapsed_s': 9.000381469726562, 'error': None, 'original_portfolio_best': 554.0, 'improved': False}
+{'file': 'airland7.txt', 'case_idx': '0', 'seed': 109, 'budget_s': '10.0', 'feasible': True, 'new_penalty': 3974.0, 'elapsed_s': 9.000396728515625, 'error': None, 'original_portfolio_best': 3974.0, 'improved': False}
+{'file': 'airland7.txt', 'case_idx': '1', 'seed': 119, 'budget_s': '10.0', 'feasible': True, 'new_penalty': 0.0, 'elapsed_s': 9.000394344329834, 'error': None, 'original_portfolio_best': 0.0, 'improved': False}
+{'file': 'airland8.txt', 'case_idx': '0', 'seed': 129, 'budget_s': '10.0', 'feasible': True, 'new_penalty': 4110.0, 'elapsed_s': 9.000902891159058, 'error': None, 'original_portfolio_best': 3780.0, 'improved': False}
+{'file': 'airland8.txt', 'case_idx': '1', 'seed': 139, 'budget_s': '10.0', 'feasible': True, 'new_penalty': 260.0, 'elapsed_s': 9.000414371490479, 'error': None, 'original_portfolio_best': 160.0, 'improved': False}
+{'file': 'airland8.txt', 'case_idx': '2', 'seed': 149, 'budget_s': '10.0', 'feasible': True, 'new_penalty': 0.0, 'elapsed_s': 9.000162839889526, 'error': None, 'original_portfolio_best': 0.0, 'improved': False}
+{'file': 'airland9.txt', 'case_idx': '0', 'seed': 159, 'budget_s': '10.0', 'feasible': True, 'new_penalty': 14265.890000000003, 'elapsed_s': 9.00216007232666, 'error': None, 'original_portfolio_best': 12765.51, 'improved': False}
+{'file': 'airland9.txt', 'case_idx': '1', 'seed': 169, 'budget_s': '10.0', 'feasible': True, 'new_penalty': 596.15, 'elapsed_s': 9.002458333969116, 'error': None, 'original_portfolio_best': 514.41, 'improved': False}
+{'file': 'airland9.txt', 'case_idx': '2', 'seed': 179, 'budget_s': '10.0', 'feasible': True, 'new_penalty': 88.72, 'elapsed_s': 9.00016474723816, 'error': None, 'original_portfolio_best': 88.72, 'improved': False}
+{'file': 'airland9.txt', 'case_idx': '3', 'seed': 189, 'budget_s': '10.0', 'feasible': True, 'new_penalty': 0.0, 'elapsed_s': 9.002156257629395, 'error': None, 'original_portfolio_best': 0.0, 'improved': False}

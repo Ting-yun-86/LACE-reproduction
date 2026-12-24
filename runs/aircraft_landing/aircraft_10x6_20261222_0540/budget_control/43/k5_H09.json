@@ -1,0 +1,126 @@
+{
+  "key": "a51d29c00e2fc804e1db25d61ec5039ea3a7335407db0d10d8d9137964432d19",
+  "rows": [
+    [
+      720.0,
+      {
+        "status": "ok",
+        "elapsed": 0.6659975051879883,
+        "wall_s": 0.953
+      }
+    ],
+    [
+      240.0,
+      {
+        "status": "ok",
+        "elapsed": 0.4293849468231201,
+        "wall_s": 0.719
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 0.2860996723175049,
+        "wall_s": 0.563
+      }
+    ],
+    [
+      24442.0,
+      {
+        "status": "ok",
+        "elapsed": 0.04044938087463379,
+        "wall_s": 0.312
+      }
+    ],
+    [
+      589.0,
+      {
+        "status": "ok",
+        "elapsed": 0.23238420486450195,
+        "wall_s": 0.5
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 0.11372208595275879,
+        "wall_s": 0.391
+      }
+    ],
+    [
+      2136.0,
+      {
+        "status": "ok",
+        "elapsed": 0.12576031684875488,
+        "wall_s": 0.406
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 0.1609513759613037,
+        "wall_s": 0.437
+      }
+    ],
+    [
+      10000000000.0,
+      {
+        "status": "infeasible",
+        "msg": "eval_func raised: ValueError: Separation violation on runway 1: Plane 6 lands at 95.0 and Plane 4 at 103.0 (required gap: 15.0).",
+        "elapsed": 2.0292234420776367,
+        "wall_s": 2.297
+      }
+    ],
+    [
+      180.0,
+      {
+        "status": "ok",
+        "elapsed": 2.2252471446990967,
+        "wall_s": 2.485
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 2.039130926132202,
+        "wall_s": 2.328
+      }
+    ],
+    [
+      11113.09,
+      {
+        "status": "ok",
+        "elapsed": 1.9575958251953125,
+        "wall_s": 2.234
+      }
+    ],
+    [
+      701.97,
+      {
+        "status": "ok",
+        "elapsed": 1.9421868324279785,
+        "wall_s": 2.203
+      }
+    ],
+    [
+      89.08000000000001,
+      {
+        "status": "ok",
+        "elapsed": 2.5212786197662354,
+        "wall_s": 2.781
+      }
+    ],
+    [
+      0.0,
+      {
+        "status": "ok",
+        "elapsed": 2.2722184658050537,
+        "wall_s": 2.547
+      }
+    ]
+  ]
+}

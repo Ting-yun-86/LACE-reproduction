@@ -1,0 +1,68 @@
+{
+  "development_paths": [
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland1.txt",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland1.txt::1",
+    "D:\\Users\\User\\Desktop\\Primary\\LACE\\problems\\aircraft_landing\\instances\\airland1.txt::2"
+  ],
+  "F_initial": [
+    [
+      1210.0,
+      4390.0,
+      1210.0
+    ],
+    [
+      120.0,
+      1950.0,
+      120.0
+    ],
+    [
+      0.0,
+      1740.0,
+      0.0
+    ]
+  ],
+  "infos": [
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.002498149871826172
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.002004384994506836
+      },
+      {
+        "status": "ok",
+        "elapsed": 5.832066297531128
+      }
+    ],
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.0024988651275634766
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.0050122737884521484
+      },
+      {
+        "status": "ok",
+        "elapsed": 5.831050157546997
+      }
+    ],
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.0020003318786621094
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.005499124526977539
+      },
+      {
+        "status": "ok",
+        "elapsed": 5.831898212432861
+      }
+    ]
+  ]
+}

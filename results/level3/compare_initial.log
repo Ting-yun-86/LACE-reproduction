@@ -1,0 +1,6 @@
+Matched calls: {'initial_01.py': ['call_02'], 'initial_02.py': ['call_03'], 'initial_03.py': ['call_04'], 'final_01.py': ['call_02'], 'final_02.py': ['call_04'], 'final_03.py': ['call_06']}
+Local post-hoc test of initial portfolio. No model requests.
+dev initial [[1210.0, 4390.0, 1210.0], [120.0, 1950.0, 120.0], [0.0, 1740.0, 0.0]] CPI 443.3333333333333
+dev final [[1210.0, 1210.0, 700.0], [120.0, 120.0, 90.0], [0.0, 0.0, 0.0]] CPI 263.3333333333333
+test initial_posthoc [[2030.0, 10700.0, 2030.0], [210.0, 4790.0, 210.0]] CPI 1120.0
+test final [[2030.0, 2030.0, 1480.0], [210.0, 210.0, 210.0]] CPI 845.0

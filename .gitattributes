@@ -1,0 +1,4 @@
+# Keep recorded evidence byte-for-byte (checksums depend on it)
+/runs/** -text
+/results/** -text
+/reproduction/** -text

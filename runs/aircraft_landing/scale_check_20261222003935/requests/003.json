@@ -1,0 +1,6 @@
+{
+  "digest": "188bfb1e9beec3f569719a78f23248fccf50bd5642795a2b769db5c424be282d",
+  "task": "# Task — Weighted Mutation (O1)",
+  "response": "# fixture 3\ndef solve(instance, tools, time_limit_s):\n    return {'schedule': tools['greedy_target_time_construct']()}\n",
+  "next_effort": "low"
+}

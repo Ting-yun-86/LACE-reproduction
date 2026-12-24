@@ -1,0 +1,7 @@
+﻿iteration,group,file,index,planes,runways,H01,H02,best,winners
+0,dev,airland1.txt,0,10,1,1210.0,1210.0,1210.0,H01 H02
+0,dev,airland1.txt,1,10,2,120.0,120.0,120.0,H01 H02
+0,test,airland5.txt,1,20,2,1220.0,1220.0,1220.0,H01 H02
+1,dev,airland1.txt,0,10,1,1210.0,1210.0,1210.0,H01 H02
+1,dev,airland1.txt,1,10,2,120.0,120.0,120.0,H01 H02
+1,test,airland5.txt,1,20,2,1220.0,1220.0,1220.0,H01 H02

@@ -1,0 +1,11 @@
+{
+  "digest": "0ede726e5c311a4b181276f2901004d4eeca87bc26a18fd32f370a56383987b8",
+  "cost": 10000000000.0,
+  "info": {
+    "status": "infeasible",
+    "msg": "eval_func raised: ValueError: Schedule must be a dict with exactly 10 entries.",
+    "elapsed": 0.0015006065368652344,
+    "wall_s": 0.219
+  },
+  "call": 4
+}

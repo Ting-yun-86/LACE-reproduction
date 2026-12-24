@@ -1,0 +1,4 @@
+﻿size,members,dev_cpi,test_cpi,dev_valid,test_valid
+1,H01,665.0,1220.0,2,1
+1,H02,665.0,1220.0,2,1
+2,H01 H02,665.0,1220.0,2,1

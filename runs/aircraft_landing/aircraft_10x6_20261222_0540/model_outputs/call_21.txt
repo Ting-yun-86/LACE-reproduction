@@ -1,0 +1,259 @@
+import time
+import math
+import random
+
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    start = time.time()
+    eps = 1e-12
+
+    num_planes = int(instance["num_planes"])
+    num_runways = int(instance["num_runways"])
+    planes = instance["planes"]
+
+    # ---------- helpers ----------
+    def remaining():
+        return time_limit_s - (time.time() - start)
+
+    def plane_info(i):
+        p = planes[i - 1]
+        appearance = p.get("appearance", p.get("earliest", 0.0))
+        return (
+            float(appearance),
+            float(p["earliest"]),
+            float(p["target"]),
+            float(p["latest"]),
+            float(p["penalty_early"]),
+            float(p["penalty_late"]),
+        )
+
+    def penalty(i, t):
+        _, _, target, _, pe, pl = plane_info(i)
+        if t < target:
+            return (target - t) * pe
+        if t > target:
+            return (t - target) * pl
+        return 0.0
+
+    def pack_order(order):
+        """Given a runway order, compute landing times by forward tight packing."""
+        times = {}
+        prev = None
+        for idx, plane_id in enumerate(order):
+            _, earliest, target, latest, _, _ = plane_info(plane_id)
+            if idx == 0:
+                t = min(max(target, earliest), latest)
+            else:
+                req = tools["separation"](prev, plane_id) if "separation" in tools else instance["separation"][prev - 1][plane_id - 1]
+                t = max(earliest, times[prev] + req)
+                if t < target:
+                    t = max(t, earliest)
+            if t > latest + eps:
+                return None
+            if t < earliest - eps or t > latest + eps:
+                return None
+            times[plane_id] = t
+            prev = plane_id
+        return times
+
+    def build_schedule(runway_orders):
+        schedule = {}
+        for r, order in runway_orders.items():
+            times = pack_order(order)
+            if times is None:
+                return None
+            for pid in order:
+                schedule[pid] = {"landing_time": times[pid], "runway": r}
+        if len(schedule) != num_planes:
+            return None
+        return schedule
+
+    def schedule_cost(schedule):
+        if schedule is None:
+            return math.inf
+        if "objective" in tools:
+            try:
+                return float(tools["objective"](schedule))
+            except Exception:
+                pass
+        total = 0.0
+        for i in range(1, num_planes + 1):
+            total += penalty(i, float(schedule[i]["landing_time"]))
+        return total
+
+    def validate(schedule):
+        if "validate_schedule" in tools:
+            ok, _ = tools["validate_schedule"](schedule)
+            return ok
+        if "is_feasible" in tools:
+            ok, _ = tools["is_feasible"]({"schedule": schedule})
+            return ok
+        return True
+
+    def try_greedy_construct(ordering):
+        runway_orders = {r: [] for r in range(1, num_runways + 1)}
+
+        for pid in ordering:
+            best = None
+            best_r = None
+            for r in range(1, num_runways + 1):
+                cand_orders = {rr: list(runway_orders[rr]) for rr in runway_orders}
+                cand_orders[r].append(pid)
+                cand_schedule = build_schedule(cand_orders)
+                if cand_schedule is None:
+                    continue
+                c = schedule_cost(cand_schedule)
+                if (best is None) or (c < best - 1e-12):
+                    best = c
+                    best_r = r
+            if best_r is None:
+                choices = []
+                for r in range(1, num_runways + 1):
+                    cand_orders = {rr: list(runway_orders[rr]) for rr in runway_orders}
+                    cand_orders[r].append(pid)
+                    cand_schedule = build_schedule(cand_orders)
+                    if cand_schedule is not None:
+                        choices.append((schedule_cost(cand_schedule), r, cand_orders))
+                if not choices:
+                    return None
+                choices.sort(key=lambda x: x[0])
+                best_r = choices[0][1]
+            runway_orders[best_r].append(pid)
+
+        return build_schedule(runway_orders)
+
+    # ---------- initial solutions ----------
+    # Local modification: use a more "critical-first" ordering as the primary greedy driver.
+    # Planes with tighter windows and higher penalty rates are scheduled earlier, which often
+    # prevents late infeasibility and reduces regret on hard instances.
+    critical_order = sorted(
+        range(1, num_planes + 1),
+        key=lambda i: (
+            (plane_info(i)[3] - plane_info(i)[1]),  # tighter window first
+            -(plane_info(i)[4] + plane_info(i)[5]),  # higher penalties first
+            plane_info(i)[2],                        # then target time
+            plane_info(i)[0],                        # then appearance/earliest-ish
+            i,
+        ),
+    )
+    target_order = sorted(range(1, num_planes + 1), key=lambda i: (plane_info(i)[2], plane_info(i)[1], i))
+    appearance_order = sorted(range(1, num_planes + 1), key=lambda i: (plane_info(i)[0], plane_info(i)[2], i))
+    latest_order = sorted(range(1, num_planes + 1), key=lambda i: (plane_info(i)[3], plane_info(i)[2], i))
+
+    candidates = []
+
+    for key in ("greedy_target_time_construct", "construct_by_appearance_order"):
+        if key in tools and remaining() > 0.1:
+            try:
+                sch = tools[key]()
+                if isinstance(sch, dict) and validate(sch):
+                    candidates.append(sch)
+            except Exception:
+                pass
+
+    for order in (critical_order, target_order, appearance_order, latest_order):
+        if remaining() <= 0:
+            break
+        sch = try_greedy_construct(order)
+        if sch is not None and validate(sch):
+            candidates.append(sch)
+
+    best = None
+    best_cost = math.inf
+    for sch in candidates:
+        c = schedule_cost(sch)
+        if c < best_cost:
+            best_cost = c
+            best = sch
+
+    if best is None:
+        runway_orders = {r: [] for r in range(1, num_runways + 1)}
+        for idx, pid in enumerate(target_order):
+            runway_orders[1 + (idx % num_runways)].append(pid)
+        sch = build_schedule(runway_orders)
+        if sch is not None and validate(sch):
+            best = sch
+            best_cost = schedule_cost(sch)
+
+    if best is None and "ilp_aircraft_landing" in tools and remaining() > 0.5:
+        try:
+            sch = tools["ilp_aircraft_landing"](time_limit_s=min(remaining(), max(0.5, time_limit_s)))
+            if sch is not None and validate(sch):
+                best = sch
+                best_cost = schedule_cost(sch)
+        except Exception:
+            pass
+
+    if best is None:
+        runway_orders = {r: [] for r in range(1, num_runways + 1)}
+        for pid in target_order:
+            placed = False
+            for r in range(1, num_runways + 1):
+                cand = {rr: list(runway_orders[rr]) for rr in runway_orders}
+                cand[r].append(pid)
+                sch = build_schedule(cand)
+                if sch is not None:
+                    runway_orders = cand
+                    placed = True
+                    break
+            if not placed:
+                r = min(range(1, num_runways + 1), key=lambda rr: len(runway_orders[rr]))
+                runway_orders[r].append(pid)
+        sch = build_schedule(runway_orders)
+        if sch is not None and validate(sch):
+            best = sch
+            best_cost = schedule_cost(sch)
+
+    if best is None:
+        best = {}
+        for pid in range(1, num_planes + 1):
+            _, earliest, target, latest, _, _ = plane_info(pid)
+            t = min(max(target, earliest), latest)
+            best[pid] = {"landing_time": t, "runway": 1}
+
+    if remaining() > 0.2:
+        try:
+            if "apply_swap_landings" in tools:
+                tlim = max(0.05, min(remaining() * 0.7, 1.5))
+                improved = tools["apply_swap_landings"](best, t_limit=tlim)
+                if improved is not None and validate(improved):
+                    c = schedule_cost(improved)
+                    if c < best_cost:
+                        best = improved
+                        best_cost = c
+            if "apply_reassign_runway" in tools and remaining() > 0.1:
+                current = best
+                improved_any = True
+                iter_cap = 2
+                while improved_any and iter_cap > 0 and remaining() > 0.05:
+                    improved_any = False
+                    iter_cap -= 1
+                    for pid in range(1, num_planes + 1):
+                        if remaining() <= 0.05:
+                            break
+                        cur_r = current[pid]["runway"]
+                        for r in range(1, num_runways + 1):
+                            if r == cur_r:
+                                continue
+                            cand = tools["apply_reassign_runway"](current, pid, r)
+                            if cand is not None and validate(cand):
+                                c = schedule_cost(cand)
+                                if c + 1e-12 < schedule_cost(current):
+                                    current = cand
+                                    improved_any = True
+                    best = current
+                    best_cost = schedule_cost(best)
+        except Exception:
+            pass
+
+    if not validate(best):
+        runway_orders = {r: [] for r in range(1, num_runways + 1)}
+        for pid in range(1, num_planes + 1):
+            r = best[pid]["runway"]
+            runway_orders[r].append(pid)
+        for r in runway_orders:
+            runway_orders[r].sort(key=lambda pid: best[pid]["landing_time"])
+        repaired = build_schedule(runway_orders)
+        if repaired is not None and validate(repaired):
+            best = repaired
+
+    return {"schedule": best}

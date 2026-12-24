@@ -1,0 +1,3 @@
+﻿split,a,b,mean_rank_distance,pair_cpi,better_single
+dev,H01,H02,1.0,665.0,665.0
+test,H01,H02,1.0,1220.0,1220.0
