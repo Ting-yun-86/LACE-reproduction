@@ -1,0 +1,53 @@
+```python
+OUTPUT_SCHEMA = "solution is a dict with two keys: 'landing_times' and 'runways'. 'landing_times' must be a list of length instance['num_planes'] of float or int landing times, where landing_times[i] is the scheduled landing time for plane i+1 (0-based list indexing, plane numbering in the input is 1-based). 'runways' must be a list of length instance['num_planes'] of int runway assignments, where runways[i] is the runway id for plane i+1 and must be in {1, ..., instance['num_runways']}."
+
+def make_solution(instance):
+    num_planes = instance["num_planes"]
+    num_runways = instance["num_runways"]
+    planes = instance["planes"]
+    separation = instance["separation"]
+
+    # Greedy, feasibility-oriented placeholder:
+    # schedule planes in input order, placing each on the first runway where it fits
+    # at the earliest time allowed by its window and the last plane already on that runway.
+    landing_times = [None] * num_planes
+    runways = [None] * num_planes
+
+    last_on_runway = [None] * num_runways  # stores last plane index scheduled on each runway
+
+    for i in range(num_planes):
+        p = planes[i]
+        chosen_runway = None
+        chosen_time = None
+
+        for r in range(num_runways):
+            if last_on_runway[r] is None:
+                t = max(p["appearance"], p["earliest"])
+            else:
+                j = last_on_runway[r]
+                t = max(p["appearance"], p["earliest"], landing_times[j] + separation[j][i])
+
+            if t <= p["latest"]:
+                chosen_runway = r + 1  # 1-based runway ids
+                chosen_time = t
+                break
+
+        if chosen_runway is None:
+            # Fallback: keep the same constructive pattern, but place on runway 1
+            # at the earliest time compatible with the last plane there.
+            r = 0
+            if last_on_runway[r] is None:
+                t = max(p["appearance"], p["earliest"])
+            else:
+                j = last_on_runway[r]
+                t = max(p["appearance"], p["earliest"], landing_times[j] + separation[j][i])
+
+            chosen_runway = 1
+            chosen_time = t
+
+        landing_times[i] = chosen_time
+        runways[i] = chosen_runway
+        last_on_runway[chosen_runway - 1] = i
+
+    return {"landing_times": landing_times, "runways": runways}
+```

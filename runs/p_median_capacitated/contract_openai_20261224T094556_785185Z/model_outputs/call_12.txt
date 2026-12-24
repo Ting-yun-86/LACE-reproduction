@@ -1,0 +1,115 @@
+```python
+def greedy_capacity_feasible_assignment(instance, medians=None):
+    """Assign every customer to given medians greedily under capacity constraints, or report infeasibility."""
+    import math
+
+    # Allow a flexible call style: if the framework already binds `instance`,
+    # the user may pass only `medians`.
+    if medians is None and isinstance(instance, (list, tuple, set)):
+        medians = list(instance)
+        raise ValueError("Instance dict is required as first argument.")
+    if not isinstance(instance, dict):
+        return {"total_cost": 0, "medians": [], "assignments": {}}
+
+    customers = instance.get("customers", [])
+    capacity = instance.get("capacity", None)
+
+    if not isinstance(customers, list) or not isinstance(capacity, int):
+        return {"total_cost": 0, "medians": [], "assignments": {}}
+
+    cust_by_id = {}
+    for c in customers:
+        if not isinstance(c, dict):
+            return {"total_cost": 0, "medians": [], "assignments": {}}
+        try:
+            cid = int(c["customer_id"])
+        except Exception:
+            return {"total_cost": 0, "medians": [], "assignments": {}}
+        cust_by_id[cid] = c
+
+    customer_ids = list(cust_by_id.keys())
+
+    if medians is None:
+        medians = []
+    medians = list(medians)
+
+    # Validate medians
+    if len(medians) != instance.get("p", -1):
+        return {"total_cost": 0, "medians": [], "assignments": {}}
+    if len(set(medians)) != len(medians):
+        return {"total_cost": 0, "medians": [], "assignments": {}}
+    if any((not isinstance(mid, int)) or (mid not in cust_by_id) for mid in medians):
+        return {"total_cost": 0, "medians": [], "assignments": {}}
+
+    # Ensure capacity is not trivially impossible for any median to serve itself.
+    demands_sum = sum(int(cust_by_id[cid]["demand"]) for cid in customer_ids)
+    if demands_sum > capacity * len(medians):
+        return {"total_cost": 0, "medians": [], "assignments": {}}
+
+    # Initialize loads with mandatory self-assignments for medians.
+    loads = {mid: 0 for mid in medians}
+    assignments = {}
+
+    for mid in medians:
+        d = int(cust_by_id[mid]["demand"])
+        if d > capacity:
+            return {"total_cost": 0, "medians": [], "assignments": {}}
+        assignments[mid] = mid
+        loads[mid] = d
+
+    # Precompute floor Euclidean distances to each median.
+    dist = {}
+    for cid, c in cust_by_id.items():
+        cx, cy = int(c["x"]), int(c["y"])
+        dist[cid] = {}
+        for mid in medians:
+            m = cust_by_id[mid]
+            dx = cx - int(m["x"])
+            dy = cy - int(m["y"])
+            dist[cid][mid] = int(math.isqrt(dx * dx + dy * dy))
+
+    # Assign remaining customers by a cost-aware greedy rule:
+    # - process customers with fewer feasible medians first
+    # - break ties by larger demand and larger minimum distance
+    remaining = [cid for cid in customer_ids if cid not in assignments]
+
+    def feasible_medians_for(cid):
+        d = int(cust_by_id[cid]["demand"])
+        return [mid for mid in medians if loads[mid] + d <= capacity]
+
+    remaining.sort(key=lambda cid: (
+        len(feasible_medians_for(cid)),
+        -int(cust_by_id[cid]["demand"]),
+        -min(dist[cid].values()) if medians else 0,
+        cid,
+    ))
+
+    for cid in remaining:
+        d = int(cust_by_id[cid]["demand"])
+        candidates = []
+        for mid in medians:
+            if loads[mid] + d <= capacity:
+                # Cost-aware with slight load balancing:
+                # prioritize lowest distance, then least resulting load ratio.
+                candidates.append((dist[cid][mid], (loads[mid] + d) / capacity, loads[mid], mid))
+        if not candidates:
+            return {"total_cost": 0, "medians": [], "assignments": {}}
+        candidates.sort()
+        best_mid = candidates[0][3]
+        assignments[cid] = best_mid
+        loads[best_mid] += d
+
+    # Final capacity check
+    if any(loads[mid] > capacity for mid in medians):
+        return {"total_cost": 0, "medians": [], "assignments": {}}
+
+    total_cost = 0
+    for cid, mid in assignments.items():
+        total_cost += dist[cid][mid]
+
+    return {
+        "total_cost": int(total_cost),
+        "medians": medians,
+        "assignments": assignments,
+    }
+```

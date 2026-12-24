@@ -1,0 +1,5 @@
+```python
+HELPERS_PLAN = [
+    dict(name="median_swap_delta", purpose="Compute the feasibility and total-cost change caused by swapping one selected median with a non-median customer, including reassignment effects under capacities."),
+]
+```

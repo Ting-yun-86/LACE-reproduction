@@ -1,0 +1,36 @@
+{
+  "problem": "p_median_capacitated",
+  "probes": 2800,
+  "verdicts": {
+    "agree": 2636,
+    "wrongly_rejected": 164
+  },
+  "objective_on_feasible": {
+    "equal": 721
+  },
+  "by_kind": {
+    "all/feasible": {
+      "agree": 400
+    },
+    "all/all_to_one_median": {
+      "agree": 400
+    },
+    "all/assigned_to_non_median": {
+      "agree": 400
+    },
+    "all/too_few_medians": {
+      "agree": 400
+    },
+    "all/unknown_median": {
+      "agree": 400
+    },
+    "all/random_reassignment": {
+      "agree": 392,
+      "wrongly_rejected": 8
+    },
+    "all/median_serves_elsewhere": {
+      "wrongly_rejected": 156,
+      "agree": 244
+    }
+  }
+}

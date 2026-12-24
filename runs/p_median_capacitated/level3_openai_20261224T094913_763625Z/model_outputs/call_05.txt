@@ -1,0 +1,338 @@
+```python
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    import time
+    import math
+    import random
+
+    start = time.time()
+    deadline = start + max(0.01, float(time_limit_s) * 0.98)
+
+    n = int(instance["n"])
+    p = int(instance["p"])
+    customers = instance["customers"]
+
+    # Tool handles
+    is_feasible = tools.get("is_feasible")
+    objective_tool = tools.get("objective")
+    greedy_picks = tools.get("greedy_p_picks_by_distance")
+    assign_nearest = tools.get("assignment_by_nearest_feasible")
+    swap_local = tools.get("apply_swap_open_close")
+    to_solution_tool = tools.get("to_solution")
+    ilp_cpm = tools.get("ilp_cpm")
+
+    ids = [c[0] for c in customers]
+    demand = [float(c[3]) for c in customers]
+    coords = [(float(c[1]), float(c[2])) for c in customers]
+
+    def time_left():
+        return deadline - time.time()
+
+    def feasible(sol):
+        if sol is None:
+            return False
+        try:
+            ok, _ = is_feasible(sol)
+            return bool(ok)
+        except Exception:
+            return False
+
+    def objective(sol):
+        if sol is None:
+            return float("inf")
+        if objective_tool is not None:
+            try:
+                return float(objective_tool(sol))
+            except Exception:
+                pass
+        try:
+            return float(sol["objective"])
+        except Exception:
+            return float("inf")
+
+    def make_solution(open_set, assignment):
+        if to_solution_tool is not None:
+            try:
+                return to_solution_tool(open_set, assignment)
+            except Exception:
+                return None
+        # Fallback conversion (1-based IDs in eval, but ids can be arbitrary customer ids)
+        try:
+            medians = [ids[i] for i in open_set]
+            assignments = [ids[a] for a in assignment]
+            obj = 0
+            for i, a in enumerate(assignment):
+                xi, yi = coords[i]
+                xj, yj = coords[a]
+                obj += int(math.floor(math.hypot(xi - xj, yi - yj)))
+            return {"objective": obj, "medians": medians, "assignments": assignments}
+        except Exception:
+            return None
+
+    # Small helper to compute distance-based diversity / centrality on a sample
+    def build_metrics():
+        sample_size = min(18, n)
+        sample = list(range(n))
+        rng = random.Random((n << 16) ^ p ^ int(start * 1e6))
+        if n > sample_size:
+            rng.shuffle(sample)
+            sample = sample[:sample_size]
+        avg_dist = [0.0] * n
+        for i in range(n):
+            xi, yi = coords[i]
+            s = 0.0
+            for j in sample:
+                xj, yj = coords[j]
+                s += math.hypot(xi - xj, yi - yj)
+            avg_dist[i] = s / max(1, len(sample))
+        # A simple score: high demand and central locations tend to be good anchors.
+        cand_score = [(avg_dist[i] / (1.0 + demand[i]), i) for i in range(n)]
+        cand_score.sort()
+        return avg_dist, [i for _, i in cand_score]
+
+    avg_dist, central_order = build_metrics()
+    all_pos = list(range(n))
+    rng = random.Random((n << 20) ^ (p << 8) ^ int(time.time() * 1e6) & 0xFFFFFFFF)
+
+    best_sol = None
+    best_obj = float("inf")
+
+    def consider(open_set, assignment):
+        nonlocal best_sol, best_obj
+        if open_set is None or assignment is None:
+            return
+        if len(open_set) != p or len(assignment) != n:
+            return
+        if any(a is None or a < 0 or a >= n for a in assignment):
+            return
+        sol = make_solution(open_set, assignment)
+        if not feasible(sol):
+            return
+        obj = objective(sol)
+        if obj < best_obj:
+            best_obj = obj
+            best_sol = sol
+
+    def greedy_seed():
+        if greedy_picks is not None:
+            try:
+                os = list(greedy_picks())
+                if len(os) == p:
+                    return os
+            except Exception:
+                pass
+        return None
+
+    def farthest_first_seed():
+        # Deterministic spread: start with a central high-demand point, then maximize distance.
+        if n == 0:
+            return []
+        start_idx = min(range(n), key=lambda i: (avg_dist[i] / (1.0 + demand[i]), -demand[i]))
+        chosen = [start_idx]
+        chosen_set = {start_idx}
+        min_d = [float("inf")] * n
+        for _ in range(1, min(p, n)):
+            last = chosen[-1]
+            lx, ly = coords[last]
+            for i in range(n):
+                if i in chosen_set:
+                    continue
+                x, y = coords[i]
+                d = math.hypot(x - lx, y - ly)
+                if d < min_d[i]:
+                    min_d[i] = d
+            nxt = max((i for i in range(n) if i not in chosen_set),
+                      key=lambda i: (min_d[i], demand[i], -avg_dist[i]))
+            chosen.append(nxt)
+            chosen_set.add(nxt)
+        if len(chosen) < p:
+            for i in central_order:
+                if i not in chosen_set:
+                    chosen.append(i)
+                    chosen_set.add(i)
+                if len(chosen) == p:
+                    break
+        return chosen[:p]
+
+    def demand_biased_random():
+        # Sample from top candidates, then fill with random distinct points.
+        k = min(n, max(p * 4, 30))
+        pool = central_order[:k] if k > 0 else all_pos[:]
+        chosen = []
+        used = set()
+        # weighted sampling without replacement from the pool
+        weights = [demand[i] + 1e-6 for i in pool]
+        total_w = sum(weights)
+        if total_w <= 0:
+            base = pool[:]
+            rng.shuffle(base)
+            chosen = base[:min(p, len(base))]
+        else:
+            avail = list(pool)
+            w = weights[:]
+            while avail and len(chosen) < p:
+                r = rng.random() * sum(w)
+                acc = 0.0
+                idx = 0
+                for t, wt in enumerate(w):
+                    acc += wt
+                    if acc >= r:
+                        idx = t
+                        break
+                i = avail.pop(idx)
+                w.pop(idx)
+                if i not in used:
+                    used.add(i)
+                    chosen.append(i)
+        if len(chosen) < p:
+            rest = [i for i in all_pos if i not in used]
+            rng.shuffle(rest)
+            chosen.extend(rest[: p - len(chosen)])
+        return chosen[:p]
+
+    def diversify_seed(base):
+        if not base:
+            return None
+        base = list(base)
+        used = set(base)
+        # Replace some facilities with far / central candidates.
+        num_replace = max(1, p // 5)
+        replace_idx = rng.sample(range(len(base)), k=min(num_replace, len(base)))
+        candidates = central_order[::-1][: max(5, p * 3)]
+        cand_iter = iter(candidates)
+        for idx in replace_idx:
+            for c in cand_iter:
+                if c not in used:
+                    used.remove(base[idx])
+                    base[idx] = c
+                    used.add(c)
+                    break
+        # Fix duplicates / fill
+        seen = set()
+        out = []
+        for x in base:
+            if x not in seen and 0 <= x < n:
+                out.append(x)
+                seen.add(x)
+        if len(out) < p:
+            for i in central_order:
+                if i not in seen:
+                    out.append(i)
+                    seen.add(i)
+                if len(out) == p:
+                    break
+        if len(out) < p:
+            rem = [i for i in all_pos if i not in seen]
+            rng.shuffle(rem)
+            out.extend(rem[: p - len(out)])
+        return out[:p]
+
+    def try_open_set(open_set, local_t=0.4):
+        if open_set is None or len(open_set) != p:
+            return
+        try:
+            assign = assign_nearest(open_set) if assign_nearest is not None else None
+        except Exception:
+            assign = None
+        if assign is not None:
+            consider(open_set, assign)
+            if time_left() > 0.03 and swap_local is not None:
+                try:
+                    os2, as2 = swap_local(open_set, t_limit=max(0.01, min(local_t, time_left() * 0.45)))
+                    consider(os2, as2)
+                except Exception:
+                    pass
+
+    # 1) Exact solve on small enough instances.
+    if ilp_cpm is not None and n <= 120 and time_left() > 0.5:
+        try:
+            sol = ilp_cpm(time_limit_s=max(0.1, min(2.0, time_left() * 0.5)))
+            if sol is not None and feasible(sol):
+                return sol
+        except Exception:
+            pass
+
+    # 2) High-quality seeds.
+    seeds = []
+    s = greedy_seed()
+    if s is not None:
+        seeds.append(s)
+    seeds.append(farthest_first_seed())
+    seeds.append(demand_biased_random())
+
+    # Add diversified variants.
+    for base in list(seeds):
+        if base is not None:
+            seeds.append(diversify_seed(base))
+
+    # Try seeds and local improvements.
+    for os in seeds:
+        if time_left() <= 0.03:
+            break
+        try_open_set(os, local_t=0.6)
+
+    # 3) Multi-start exploration with a cap on time.
+    attempts = 0
+    max_attempts = 12 if n <= 250 else 8
+    while attempts < max_attempts and time_left() > 0.04:
+        attempts += 1
+        mode = attempts % 4
+        if mode == 0:
+            open_set = demand_biased_random()
+        elif mode == 1:
+            open_set = farthest_first_seed()
+        elif mode == 2:
+            base = greedy_seed() or demand_biased_random()
+            open_set = diversify_seed(base)
+        else:
+            open_set = rng.sample(all_pos, k=min(p, n))
+            if len(open_set) < p:
+                # pad deterministically if p > n (shouldn't happen in valid instances, but be safe)
+                open_set += [0] * (p - len(open_set))
+        try_open_set(open_set, local_t=min(0.8, max(0.05, time_left() * 0.4)))
+
+    # 4) Final improvement: try a few greedy-seeded swaps even if seeds fail to dominate.
+    if best_sol is not None and time_left() > 0.03 and swap_local is not None:
+        try:
+            # Local search on the best found open set.
+            medians = best_sol["medians"]
+            id_to_pos = {cid: i for i, cid in enumerate(ids)}
+            open_set = [id_to_pos[m] for m in medians if m in id_to_pos]
+            if len(open_set) == p:
+                os2, as2 = swap_local(open_set, t_limit=max(0.02, min(1.0, time_left() * 0.6)))
+                consider(os2, as2)
+        except Exception:
+            pass
+
+    # 5) Emergency fallback: keep searching for any feasible construction.
+    if best_sol is None:
+        while time_left() > 0.03:
+            open_set = demand_biased_random()
+            try:
+                assign = assign_nearest(open_set) if assign_nearest is not None else None
+            except Exception:
+                assign = None
+            if assign is not None:
+                sol = make_solution(open_set, assign)
+                if feasible(sol):
+                    return sol
+
+    if best_sol is not None:
+        return best_sol
+
+    # Last resort: syntactically valid dummy, but try to remain feasible if possible.
+    open_set = list(range(min(p, n)))
+    if len(open_set) < p and n > 0:
+        open_set += [0] * (p - len(open_set))
+    try:
+        assign = assign_nearest(open_set) if assign_nearest is not None else None
+        sol = make_solution(open_set, assign) if assign is not None else None
+        if feasible(sol):
+            return sol
+    except Exception:
+        pass
+
+    # Absolute final fallback: duplicate first customer.
+    medians = [ids[0]] * p if n > 0 else []
+    assignments = [ids[0]] * n if n > 0 else []
+    return {"objective": 10**18, "medians": medians, "assignments": assignments}
+```

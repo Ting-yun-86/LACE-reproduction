@@ -1,0 +1,114 @@
+```python
+def local_move_delta(instance, solution, plane_index, new_time=None, new_runway=None):
+    """Evaluate the objective delta and feasibility impact of a one-plane local edit."""
+    import math
+
+    n = instance["num_planes"]
+    m = instance["num_runways"]
+    planes = instance["planes"]
+    sep = instance["separation"]
+
+    landing_times = list(solution["landing_times"])
+    runways = list(solution["runways"])
+
+    if not (0 <= plane_index < n):
+        return {
+            "feasible": False,
+            "reason": "invalid plane_index",
+            "delta_objective": math.inf,
+            "old_objective_contrib": None,
+            "new_objective_contrib": None,
+        }
+
+    # Current values
+    old_t = float(landing_times[plane_index])
+    old_r = int(runways[plane_index])
+
+    # Proposed values
+    prop_t = old_t if new_time is None else float(new_time)
+    prop_r = old_r if new_runway is None else int(new_runway)
+
+    # Compute objective contribution delta for the moved plane
+    p = planes[plane_index]
+    target = float(p["target"])
+    early_penalty = float(p["penalty_early"])
+    late_penalty = float(p["penalty_late"])
+
+    def contrib(t):
+        if t < target:
+            return early_penalty * (target - t)
+        if t > target:
+            return late_penalty * (t - target)
+        return 0.0
+
+    old_c = contrib(old_t)
+    new_c = contrib(prop_t)
+    delta_obj = new_c - old_c
+
+    # Feasibility check for the proposed move (full check, but focused on the edited plane)
+    reason = None
+    feasible = True
+
+    if not isinstance(prop_r, int) or prop_r < 1 or prop_r > m:
+        feasible = False
+        reason = f"invalid runway assignment {prop_r}"
+    elif not isinstance(prop_t, (int, float)) or math.isnan(prop_t) or math.isinf(prop_t):
+        feasible = False
+        reason = "invalid landing time"
+    else:
+        prop_t = float(prop_t)
+        appearance = float(p["appearance"])
+        earliest = float(p["earliest"])
+        latest = float(p["latest"])
+
+        if prop_t < appearance:
+            feasible = False
+            reason = "lands before appearance"
+        elif prop_t < earliest:
+            feasible = False
+            reason = "lands before earliest"
+        elif prop_t > latest:
+            feasible = False
+            reason = "lands after latest"
+
+    if feasible:
+        # Apply move and check pairwise separation involving the moved plane only.
+        landing_times[plane_index] = prop_t
+        runways[plane_index] = prop_r
+
+        # Locked checker ignores runway in separation, but we still return runway-change info.
+        for j in range(n):
+            if j == plane_index:
+                continue
+
+            ti = float(landing_times[plane_index])
+            tj = float(landing_times[j])
+
+            # plane_index -> j
+            if ti <= tj:
+                required = float(sep[plane_index][j])
+                if tj - ti < required:
+                    feasible = False
+                    reason = f"separation violated for {plane_index} -> {j}"
+                    break
+
+            # j -> plane_index
+            if tj <= ti:
+                required = float(sep[j][plane_index])
+                if ti - tj < required:
+                    feasible = False
+                    reason = f"separation violated for {j} -> {plane_index}"
+                    break
+
+    return {
+        "feasible": feasible,
+        "reason": reason,
+        "delta_objective": float(delta_obj),
+        "old_objective_contrib": float(old_c),
+        "new_objective_contrib": float(new_c),
+        "old_time": float(old_t),
+        "new_time": float(prop_t),
+        "old_runway": int(old_r),
+        "new_runway": int(prop_r),
+    }
+```

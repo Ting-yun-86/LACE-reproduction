@@ -1,0 +1,185 @@
+{
+  "model": "gpt-5.4-mini",
+  "n_calls": 16,
+  "n_failed_calls": 0,
+  "prompt_tokens_total": 50143,
+  "completion_tokens_total": 23818,
+  "calls": [
+    {
+      "call": 1,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 359,
+      "cached_tokens": 0,
+      "prompt_tokens": 15942,
+      "completion_tokens": 1051
+    },
+    {
+      "call": 2,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 559,
+      "cached_tokens": 0,
+      "prompt_tokens": 746,
+      "completion_tokens": 1603
+    },
+    {
+      "call": 3,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 1855,
+      "cached_tokens": 0,
+      "prompt_tokens": 4431,
+      "completion_tokens": 1981
+    },
+    {
+      "call": 4,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 2597,
+      "cached_tokens": 0,
+      "prompt_tokens": 1169,
+      "completion_tokens": 4116
+    },
+    {
+      "call": 5,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 911,
+      "cached_tokens": 2688,
+      "prompt_tokens": 4882,
+      "completion_tokens": 1022
+    },
+    {
+      "call": 6,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 216,
+      "cached_tokens": 0,
+      "prompt_tokens": 1618,
+      "completion_tokens": 1712
+    },
+    {
+      "call": 7,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 189,
+      "cached_tokens": 2688,
+      "prompt_tokens": 4889,
+      "completion_tokens": 201
+    },
+    {
+      "call": 8,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 833,
+      "cached_tokens": 0,
+      "prompt_tokens": 4542,
+      "completion_tokens": 1521
+    },
+    {
+      "call": 9,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 55,
+      "cached_tokens": 0,
+      "prompt_tokens": 842,
+      "completion_tokens": 67
+    },
+    {
+      "call": 10,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 90,
+      "cached_tokens": 0,
+      "prompt_tokens": 1695,
+      "completion_tokens": 1165
+    },
+    {
+      "call": 11,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 137,
+      "cached_tokens": 0,
+      "prompt_tokens": 814,
+      "completion_tokens": 199
+    },
+    {
+      "call": 12,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 126,
+      "cached_tokens": 0,
+      "prompt_tokens": 1799,
+      "completion_tokens": 1208
+    },
+    {
+      "call": 13,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 225,
+      "cached_tokens": 0,
+      "prompt_tokens": 2047,
+      "completion_tokens": 2237
+    },
+    {
+      "call": 14,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 106,
+      "cached_tokens": 0,
+      "prompt_tokens": 849,
+      "completion_tokens": 162
+    },
+    {
+      "call": 15,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 973,
+      "cached_tokens": 0,
+      "prompt_tokens": 1789,
+      "completion_tokens": 1905
+    },
+    {
+      "call": 16,
+      "status": "ok",
+      "reasoning_effort": "low",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "finish_reason": "stop",
+      "reasoning_tokens": 1186,
+      "cached_tokens": 0,
+      "prompt_tokens": 2089,
+      "completion_tokens": 3668
+    }
+  ]
+}

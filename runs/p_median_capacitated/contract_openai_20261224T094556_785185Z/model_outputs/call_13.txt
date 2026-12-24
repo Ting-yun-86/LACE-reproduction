@@ -1,0 +1,257 @@
+```python
+import time
+import random
+import math
+
+
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    start = time.time()
+    deadline = start + max(0.0, float(time_limit_s)) * 0.98
+
+    customers = instance["customers"]
+    p = instance["p"]
+    capacity = instance["capacity"]
+
+    cust_ids = [c["customer_id"] for c in customers]
+    demand = {c["customer_id"]: c["demand"] for c in customers}
+    coords = {c["customer_id"]: (c["x"], c["y"]) for c in customers}
+
+    rng = random.Random(instance.get("instance_id", 0))
+
+    def remaining_time():
+        return deadline - time.time()
+
+    def try_greedy(medians):
+        """Call the required greedy tool in a robust way."""
+        if remaining_time() <= 0:
+            return None
+        tried_args = []
+        # Most likely signatures, in order.
+        tried_args.append((medians,))
+        tried_args.append(({"medians": medians},))
+        tried_args.append((medians, {"medians": medians}))
+        tried_args.append((instance, medians))
+        tried_args.append((instance, {"medians": medians}))
+        for args in tried_args:
+            if remaining_time() <= 0:
+                break
+            try:
+                res = tools["greedy_capacity_feasible_assignment"](*args)
+                return res
+            except TypeError:
+                continue
+            except Exception:
+                continue
+        return None
+
+    def normalize_assignment(res, medians):
+        """Interpret the greedy tool output if possible."""
+        if res is None:
+            return None
+        if isinstance(res, dict):
+            if "assignments" in res:
+                return res["assignments"]
+            # maybe it directly returns assignments dict
+            if set(res.keys()) and all(isinstance(k, int) for k in res.keys()):
+                return res
+        if isinstance(res, tuple) and len(res) >= 1:
+            first = res[0]
+            if isinstance(first, dict):
+                if "assignments" in first:
+                    return first["assignments"]
+                return first
+        return None
+
+    def compute_total_cost(assignments):
+        total = 0
+        for cid, mid in assignments.items():
+            x1, y1 = coords[cid]
+            x2, y2 = coords[mid]
+            total += int(math.hypot(x1 - x2, y1 - y2))
+        return int(total)
+
+    def make_solution(medians, assignments):
+        return {
+            "total_cost": int(compute_total_cost(assignments)),
+            "medians": list(medians),
+            "assignments": dict(assignments),
+        }
+
+    def feasible(sol):
+        try:
+            ok, msg = tools["is_feasible"](sol)
+            return ok, msg
+        except Exception as e:
+            return False, str(e)
+
+    # Candidate median construction strategies
+    sorted_by_demand = sorted(cust_ids, key=lambda cid: (-demand[cid], cid))
+    sorted_by_x = sorted(cust_ids, key=lambda cid: (coords[cid][0], coords[cid][1], cid))
+    sorted_by_y = sorted(cust_ids, key=lambda cid: (coords[cid][1], coords[cid][0], cid))
+
+    candidates = []
+
+    # 1) Top demand
+    candidates.append(sorted_by_demand[:p])
+
+    # 2) Spread along x/y
+    if p <= len(cust_ids):
+        step = max(1, len(cust_ids) // p)
+        cand = [sorted_by_x[min(i * step, len(cust_ids) - 1)] for i in range(p)]
+        candidates.append(list(dict.fromkeys(cand))[:p])
+        cand = [sorted_by_y[min(i * step, len(cust_ids) - 1)] for i in range(p)]
+        candidates.append(list(dict.fromkeys(cand))[:p])
+
+    # 3) Random diversified samples
+    for _ in range(min(30, max(5, len(cust_ids)))):
+        if remaining_time() <= 0:
+            break
+        sample = rng.sample(cust_ids, p)
+        candidates.append(sample)
+
+    # 4) Try a few deterministic permutations on demand-ranked set
+    for shift in range(min(p, 5)):
+        cand = sorted_by_demand[shift:shift + p]
+        if len(cand) == p:
+            candidates.append(cand)
+
+    best_sol = None
+
+    # Attempt candidate sets and use greedy tool
+    for medians in candidates:
+        if remaining_time() <= 0:
+            break
+        # ensure uniqueness and length p
+        medians = list(dict.fromkeys(medians))
+        if len(medians) < p:
+            for cid in cust_ids:
+                if cid not in medians:
+                    medians.append(cid)
+                if len(medians) == p:
+                    break
+        if len(medians) != p:
+            continue
+
+        res = try_greedy(medians)
+        assignments = normalize_assignment(res, medians)
+        if assignments is None:
+            continue
+
+        # If tool returns a partial or malformed assignment, attempt quick repair
+        # by forcing all customers to selected medians where possible.
+        if not isinstance(assignments, dict):
+            continue
+
+        # Ensure every customer is assigned; if missing, fill arbitrarily to first median
+        for cid in cust_ids:
+            if cid not in assignments:
+                assignments[cid] = medians[0]
+
+        # Ensure medians assigned to themselves
+        for mid in medians:
+            assignments[mid] = mid
+
+        sol = make_solution(medians, assignments)
+        ok, _ = feasible(sol)
+        if ok:
+            best_sol = sol
+            break
+
+    # If still infeasible, do a simple repair loop with random re-sampling
+    if best_sol is None:
+        attempts = 0
+        while remaining_time() > 0 and attempts < 200:
+            attempts += 1
+            if attempts % 3 == 0:
+                medians = rng.sample(cust_ids, p)
+            elif attempts % 3 == 1:
+                medians = sorted_by_demand[:p]
+                if len(medians) < p:
+                    medians = rng.sample(cust_ids, p)
+            else:
+                medians = rng.sample(cust_ids, p)
+
+            res = try_greedy(medians)
+            assignments = normalize_assignment(res, medians)
+            if assignments is None or not isinstance(assignments, dict):
+                continue
+
+            for cid in cust_ids:
+                if cid not in assignments:
+                    assignments[cid] = medians[0]
+            for mid in medians:
+                assignments[mid] = mid
+
+            sol = make_solution(medians, assignments)
+            ok, _ = feasible(sol)
+            if ok:
+                best_sol = sol
+                break
+
+    # Final fallback: construct a trivial assignment to satisfy structure, then repair if needed.
+    if best_sol is None:
+        # Use first p customers as medians
+        medians = cust_ids[:p]
+        assignments = {cid: medians[0] for cid in cust_ids}
+        for mid in medians:
+            assignments[mid] = mid
+
+        # Try to repair by greedy tool one last time
+        res = try_greedy(medians)
+        repaired = normalize_assignment(res, medians)
+        if isinstance(repaired, dict):
+            assignments = repaired
+            for cid in cust_ids:
+                if cid not in assignments:
+                    assignments[cid] = medians[0]
+            for mid in medians:
+                assignments[mid] = mid
+
+        best_sol = make_solution(medians, assignments)
+
+    # Self-check and repair loop
+    repair_iters = 0
+    while remaining_time() > 0 and repair_iters < 20:
+        repair_iters += 1
+        ok, msg = feasible(best_sol)
+        if ok:
+            break
+
+        # Repair common issues conservatively
+        medians = list(best_sol.get("medians", []))
+        medians = [m for m in medians if m in cust_ids]
+        medians = list(dict.fromkeys(medians))
+        while len(medians) < p:
+            for cid in cust_ids:
+                if cid not in medians:
+                    medians.append(cid)
+                    if len(medians) == p:
+                        break
+        medians = medians[:p]
+
+        assignments = dict(best_sol.get("assignments", {}))
+        for cid in cust_ids:
+            if cid not in assignments or assignments.get(cid) not in medians:
+                assignments[cid] = medians[0]
+        for mid in medians:
+            assignments[mid] = mid
+
+        # Use greedy tool for a more valid assignment when possible
+        res = try_greedy(medians)
+        repaired = normalize_assignment(res, medians)
+        if isinstance(repaired, dict):
+            assignments = repaired
+            for cid in cust_ids:
+                if cid not in assignments or assignments.get(cid) not in medians:
+                    assignments[cid] = medians[0]
+            for mid in medians:
+                assignments[mid] = mid
+
+        best_sol = make_solution(medians, assignments)
+
+    # Guarantee required keys and integer-valued cost
+    if not isinstance(best_sol.get("total_cost"), int):
+        best_sol["total_cost"] = int(best_sol["total_cost"])
+
+    return best_sol
+```

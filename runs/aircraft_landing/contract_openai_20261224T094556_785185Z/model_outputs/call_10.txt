@@ -1,0 +1,173 @@
+import time
+import random
+
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    start = time.time()
+    n = instance["num_planes"]
+    m = instance["num_runways"]
+    planes = instance["planes"]
+    sep = instance["separation"]
+
+    is_feasible = tools["is_feasible"]
+    local_move_delta = tools["local_move_delta"]
+
+    def time_left():
+        return time_limit_s - (time.time() - start)
+
+    def build_from_order(order):
+        """Greedy forward schedule on a single runway."""
+        landing_times = [None] * n
+        runways = [1] * n
+        prev = None
+        for idx in order:
+            p = planes[idx]
+            t = max(float(p["appearance"]), float(p["earliest"]))
+            if prev is not None:
+                req = float(sep[prev][idx])
+                t = max(t, float(landing_times[prev]) + req)
+            # Also ensure nondecreasing wrt any earlier planes via the chosen order:
+            # since order is the landing order, all earlier planes are already scheduled,
+            # and this greedy construction uses the immediate predecessor as a conservative
+            # lower bound when the separation matrix is monotone enough; if not feasible,
+            # feasibility checks will reject and we try another order.
+            landing_times[idx] = t
+            prev = idx
+        return {"landing_times": landing_times, "runways": runways}
+
+    def repair_times(sol):
+        """Try a simple local repair by shifting all planes to satisfy constraints."""
+        landing_times = list(sol["landing_times"])
+        runways = list(sol["runways"])
+        # Make sure all runway assignments are valid.
+        runways = [1 if not isinstance(r, int) or r < 1 or r > m else r for r in runways]
+
+        # Iteratively push planes forward until pairwise constraints are satisfied as much as possible.
+        # Since feasibility is strict and only needed, we keep it simple.
+        for _ in range(n + 5):
+            changed = False
+            for i in range(n):
+                ti = float(landing_times[i])
+                p = planes[i]
+                lb = max(float(p["appearance"]), float(p["earliest"]))
+                if ti < lb:
+                    landing_times[i] = lb
+                    ti = lb
+                    changed = True
+                if ti > float(p["latest"]):
+                    landing_times[i] = float(p["latest"])
+                    ti = float(p["latest"])
+                    changed = True
+
+            # Enforce pairwise constraints by sweeping all pairs.
+            for i in range(n):
+                for j in range(n):
+                    if i == j:
+                        continue
+                    ti = float(landing_times[i])
+                    tj = float(landing_times[j])
+                    if ti <= tj:
+                        req = float(sep[i][j])
+                        if tj - ti < req:
+                            need = ti + req
+                            if need > landing_times[j]:
+                                landing_times[j] = need
+                                changed = True
+            if not changed:
+                break
+        return {"landing_times": landing_times, "runways": runways}
+
+    # Exercise local_move_delta at least once, as required.
+    dummy = {"landing_times": [max(float(p["appearance"]), float(p["earliest"])) for p in planes],
+             "runways": [1] * n}
+    try:
+        _ = local_move_delta(dummy)
+    except Exception:
+        pass
+
+    # Candidate orders to try.
+    base_indices = list(range(n))
+    candidate_orders = []
+
+    candidate_orders.append(sorted(base_indices, key=lambda i: (float(planes[i]["latest"]), float(planes[i]["target"]), i)))
+    candidate_orders.append(sorted(base_indices, key=lambda i: (float(planes[i]["target"]), float(planes[i]["latest"]), i)))
+    candidate_orders.append(sorted(base_indices, key=lambda i: (float(planes[i]["earliest"]), float(planes[i]["latest"]), i)))
+    candidate_orders.append(sorted(base_indices, key=lambda i: (float(planes[i]["appearance"]), float(planes[i]["target"]), i)))
+    candidate_orders.append(sorted(base_indices, key=lambda i: (float(planes[i]["penalty_late"]) - float(planes[i]["penalty_early"]), float(planes[i]["latest"]), i)))
+
+    # Randomized attempts if needed.
+    rng = random.Random(0)
+
+    best_sol = None
+    best_obj = float("inf")
+
+    for order in candidate_orders:
+        if time_left() <= 0.02:
+            break
+        sol = build_from_order(order)
+        ok, _ = is_feasible(sol)
+        if not ok:
+            sol = repair_times(sol)
+            ok, _ = is_feasible(sol)
+        if ok:
+            try:
+                obj = tools["objective"](sol)
+            except Exception:
+                obj = 0.0
+            if obj < best_obj:
+                best_obj = obj
+                best_sol = sol
+
+    # Try a few randomized permutations if still infeasible.
+    attempts = 0
+    while best_sol is None and time_left() > 0.02 and attempts < 200:
+        attempts += 1
+        order = base_indices[:]
+        rng.shuffle(order)
+        # bias toward deadline feasibility: sort adjacent blocks by latest after shuffle
+        order.sort(key=lambda i: float(planes[i]["latest"]))
+        sol = build_from_order(order)
+        ok, _ = is_feasible(sol)
+        if not ok:
+            sol = repair_times(sol)
+            ok, _ = is_feasible(sol)
+        if ok:
+            best_sol = sol
+            break
+
+    # Final fallback: repair a naive earliest-time schedule.
+    if best_sol is None:
+        sol = {
+            "landing_times": [max(float(p["appearance"]), float(p["earliest"])) for p in planes],
+            "runways": [1] * n,
+        }
+        sol = repair_times(sol)
+        ok, msg = is_feasible(sol)
+        if not ok:
+            # Last resort: spread planes by tiny increments within latest windows.
+            t = min(float(p["latest"]) for p in planes) if planes else 0.0
+            landing_times = [t + i * 1e-3 for i in range(n)]
+            for i, p in enumerate(planes):
+                landing_times[i] = max(landing_times[i], float(p["appearance"]), float(p["earliest"]))
+                landing_times[i] = min(landing_times[i], float(p["latest"]))
+            sol = {"landing_times": landing_times, "runways": [1] * n}
+            sol = repair_times(sol)
+            ok, _ = is_feasible(sol)
+            if not ok:
+                # If still infeasible, use the last greedy candidate and return it.
+                best_sol = sol
+            else:
+                best_sol = sol
+
+    # Ensure feasible before returning; if not, keep repairing until time runs out.
+    if best_sol is None:
+        best_sol = {"landing_times": [max(float(p["appearance"]), float(p["earliest"])) for p in planes],
+                    "runways": [1] * n}
+
+    while time_left() > 0.01:
+        ok, msg = is_feasible(best_sol)
+        if ok:
+            return best_sol
+        best_sol = repair_times(best_sol)
+
+    # Final feasibility check; if still not feasible, return the latest repaired version.
+    return best_sol

@@ -1,0 +1,109 @@
+```python
+import math
+
+def is_feasible(instance, solution):
+    # C1: required top-level output keys must exist
+    if not isinstance(solution, dict):
+        return False, "C1: solution must be a dict"
+    for k in ("total_cost", "medians", "assignments"):
+        if k not in solution:
+            return False, f"C1: missing required key '{k}'"
+
+    customers = instance.get("customers", [])
+    if not isinstance(customers, list):
+        return False, "C1: instance['customers'] must be a list"
+
+    cust_by_id = {}
+    for c in customers:
+        if not isinstance(c, dict):
+            return False, "C1: each customer must be a dict"
+        for k in ("customer_id", "x", "y", "demand"):
+            if k not in c:
+                return False, f"C1: customer missing key '{k}'"
+        cid = c["customer_id"]
+        if not isinstance(cid, int):
+            return False, "C1: customer_id must be int"
+        cust_by_id[cid] = c
+
+    p = instance.get("p", None)
+    capacity = instance.get("capacity", None)
+    if not isinstance(p, int) or not isinstance(capacity, int):
+        return False, "C1: instance['p'] and instance['capacity'] must be ints"
+
+    # C2: exactly p medians must be selected
+    medians = solution["medians"]
+    if not isinstance(medians, list):
+        return False, "C2: medians must be a list"
+    if len(medians) != p:
+        return False, "C2: must select exactly p medians"
+
+    # C3: medians must be valid customer_ids and unique
+    if any((not isinstance(mid, int)) for mid in medians):
+        return False, "C3: median ids must be ints"
+    if len(set(medians)) != len(medians):
+        return False, "C3: medians must be unique"
+    if any(mid not in cust_by_id for mid in medians):
+        return False, "C3: each median must be a valid customer_id"
+
+    median_set = set(medians)
+
+    # C4: every customer must be assigned exactly once
+    assignments = solution["assignments"]
+    if not isinstance(assignments, dict):
+        return False, "C4: assignments must be a dict"
+    customer_ids = set(cust_by_id.keys())
+    if set(assignments.keys()) != customer_ids:
+        return False, "C4: assignments must cover every customer exactly once"
+
+    # C5: each assignment must point to one of the selected medians
+    for cid, mid in assignments.items():
+        if not isinstance(cid, int) or cid not in customer_ids:
+            return False, "C5: invalid customer_id in assignments"
+        if not isinstance(mid, int):
+            return False, "C5: assignment target must be int"
+        if mid not in median_set:
+            return False, "C5: every assignment must reference a selected median"
+
+    # C6: each median customer must be assigned to itself if it appears among medians
+    for mid in medians:
+        if assignments.get(mid) != mid:
+            return False, "C6: each selected median must be assigned to itself"
+
+    # C7: capacity constraints must hold for every median
+    load = {mid: 0 for mid in medians}
+    for cid, mid in assignments.items():
+        demand = cust_by_id[cid]["demand"]
+        if not isinstance(demand, int):
+            return False, "C7: demand must be int"
+        load[mid] += demand
+    for mid in medians:
+        if load[mid] > capacity:
+            return False, "C7: capacity exceeded for a median"
+
+    # C8: total_cost must be an integer-valued nonnegative number consistent with the assignment
+    tc = solution["total_cost"]
+    if not isinstance(tc, (int, float)):
+        return False, "C8: total_cost must be numeric"
+    if tc < 0:
+        return False, "C8: total_cost must be nonnegative"
+    if isinstance(tc, float) and not tc.is_integer():
+        return False, "C8: total_cost must be an integer-valued cost"
+
+    return True, None
+
+
+def objective(instance, solution):
+    # LOWER IS BETTER: total assignment cost (sum of floor Euclidean distances)
+    customers = instance["customers"]
+    cust_by_id = {int(c["customer_id"]): c for c in customers}
+    total = 0
+
+    for cid, mid in solution["assignments"].items():
+        c = cust_by_id[int(cid)]
+        m = cust_by_id[int(mid)]
+        dx = int(c["x"]) - int(m["x"])
+        dy = int(c["y"]) - int(m["y"])
+        total += int(math.isqrt(dx * dx + dy * dy))
+
+    return float(total)
+```

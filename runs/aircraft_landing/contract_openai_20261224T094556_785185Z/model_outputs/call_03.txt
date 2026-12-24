@@ -1,0 +1,77 @@
+```python
+def is_feasible(instance, solution):
+    n = instance["num_planes"]
+    m = instance["num_runways"]
+    planes = instance["planes"]
+    sep = instance["separation"]
+
+    landing_times = solution.get("landing_times", None)
+    runways = solution.get("runways", None)
+
+    # C1: solution must provide both required arrays of correct length
+    if not isinstance(landing_times, list) or not isinstance(runways, list):
+        return False, "C1: solution must contain 'landing_times' and 'runways' lists"
+    if len(landing_times) != n or len(runways) != n:
+        return False, "C1: 'landing_times' and 'runways' must each have length num_planes"
+
+    # C2: each landing time must be numeric and each runway assignment valid
+    for i in range(n):
+        t = landing_times[i]
+        r = runways[i]
+        if not isinstance(r, int) or r < 1 or r > m:
+            return False, f"C2: plane {i} has invalid runway assignment {r}"
+        if not isinstance(t, (int, float)):
+            return False, f"C2: plane {i} has non-numeric landing time {t}"
+
+    # C3: each plane must land within its allowed window and not before appearance
+    for i in range(n):
+        t = float(landing_times[i])
+        p = planes[i]
+        appearance = float(p["appearance"])
+        earliest = float(p["earliest"])
+        latest = float(p["latest"])
+        if t < appearance:
+            return False, f"C3: plane {i} lands before its appearance time"
+        if t < earliest:
+            return False, f"C3: plane {i} lands before its earliest time"
+        if t > latest:
+            return False, f"C3: plane {i} lands after its latest time"
+
+    # C4: pairwise separation must hold for every ordered pair of planes
+    # If plane i lands at or before plane j, enforce t_j - t_i >= sep[i][j].
+    for i in range(n):
+        ti = float(landing_times[i])
+        for j in range(n):
+            if i == j:
+                continue
+            tj = float(landing_times[j])
+            if ti <= tj:
+                required = float(sep[i][j])
+                if tj - ti < required:
+                    return False, (
+                        f"C4: separation violated for planes {i} -> {j}: "
+                        f"gap {tj - ti} < required {required}"
+                    )
+
+    return True, None
+
+
+def objective(instance, solution):
+    # LOWER IS BETTER: total earliness/lateness penalty
+    planes = instance["planes"]
+    landing_times = solution["landing_times"]
+
+    total = 0.0
+    for i, p in enumerate(planes):
+        t = float(landing_times[i])
+        target = float(p["target"])
+        early_penalty = float(p["penalty_early"])
+        late_penalty = float(p["penalty_late"])
+
+        if t < target:
+            total += early_penalty * (target - t)
+        elif t > target:
+            total += late_penalty * (t - target)
+
+    return float(total)
+```

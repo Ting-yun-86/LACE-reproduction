@@ -1,0 +1,51 @@
+```python
+OUTPUT_SCHEMA = (
+    "Return a dict with exactly these keys:\n"
+    "  - 'landing_times': list[float] of length instance['num_planes']\n"
+    "    landing_times[i] is the scheduled landing time for plane i (0-indexed, matching instance['planes'][i]).\n"
+    "  - 'runways': list[int] of length instance['num_planes']\n"
+    "    runways[i] is the assigned runway for plane i, using 1-based runway indices in the range\n"
+    "    1..instance['num_runways'].\n"
+    "The solution dict must use 0-indexed plane positions consistent with the input order."
+)
+
+def make_solution(instance):
+    n = instance["num_planes"]
+    m = instance["num_runways"]
+    planes = instance["planes"]
+    sep = instance["separation"]
+
+    # Greedy baseline: schedule planes in input order, assigning them round-robin to runways.
+    # Each plane is placed as early as possible within its window, while respecting the last
+    # landing time on its assigned runway and the separation from the previously scheduled plane
+    # on that runway.
+    landing_times = [0.0] * n
+    runways = [0] * n
+
+    last_plane_on_runway = [-1] * m
+    last_time_on_runway = [-1e18] * m
+
+    for i in range(n):
+        r = i % m
+        runways[i] = r + 1
+
+        p = planes[i]
+        t = max(float(p["appearance"]), float(p["earliest"]))
+
+        prev = last_plane_on_runway[r]
+        if prev != -1:
+            t = max(t, last_time_on_runway[r] + float(sep[prev][i]))
+
+        # If the earliest feasible time is after the target, that's still allowed; the
+        # solver contract is to provide a placeholder built only from instance data.
+        t = min(max(t, float(p["earliest"])), float(p["latest"]))
+
+        landing_times[i] = t
+        last_plane_on_runway[r] = i
+        last_time_on_runway[r] = t
+
+    return {
+        "landing_times": landing_times,
+        "runways": runways,
+    }
+```

@@ -1,0 +1,45 @@
+{
+  "problem": "aircraft_landing",
+  "probes": 589,
+  "verdicts": {
+    "agree": 589
+  },
+  "objective_on_feasible": {
+    "equal": 270
+  },
+  "by_kind": {
+    "single_runway/feasible": {
+      "agree": 17
+    },
+    "single_runway/too_early": {
+      "agree": 17
+    },
+    "single_runway/too_late": {
+      "agree": 17
+    },
+    "single_runway/bad_runway": {
+      "agree": 17
+    },
+    "single_runway/random_time": {
+      "agree": 51
+    },
+    "multi_runway/feasible": {
+      "agree": 47
+    },
+    "multi_runway/too_early": {
+      "agree": 47
+    },
+    "multi_runway/too_late": {
+      "agree": 47
+    },
+    "multi_runway/bad_runway": {
+      "agree": 47
+    },
+    "multi_runway/random_time": {
+      "agree": 141
+    },
+    "multi_runway/random_runway": {
+      "agree": 141
+    }
+  }
+}

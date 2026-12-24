@@ -1,0 +1,50 @@
+```python
+def is_feasible_schedule(instance, solution):
+    """Check whether all landing times satisfy time windows and runway separation constraints."""
+    n = instance["num_planes"]
+    m = instance["num_runways"]
+    planes = instance["planes"]
+    sep = instance["separation"]
+
+    landing_times = solution.get("landing_times", None)
+    runways = solution.get("runways", None)
+
+    if not isinstance(landing_times, list) or not isinstance(runways, list):
+        return False
+    if len(landing_times) != n or len(runways) != n:
+        return False
+
+    # Basic type and runway validation
+    for i in range(n):
+        t = landing_times[i]
+        r = runways[i]
+        if not isinstance(r, int) or r < 1 or r > m:
+            return False
+        if not isinstance(t, (int, float)):
+            return False
+
+    # Time-window and appearance constraints
+    for i in range(n):
+        t = float(landing_times[i])
+        p = planes[i]
+        appearance = float(p["appearance"])
+        earliest = float(p["earliest"])
+        latest = float(p["latest"])
+        if t < appearance or t < earliest or t > latest:
+            return False
+
+    # Separation constraints: if plane i lands at or before plane j,
+    # enforce t_j - t_i >= sep[i][j].
+    for i in range(n):
+        ti = float(landing_times[i])
+        for j in range(n):
+            if i == j:
+                continue
+            tj = float(landing_times[j])
+            if ti <= tj:
+                required = float(sep[i][j])
+                if tj - ti < required:
+                    return False
+
+    return True
+```

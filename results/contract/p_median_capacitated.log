@@ -1,0 +1,51 @@
+Output: runs\p_median_capacitated\contract_openai_20261224T094556_785185Z
+Stage Zero: Input Designer (I) — generate + reviewer
+OpenAI request 1/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+OpenAI request 2/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+OpenAI request 3/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+OpenAI request 4/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+OpenAI request 5/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+OpenAI request 6/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+OpenAI request 7/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+[Input Designer] passed after 3 repairs
+Stage Zero: derived precise input structure from a parsed instance
+Stage Zero: Output Designer (O) — generate + reviewer
+OpenAI request 8/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+OpenAI request 9/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+[Output Designer] passed
+Stage Zero: Tool Designer (T core) — is_feasible + objective, validated by a heuristic
+OpenAI request 10/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+[Tool Designer (core)] passed
+Stage Zero: Helper Designer (iterative) — accumulate 2 validated helpers by repeated plan/implement/validate/discard rounds
+OpenAI request 11/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Helper Designer (iterative): round 1 — 0/2 admitted, proposing 'greedy_capacity_feasible_assignment'
+OpenAI request 12/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+OpenAI request 13/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Helper Designer: helper 'greedy_capacity_feasible_assignment' accepted
+OpenAI request 14/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Helper Designer (iterative): round 2 — 1/2 admitted, proposing 'median_swap_delta'
+OpenAI request 15/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+OpenAI request 16/40
+HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Helper Designer: helper 'median_swap_delta' accepted
+Helper Designer (iterative): done — 2/2 helpers admitted: ['greedy_capacity_feasible_assignment', 'median_swap_delta']
+Stage Zero: final self-check passed (placeholder solution feasible + scored on the full contract)
+Stage Zero complete -> runs\p_median_capacitated\contract_openai_20261224T094556_785185Z\contract
+Contract written to runs\p_median_capacitated\contract_openai_20261224T094556_785185Z\contract
+LLM stats: {'model': 'gpt-5.4-mini', 'n_calls': 16, 'n_failed_calls': 0, 'prompt_tokens_total': 50143, 'completion_tokens_total': 23818}
+exit 0

@@ -1,0 +1,53 @@
+{
+  "F_test": [
+    [
+      0.9999999999989999,
+      0.9999999999989999,
+      0.9999999999989999
+    ],
+    [
+      0.9999999999989999,
+      0.9999999999989999,
+      0.9999999999989999
+    ]
+  ],
+  "infos": [
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.38066911697387695
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.3886237144470215
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.5856966972351074
+      }
+    ],
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.9088072776794434
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.919750452041626
+      },
+      {
+        "status": "ok",
+        "elapsed": 1.2399377822875977
+      }
+    ]
+  ],
+  "cpi_test": 0.9999999999989999,
+  "per_instance_best": [
+    0.9999999999989999,
+    0.9999999999989999
+  ],
+  "instance_paths": [
+    "problems\\p_median_capacitated\\instances\\pmedcap1.txt::3",
+    "problems\\p_median_capacitated\\instances\\pmedcap1.txt::4"
+  ]
+}

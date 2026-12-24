@@ -1,0 +1,18 @@
+```python
+def total_penalty(instance, landing_times):
+    """Compute the sum of earliness/lateness penalties for a full landing-time assignment."""
+    planes = instance["planes"]
+
+    if isinstance(landing_times, dict):
+        landing_times = landing_times["landing_times"]
+
+    total = 0.0
+    for i, t in enumerate(landing_times):
+        p = planes[i]
+        target = p["target"]
+        if t < target:
+            total += (target - t) * p["penalty_early"]
+        else:
+            total += (t - target) * p["penalty_late"]
+    return float(total)
+```

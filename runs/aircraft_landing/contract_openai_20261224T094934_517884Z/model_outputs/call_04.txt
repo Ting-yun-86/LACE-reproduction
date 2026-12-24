@@ -1,0 +1,16 @@
+```python
+HELPERS_PLAN = [
+    dict(
+        name="total_penalty",
+        purpose="Compute the sum of earliness/lateness penalties for a full landing-time assignment."
+    ),
+    dict(
+        name="schedule_feasibility",
+        purpose="Check whether a complete schedule satisfies all time-window and runway-separation constraints."
+    ),
+    dict(
+        name="local_move_delta",
+        purpose="Evaluate the penalty change and any constraint impact caused by changing one plane's landing time or runway."
+    ),
+]
+```

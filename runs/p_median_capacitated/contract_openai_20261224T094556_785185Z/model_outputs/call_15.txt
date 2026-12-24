@@ -1,0 +1,109 @@
+```python
+def median_swap_delta(instance, solution, remove_median_id, add_customer_id):
+    """Compute feasibility and total-cost change for swapping one selected median with one non-median customer."""
+    import math
+
+    customers = instance["customers"]
+    capacity = int(instance["capacity"])
+    cust_by_id = {int(c["customer_id"]): c for c in customers}
+
+    medians = list(solution["medians"])
+    if remove_median_id not in medians:
+        return {
+            "feasible": False,
+            "reason": "remove_median_id is not currently a selected median",
+            "delta": None,
+            "new_total_cost": None,
+            "new_medians": None,
+            "new_assignments": None,
+        }
+    if add_customer_id in medians:
+        return {
+            "feasible": False,
+            "reason": "add_customer_id is already a selected median",
+            "delta": None,
+            "new_total_cost": None,
+            "new_medians": None,
+            "new_assignments": None,
+        }
+    if remove_median_id not in cust_by_id or add_customer_id not in cust_by_id:
+        return {
+            "feasible": False,
+            "reason": "invalid customer id",
+            "delta": None,
+            "new_total_cost": None,
+            "new_medians": None,
+            "new_assignments": None,
+        }
+
+    new_medians = [mid for mid in medians if mid != remove_median_id] + [add_customer_id]
+    median_set = set(new_medians)
+
+    # Fixed self-assignments for medians
+    new_assignments = {mid: mid for mid in new_medians}
+    remaining_capacity = {mid: capacity - int(cust_by_id[mid]["demand"]) for mid in new_medians}
+
+    # If any median violates capacity by itself, infeasible immediately
+    if any(rem < 0 for rem in remaining_capacity.values()):
+        return {
+            "feasible": False,
+            "reason": "selected median exceeds capacity by itself",
+            "delta": None,
+            "new_total_cost": None,
+            "new_medians": new_medians,
+            "new_assignments": None,
+        }
+
+    # Customers to assign: all non-medians
+    non_medians = [cid for cid in cust_by_id.keys() if cid not in median_set]
+
+    def dist(cid, mid):
+        c = cust_by_id[cid]
+        m = cust_by_id[mid]
+        dx = int(c["x"]) - int(m["x"])
+        dy = int(c["y"]) - int(m["y"])
+        return int(math.isqrt(dx * dx + dy * dy))
+
+    # Greedy assignment: highest-demand customers first, tie by farthest best option
+    def sort_key(cid):
+        d = int(cust_by_id[cid]["demand"])
+        best = min(dist(cid, mid) for mid in new_medians)
+        return (-d, -best, cid)
+
+    for cid in sorted(non_medians, key=sort_key):
+        demand = int(cust_by_id[cid]["demand"])
+        candidates = []
+        for mid in new_medians:
+            if remaining_capacity[mid] >= demand:
+                candidates.append((dist(cid, mid), mid))
+        if not candidates:
+            return {
+                "feasible": False,
+                "reason": "no feasible median available for a customer under capacity",
+                "delta": None,
+                "new_total_cost": None,
+                "new_medians": new_medians,
+                "new_assignments": None,
+            }
+        candidates.sort(key=lambda x: (x[0], x[1]))
+        _, chosen_mid = candidates[0]
+        new_assignments[cid] = chosen_mid
+        remaining_capacity[chosen_mid] -= demand
+
+    # Compute total cost
+    new_total_cost = 0
+    for cid, mid in new_assignments.items():
+        new_total_cost += dist(cid, mid)
+
+    old_total_cost = int(solution.get("total_cost", 0))
+    delta = int(new_total_cost - old_total_cost)
+
+    return {
+        "feasible": True,
+        "reason": None,
+        "delta": delta,
+        "new_total_cost": int(new_total_cost),
+        "new_medians": new_medians,
+        "new_assignments": new_assignments,
+    }
+```

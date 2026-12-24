@@ -1,0 +1,247 @@
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    import time
+    import math
+    import random
+
+    start = time.time()
+    deadline = start + max(0.01, float(time_limit_s) * 0.98)
+
+    n = int(instance["n"])
+    p = int(instance["p"])
+    customers = instance["customers"]
+
+    # Build mappings: 0-indexed position <-> customer id
+    ids = [cust[0] for cust in customers]
+    id_by_pos = ids
+    pos_by_id = {cid: i for i, cid in enumerate(ids)}
+    coords = [(cust[1], cust[2]) for cust in customers]
+    demand = [cust[3] for cust in customers]
+
+    # Optional tool handles
+    is_feasible = tools.get("is_feasible")
+    objective_tool = tools.get("objective")
+    greedy_p_picks_by_distance = tools.get("greedy_p_picks_by_distance")
+    assignment_by_nearest_feasible = tools.get("assignment_by_nearest_feasible")
+    apply_swap_open_close = tools.get("apply_swap_open_close")
+    ilp_cpm = tools.get("ilp_cpm")
+
+    def now():
+        return time.time()
+
+    def time_left():
+        return deadline - time.time()
+
+    def dist_cost(i, j):
+        xi, yi = coords[i]
+        xj, yj = coords[j]
+        return int(math.floor(math.sqrt((xi - xj) ** 2 + (yi - yj) ** 2)))
+
+    def compute_objective_from_pos(open_set_pos, assignment_pos):
+        total = 0
+        for i, a in enumerate(assignment_pos):
+            if a is None or a < 0 or a >= n:
+                return None
+            total += dist_cost(i, a)
+        return total
+
+    def to_solution_from_pos(open_set_pos, assignment_pos):
+        medians = [id_by_pos[i] for i in open_set_pos]
+        assignments = [id_by_pos[a] for a in assignment_pos]
+        obj = compute_objective_from_pos(open_set_pos, assignment_pos)
+        return {"objective": obj if obj is not None else 10**18, "medians": medians, "assignments": assignments}
+
+    def feasible_solution(sol):
+        if is_feasible is not None:
+            try:
+                ok, _ = is_feasible(sol)
+                return ok
+            except Exception:
+                return False
+        return True
+
+    best = None
+    best_obj = float("inf")
+
+    def consider(open_set_pos, assignment_pos):
+        nonlocal best, best_obj
+        if open_set_pos is None or assignment_pos is None:
+            return
+        if len(open_set_pos) != p or len(assignment_pos) != n:
+            return
+        if any(a is None or a < 0 or a >= n for a in assignment_pos):
+            return
+        sol = to_solution_from_pos(open_set_pos, assignment_pos)
+        if not feasible_solution(sol):
+            return
+        obj = sol["objective"]
+        if obj is None:
+            return
+        if obj < best_obj:
+            best_obj = obj
+            best = sol
+
+    # First try exact ILP on small instances or if likely feasible quickly.
+    if ilp_cpm is not None and time_left() > 0.2:
+        try:
+            ilp_budget = min(1.5, max(0.1, time_left() * 0.5))
+            sol = ilp_cpm(time_limit_s=ilp_budget)
+            if sol is not None and feasible_solution(sol):
+                return sol
+        except Exception:
+            pass
+
+    # Main constructive heuristic using greedy seeding + greedy routing + swap local search.
+    def run_from_open_set(open_set_pos, local_t=0.5):
+        if open_set_pos is None or len(open_set_pos) != p:
+            return
+        try:
+            if assignment_by_nearest_feasible is None:
+                return
+            assign = assignment_by_nearest_feasible(open_set_pos)
+            if assign is None:
+                return
+            if any(a is None or a < 0 for a in assign):
+                return
+            consider(open_set_pos, assign)
+            if apply_swap_open_close is not None and time_left() > 0.05:
+                try:
+                    t = min(local_t, max(0.02, time_left() * 0.5))
+                    os2, as2 = apply_swap_open_close(open_set_pos, t_limit=t)
+                    if os2 is not None and as2 is not None:
+                        consider(os2, as2)
+                except Exception:
+                    pass
+        except Exception:
+            return
+
+    # Greedy seed from tool
+    if greedy_p_picks_by_distance is not None and time_left() > 0.05:
+        try:
+            open_set = greedy_p_picks_by_distance()
+            if open_set is not None and len(open_set) == p:
+                run_from_open_set(list(open_set), local_t=min(0.8, max(0.05, time_left() * 0.4)))
+        except Exception:
+            pass
+
+    # Randomized restarts: pick medians biased by demand and spatial spread.
+    rng = random.Random((n << 16) ^ p ^ int(time.time() * 1e6) & 0xFFFFFFFF)
+    all_pos = list(range(n))
+
+    # Precompute a simple centrality score using a tiny sample for speed
+    sample_size = min(18, n)
+    sample_idx = list(range(n))
+    if n > sample_size:
+        rng.shuffle(sample_idx)
+        sample_idx = sample_idx[:sample_size]
+
+    centrality = [0.0] * n
+    for i in range(n):
+        s = 0.0
+        xi, yi = coords[i]
+        for j in sample_idx:
+            xj, yj = coords[j]
+            s += math.sqrt((xi - xj) ** 2 + (yi - yj) ** 2)
+        centrality[i] = s / max(1, len(sample_idx))
+
+    # Generate a small pool of promising candidates
+    cand = list(range(n))
+    cand.sort(key=lambda i: (-demand[i], centrality[i]))
+    top_pool = cand[: max(p * 3, min(n, 50))]
+
+    # Multiple random / biased initial open sets
+    attempts = 0
+    max_attempts = 12 if n <= 200 else 8
+    while attempts < max_attempts and time_left() > 0.05:
+        attempts += 1
+        if attempts == 1 and greedy_p_picks_by_distance is not None:
+            continue
+
+        if attempts % 3 == 0:
+            # demand-biased sample from top_pool
+            pool = top_pool[:] if top_pool else all_pos[:]
+            rng.shuffle(pool)
+            open_set = pool[:p]
+        elif attempts % 3 == 1:
+            # random sample
+            open_set = rng.sample(all_pos, p)
+        else:
+            # semi-deterministic: combine high-demand and spread
+            open_set = []
+            used = set()
+            for idx in cand:
+                if idx not in used:
+                    open_set.append(idx)
+                    used.add(idx)
+                    if len(open_set) == p:
+                        break
+            if len(open_set) < p:
+                remaining = [i for i in all_pos if i not in used]
+                rng.shuffle(remaining)
+                open_set.extend(remaining[: p - len(open_set)])
+
+        run_from_open_set(open_set, local_t=min(0.4, max(0.03, time_left() * 0.2)))
+
+    # If still nothing feasible, try a fallback with smallest-demand medians (can sometimes fit better)
+    if best is None and time_left() > 0.05:
+        try:
+            open_set = sorted(range(n), key=lambda i: (demand[i], centrality[i]))[:p]
+            run_from_open_set(open_set, local_t=min(0.5, max(0.05, time_left() * 0.3)))
+        except Exception:
+            pass
+
+    # Final fallback: if we have a best solution, return it.
+    if best is not None:
+        return best
+
+    # Last-resort feasible construction attempt: repeatedly try randomized open sets until time ends.
+    # If a feasible solution is found, return it.
+    while time_left() > 0.03:
+        try:
+            open_set = rng.sample(all_pos, p)
+            assign = assignment_by_nearest_feasible(open_set) if assignment_by_nearest_feasible is not None else None
+            if assign is None or any(a is None or a < 0 for a in assign):
+                continue
+            sol = to_solution_from_pos(open_set, assign)
+            if feasible_solution(sol):
+                return sol
+        except Exception:
+            continue
+
+    # Absolute emergency fallback: return the best greedy seed if available, even if not proven feasible.
+    # But we try to make it feasible via a last call to assignment tool.
+    try:
+        if greedy_p_picks_by_distance is not None and assignment_by_nearest_feasible is not None:
+            open_set = greedy_p_picks_by_distance()
+            assign = assignment_by_nearest_feasible(open_set)
+            if assign is not None and all(a is not None and a >= 0 for a in assign):
+                sol = to_solution_from_pos(open_set, assign)
+                if feasible_solution(sol):
+                    return sol
+    except Exception:
+        pass
+
+    # Final final fallback: trivial identity-ish selection and nearest-feasible assignment if possible.
+    try:
+        open_set = list(range(min(p, n)))
+        if len(open_set) < p:
+            open_set += [0] * (p - len(open_set))
+        assign = assignment_by_nearest_feasible(open_set) if assignment_by_nearest_feasible is not None else None
+        if assign is not None and all(a is not None and a >= 0 for a in assign):
+            sol = to_solution_from_pos(open_set, assign)
+            if feasible_solution(sol):
+                return sol
+    except Exception:
+        pass
+
+    # If absolutely nothing works, construct a syntactically valid but likely infeasible solution
+    # using the first p customers and self-assignments, to avoid crashing. This should rarely happen.
+    medians = [id_by_pos[i] for i in range(min(p, n))]
+    if len(medians) < p and n > 0:
+        medians += [id_by_pos[0]] * (p - len(medians))
+    assignments = [medians[0] if medians else 0 for _ in range(n)]
+    obj = 0
+    if n > 0 and medians:
+        mpos = pos_by_id[medians[0]]
+        for i in range(n):
+            obj += dist_cost(i, mpos)
+    return {"objective": obj, "medians": medians, "assignments": assignments}

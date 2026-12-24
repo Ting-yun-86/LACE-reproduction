@@ -1,0 +1,9 @@
+{
+  "problem": "p_median_capacitated",
+  "model": "gpt-5.4-mini",
+  "reasoning_effort": "low",
+  "max_calls": 40,
+  "adopt": false,
+  "example": "aircraft_landing",
+  "helpers": 2
+}

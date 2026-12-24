@@ -1,0 +1,331 @@
+```python
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    import time
+    import math
+    import random
+
+    start = time.time()
+    deadline = start + max(0.01, float(time_limit_s) * 0.98)
+
+    n = int(instance["n"])
+    p = int(instance["p"])
+    customers = instance["customers"]
+
+    ids = [c[0] for c in customers]
+    coords = [(float(c[1]), float(c[2])) for c in customers]
+    demand = [float(c[3]) for c in customers]
+    id_by_pos = ids[:]
+    pos_by_id = {cid: i for i, cid in enumerate(ids)}
+
+    # Tools
+    t_is_feasible = tools.get("is_feasible")
+    t_objective = tools.get("objective")
+    t_greedy = tools.get("greedy_p_picks_by_distance")
+    t_assign = tools.get("assignment_by_nearest_feasible")
+    t_swap = tools.get("apply_swap_open_close")
+    t_ilp = tools.get("ilp_cpm")
+    t_to_solution = tools.get("to_solution")
+
+    rng = random.Random((n << 16) ^ (p << 8) ^ int(time.time() * 1e6) & 0xFFFFFFFF)
+
+    def time_left():
+        return deadline - time.time()
+
+    def feasible(sol):
+        if sol is None:
+            return False
+        if t_is_feasible is None:
+            return True
+        try:
+            ok, _ = t_is_feasible(sol)
+            return bool(ok)
+        except Exception:
+            return False
+
+    def dist_cost(i, j):
+        xi, yi = coords[i]
+        xj, yj = coords[j]
+        return int(math.floor(math.sqrt((xi - xj) ** 2 + (yi - yj) ** 2)))
+
+    def objective_from_pos(open_set, assignment):
+        if assignment is None or len(assignment) != n:
+            return None
+        total = 0
+        for i, a in enumerate(assignment):
+            if a is None or a < 0 or a >= n:
+                return None
+            total += dist_cost(i, a)
+        return total
+
+    def build_solution(open_set, assignment):
+        if open_set is None or assignment is None:
+            return None
+        if len(open_set) != p or len(assignment) != n:
+            return None
+        medians = [id_by_pos[i] for i in open_set]
+        assignments = [id_by_pos[a] for a in assignment]
+        if t_to_solution is not None:
+            try:
+                sol = t_to_solution(open_set, assignment)
+                if sol is not None:
+                    return sol
+            except Exception:
+                pass
+        obj = objective_from_pos(open_set, assignment)
+        if obj is None:
+            obj = 10**18
+        return {"objective": obj, "medians": medians, "assignments": assignments}
+
+    best_sol = None
+    best_obj = float("inf")
+
+    def consider(sol):
+        nonlocal best_sol, best_obj
+        if sol is None:
+            return
+        if not feasible(sol):
+            return
+        try:
+            obj = float(t_objective(sol)) if t_objective is not None else float(sol["objective"])
+        except Exception:
+            try:
+                obj = float(sol["objective"])
+            except Exception:
+                return
+        if obj < best_obj:
+            best_obj = obj
+            best_sol = sol
+
+    # Quick exact attempt for small/medium instances or if enough time.
+    if t_ilp is not None and time_left() > 0.25:
+        try:
+            budget = min(1.5, max(0.15, time_left() * 0.45))
+            sol = t_ilp(time_limit_s=budget)
+            consider(sol)
+            if best_sol is not None and time_left() < 0.1:
+                return best_sol
+        except Exception:
+            pass
+
+    def repair_open_set(open_set):
+        # Ensure unique, valid, length p
+        seen = set()
+        repaired = []
+        for x in open_set or []:
+            if 0 <= x < n and x not in seen:
+                repaired.append(x)
+                seen.add(x)
+            if len(repaired) == p:
+                break
+        if len(repaired) < p:
+            # Fill by low-demand first, then random
+            remaining = [i for i in range(n) if i not in seen]
+            remaining.sort(key=lambda i: (demand[i], i))
+            for x in remaining:
+                repaired.append(x)
+                if len(repaired) == p:
+                    break
+        if len(repaired) < p:
+            repaired.extend([0] * (p - len(repaired)))
+        return repaired[:p]
+
+    def greedy_center_seed():
+        if t_greedy is not None:
+            try:
+                s = t_greedy()
+                if s is not None:
+                    return repair_open_set(list(s))
+            except Exception:
+                pass
+        return list(range(min(p, n))) + ([0] * max(0, p - n))
+
+    def farthest_seed():
+        # k-medoids style farthest-point seeding with demand bias.
+        if n == 0:
+            return []
+        # Start with a high-demand candidate near the weighted center.
+        cx = sum(coords[i][0] * demand[i] for i in range(n)) / max(1e-9, sum(demand))
+        cy = sum(coords[i][1] * demand[i] for i in range(n)) / max(1e-9, sum(demand))
+        first = min(range(n), key=lambda i: ((coords[i][0] - cx) ** 2 + (coords[i][1] - cy) ** 2, -demand[i], i))
+        open_set = [first]
+        min_d = [dist_cost(i, first) for i in range(n)]
+        while len(open_set) < p:
+            best = None
+            best_key = None
+            for i in range(n):
+                if i in open_set:
+                    continue
+                # Encourage spread and high-demand nodes
+                key = (min_d[i] - 0.15 * demand[i], -demand[i], i)
+                if best_key is None or key > best_key:
+                    best_key = key
+                    best = i
+            if best is None:
+                break
+            open_set.append(best)
+            for i in range(n):
+                d = dist_cost(i, best)
+                if d < min_d[i]:
+                    min_d[i] = d
+        return repair_open_set(open_set)
+
+    def demand_seed():
+        order = sorted(range(n), key=lambda i: (-demand[i], i))
+        return repair_open_set(order[:p])
+
+    def random_seed():
+        if p >= n:
+            return repair_open_set(list(range(n)))
+        return rng.sample(range(n), p)
+
+    def mixed_seed():
+        # Combine high-demand and spatial diversity
+        if n == 0:
+            return []
+        order = sorted(range(n), key=lambda i: (-demand[i], i))
+        pool = order[: min(n, max(3 * p, 20))]
+        open_set = []
+        if pool:
+            open_set.append(pool[0])
+        while len(open_set) < p and len(open_set) < n:
+            cand = None
+            cand_key = None
+            for i in pool:
+                if i in open_set:
+                    continue
+                if not open_set:
+                    score = (demand[i], -i)
+                else:
+                    md = min(dist_cost(i, j) for j in open_set)
+                    score = (md + 0.05 * demand[i], demand[i], -i)
+                if cand_key is None or score > cand_key:
+                    cand_key = score
+                    cand = i
+            if cand is None:
+                break
+            open_set.append(cand)
+        return repair_open_set(open_set)
+
+    def run_from_open(open_set, local_t):
+        if t_assign is None:
+            return
+        try:
+            assignment = t_assign(open_set)
+        except Exception:
+            return
+        if assignment is None or any(a is None or a < 0 or a >= n for a in assignment):
+            return
+        sol = build_solution(open_set, assignment)
+        consider(sol)
+        if t_swap is not None and time_left() > 0.03:
+            try:
+                tt = max(0.02, min(local_t, time_left() * 0.55))
+                os2, as2 = t_swap(open_set, t_limit=tt)
+                if os2 is not None and as2 is not None:
+                    sol2 = build_solution(list(os2), list(as2))
+                    consider(sol2)
+            except Exception:
+                pass
+
+    # Core search: multiple diversified starts.
+    seeds = []
+    seeds.append(greedy_center_seed())
+    seeds.append(farthest_seed())
+    seeds.append(demand_seed())
+    seeds.append(mixed_seed())
+
+    # Add randomized perturbations around strong seeds
+    base = seeds[0] if seeds else list(range(min(p, n)))
+    for _ in range(6):
+        if n == 0:
+            break
+        if len(base) >= p:
+            os = base[:]
+            # Replace a small number of medians
+            k = 1 if p <= 8 else 2 if p <= 20 else 3
+            reps = rng.sample(range(p), k=min(k, p))
+            closed = [i for i in range(n) if i not in set(os)]
+            rng.shuffle(closed)
+            for idx, rid in enumerate(reps):
+                if idx < len(closed):
+                    os[rid] = closed[idx]
+            seeds.append(repair_open_set(os))
+        else:
+            seeds.append(random_seed())
+
+    # Execute seeds with adaptive local budgets
+    for idx, open_set in enumerate(seeds):
+        if time_left() <= 0.03:
+            break
+        run_from_open(open_set, local_t=min(0.8, max(0.05, time_left() * 0.35)))
+        if best_sol is not None and time_left() < 0.08:
+            break
+
+    # Intensification around best found solution
+    if best_sol is not None and t_swap is not None and time_left() > 0.05:
+        try:
+            cid_to_idx = pos_by_id
+            current_open = [cid_to_idx[m] for m in best_sol["medians"] if m in cid_to_idx]
+            current_open = repair_open_set(current_open)
+            # A few focused local search rounds
+            rounds = 0
+            while time_left() > 0.04 and rounds < 4:
+                rounds += 1
+                tt = max(0.03, min(1.0, time_left() * 0.45))
+                os2, as2 = t_swap(current_open, t_limit=tt)
+                if os2 is None or as2 is None:
+                    break
+                sol2 = build_solution(list(os2), list(as2))
+                consider(sol2)
+                if sol2 is None:
+                    break
+                try:
+                    current_open = [cid_to_idx[m] for m in sol2["medians"] if m in cid_to_idx]
+                    current_open = repair_open_set(current_open)
+                except Exception:
+                    break
+        except Exception:
+            pass
+
+    # If still no feasible solution, try a few more randomized constructions quickly.
+    if best_sol is None and t_assign is not None:
+        tries = 0
+        all_pos = list(range(n))
+        while time_left() > 0.03 and tries < 12:
+            tries += 1
+            if n == 0:
+                break
+            if p <= n:
+                open_set = rng.sample(all_pos, p)
+            else:
+                open_set = repair_open_set(list(range(n)))
+            run_from_open(open_set, local_t=min(0.25, max(0.02, time_left() * 0.2)))
+            if best_sol is not None and tries >= 3:
+                break
+
+    # Final fallback: any feasible solution from greedy assignment if possible.
+    if best_sol is None and t_greedy is not None and t_assign is not None and time_left() > 0.02:
+        try:
+            open_set = repair_open_set(list(t_greedy()))
+            assignment = t_assign(open_set)
+            if assignment is not None and all(a is not None and a >= 0 for a in assignment):
+                sol = build_solution(open_set, assignment)
+                consider(sol)
+        except Exception:
+            pass
+
+    # Emergency deterministic fallback: first p customer ids as medians, best-effort assignment.
+    if best_sol is None:
+        open_set = repair_open_set(list(range(min(p, n))))
+        if n > 0 and len(open_set) < p:
+            open_set += [0] * (p - len(open_set))
+        assignment = [open_set[0] if open_set else 0 for _ in range(n)]
+        sol = build_solution(open_set, assignment)
+        if sol is None:
+            medians = [id_by_pos[i] for i in open_set[:p]]
+            assignments = [medians[0] for _ in range(n)] if medians else [0 for _ in range(n)]
+            sol = {"objective": 0, "medians": medians, "assignments": assignments}
+        return sol
+
+    return best_sol
+```

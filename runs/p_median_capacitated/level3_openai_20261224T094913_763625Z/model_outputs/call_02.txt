@@ -1,0 +1,326 @@
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    import time
+    import math
+    import random
+
+    start = time.time()
+    deadline = start + max(0.01, float(time_limit_s))
+
+    n = int(instance["n"])
+    p = int(instance["p"])
+    Q = float(instance["Q"])
+    customers = instance["customers"]
+
+    # ---- helpers ----
+    def time_left():
+        return deadline - time.time()
+
+    def safe_feasible(sol):
+        try:
+            ok, _ = tools["is_feasible"](sol)
+            return ok
+        except Exception:
+            return False
+
+    def objective_of(open_set, assignment):
+        try:
+            sol = tools["to_solution"](open_set, assignment)
+            return sol["objective"], sol
+        except Exception:
+            return float("inf"), None
+
+    def build_solution(open_set, assignment):
+        obj, sol = objective_of(open_set, assignment)
+        if sol is not None and safe_feasible(sol):
+            return sol
+        return None
+
+    def random_open_set():
+        # Bias toward greedy + random sampling of the rest.
+        base = []
+        if "greedy_p_picks_by_distance" in tools:
+            try:
+                base = list(tools["greedy_p_picks_by_distance"]())
+            except Exception:
+                base = []
+        if len(base) > p:
+            base = base[:p]
+        seen = set(base)
+        remaining = [i for i in range(n) if i not in seen]
+        random.shuffle(remaining)
+        # Mix in some random candidates to diversify.
+        k = max(0, p - len(base))
+        extra = remaining[:k]
+        return base + extra
+
+    def worst_open_facility_by_current_assignment(open_set, assignment):
+        # Choose an open facility whose removal likely hurts least.
+        loads = {f: 0.0 for f in open_set}
+        for j, f in enumerate(assignment):
+            if f in loads:
+                loads[f] += customers[j][3]
+        # Prefer removing lightly loaded facilities; tie-break by higher index randomness.
+        return min(open_set, key=lambda f: (loads.get(f, 0.0), random.random()))
+
+    def candidate_closed_facilities(open_set, assignment, max_candidates=12):
+        open_set = set(open_set)
+        unassigned = [j for j, a in enumerate(assignment) if a is None or a < 0 or a >= n]
+        if not unassigned:
+            return []
+        # Score closed candidates by proximity to unassigned customers and by demand-fit potential.
+        scores = []
+        for c in range(n):
+            if c in open_set:
+                continue
+            s = 0.0
+            for j in unassigned[: min(len(unassigned), 25)]:
+                try:
+                    s += tools["cost"](c, j)
+                except Exception:
+                    # fallback coordinate-based if needed
+                    cx, cy = customers[j][1], customers[j][2]
+                    mx, my = customers[c][1], customers[c][2]
+                    s += math.floor(math.hypot(cx - mx, cy - my))
+            scores.append((s, c))
+        scores.sort()
+        return [c for _, c in scores[:max_candidates]]
+
+    def try_repair(open_set, assignment, max_rounds=4):
+        best = None
+        best_obj = float("inf")
+
+        # First, try the provided local search if feasible enough.
+        t0 = time_left()
+        if t0 > 0.2:
+            try:
+                os2, asg2 = tools["apply_swap_open_close"](open_set, t_limit=max(0.01, min(1.5, t0 * 0.5)))
+                sol = build_solution(os2, asg2)
+                if sol is not None:
+                    return os2, asg2, sol
+                # Even if not feasible, keep for further repairs.
+                open_set, assignment = os2, asg2
+            except Exception:
+                pass
+
+        for _ in range(max_rounds):
+            if time_left() <= 0.05:
+                break
+            unassigned = [j for j, a in enumerate(assignment) if a is None or a < 0 or a >= n]
+            if not unassigned:
+                sol = build_solution(open_set, assignment)
+                if sol is not None:
+                    return open_set, assignment, sol
+
+            cand_closed = candidate_closed_facilities(open_set, assignment, max_candidates=10)
+            if not cand_closed:
+                cand_closed = [c for c in range(n) if c not in set(open_set)][:10]
+
+            open_list = list(open_set)
+            # Try swapping in promising closed facilities, replacing a likely weak open one.
+            for c in cand_closed:
+                if time_left() <= 0.02:
+                    break
+                replace_candidates = [worst_open_facility_by_current_assignment(open_list, assignment)] if open_list else []
+                # Add a few random open facilities to diversify.
+                if len(open_list) > 1:
+                    replace_candidates += random.sample(open_list, k=min(3, len(open_list)))
+                tried = set()
+                for r in replace_candidates:
+                    if r in tried:
+                        continue
+                    tried.add(r)
+                    new_open = [x for x in open_list if x != r] + [c]
+                    try:
+                        new_asg = tools["assignment_by_nearest_feasible"](new_open)
+                    except Exception:
+                        continue
+                    sol = build_solution(new_open, new_asg)
+                    if sol is not None:
+                        obj = sol["objective"]
+                        if obj < best_obj:
+                            best_obj = obj
+                            best = (new_open, new_asg, sol)
+                            # Good enough: return first feasible improvement.
+                            return best
+
+            # If still not feasible, random restart around greedy/open set.
+            if time_left() > 0.1:
+                new_open = random_open_set()
+                try:
+                    new_asg = tools["assignment_by_nearest_feasible"](new_open)
+                except Exception:
+                    continue
+                sol = build_solution(new_open, new_asg)
+                if sol is not None:
+                    obj = sol["objective"]
+                    if obj < best_obj:
+                        best_obj = obj
+                        best = (new_open, new_asg, sol)
+                        return best
+
+        return best
+
+    # ---- very small instances: exact solve if possible ----
+    if n <= 90 and time_left() > 0.5 and "ilp_cpm" in tools:
+        try:
+            sol = tools["ilp_cpm"](time_limit_s=max(0.1, min(time_left() * 0.8, time_limit_s)))
+            if sol is not None and safe_feasible(sol):
+                return sol
+        except Exception:
+            pass
+
+    # ---- main heuristic ----
+    best_sol = None
+    best_obj = float("inf")
+
+    # Initial greedy construction.
+    open_set = []
+    try:
+        open_set = list(tools["greedy_p_picks_by_distance"]())
+    except Exception:
+        # fallback random set
+        open_set = random.sample(range(n), k=min(p, n))
+    if len(open_set) != p:
+        # fix length
+        seen = set()
+        fixed = []
+        for x in open_set:
+            if x not in seen and 0 <= x < n:
+                fixed.append(x)
+                seen.add(x)
+            if len(fixed) == p:
+                break
+        if len(fixed) < p:
+            for x in range(n):
+                if x not in seen:
+                    fixed.append(x)
+                    seen.add(x)
+                if len(fixed) == p:
+                    break
+        open_set = fixed
+
+    try:
+        assignment = tools["assignment_by_nearest_feasible"](open_set)
+    except Exception:
+        assignment = [-1] * n
+
+    sol = build_solution(open_set, assignment)
+    if sol is not None:
+        best_sol = sol
+        best_obj = sol["objective"]
+
+    # Try local search / repair with time budget.
+    if time_left() > 0.05:
+        repaired = try_repair(open_set, assignment, max_rounds=5)
+        if repaired is not None:
+            os2, asg2, sol2 = repaired
+            if sol2 is not None and sol2["objective"] < best_obj:
+                best_sol = sol2
+                best_obj = sol2["objective"]
+
+    # Multi-start diversification if time remains.
+    restarts = 0
+    while time_left() > 0.12 and restarts < 6:
+        restarts += 1
+        # Generate a diversified open set by mixing greedy with random picks.
+        base = []
+        try:
+            base = list(tools["greedy_p_picks_by_distance"]())
+        except Exception:
+            base = []
+        seen = set(base)
+        pool = [i for i in range(n) if i not in seen]
+        random.shuffle(pool)
+        # Replace a few greedy picks.
+        kswap = min(len(base), max(1, p // 5))
+        if len(base) >= kswap:
+            for idx in random.sample(range(len(base)), k=kswap):
+                if pool:
+                    base[idx] = pool.pop()
+        # Fill/truncate to p.
+        seen = set()
+        new_open = []
+        for x in base:
+            if x not in seen and 0 <= x < n:
+                new_open.append(x)
+                seen.add(x)
+            if len(new_open) == p:
+                break
+        for x in range(n):
+            if len(new_open) == p:
+                break
+            if x not in seen:
+                new_open.append(x)
+                seen.add(x)
+
+        try:
+            new_asg = tools["assignment_by_nearest_feasible"](new_open)
+        except Exception:
+            continue
+
+        sol = build_solution(new_open, new_asg)
+        if sol is not None and sol["objective"] < best_obj:
+            best_sol = sol
+            best_obj = sol["objective"]
+
+        if time_left() > 0.08:
+            try:
+                os3, asg3 = tools["apply_swap_open_close"](new_open, t_limit=max(0.01, min(0.8, time_left() * 0.4)))
+                sol3 = build_solution(os3, asg3)
+                if sol3 is not None and sol3["objective"] < best_obj:
+                    best_sol = sol3
+                    best_obj = sol3["objective"]
+            except Exception:
+                pass
+
+    # Final fallback: ensure feasibility somehow.
+    if best_sol is None:
+        # If we somehow failed, keep trying random feasible constructions.
+        for _ in range(25):
+            if time_left() <= 0.02:
+                break
+            cand_open = random.sample(range(n), k=min(p, n))
+            try:
+                cand_asg = tools["assignment_by_nearest_feasible"](cand_open)
+            except Exception:
+                continue
+            cand_sol = build_solution(cand_open, cand_asg)
+            if cand_sol is not None:
+                best_sol = cand_sol
+                break
+
+    # Absolute last resort: if still none, attempt to coerce via greedy + repair.
+    if best_sol is None:
+        try:
+            cand_open = list(tools["greedy_p_picks_by_distance"]())
+            cand_asg = tools["assignment_by_nearest_feasible"](cand_open)
+            cand_sol = build_solution(cand_open, cand_asg)
+            if cand_sol is not None:
+                best_sol = cand_sol
+        except Exception:
+            pass
+
+    # If nothing feasible was found, return a minimal structurally valid dict if possible.
+    # But typically the above should succeed on feasible instances.
+    if best_sol is None:
+        # Construct something syntactically valid; if infeasible, evaluation will fail,
+        # but we try to avoid this by using a simple greedy repair loop one last time.
+        open_set = list(range(min(p, n)))
+        if len(open_set) < p:
+            for x in range(n):
+                if x not in open_set:
+                    open_set.append(x)
+                if len(open_set) == p:
+                    break
+        try:
+            assignment = tools["assignment_by_nearest_feasible"](open_set)
+            best_sol = tools["to_solution"](open_set, assignment)
+        except Exception:
+            # Last-ditch dummy; shouldn't happen for feasible instances.
+            medians = [customers[i][0] for i in range(min(p, n))]
+            if len(medians) < p:
+                medians += medians[: max(0, p - len(medians))]
+            assignments = [medians[0]] * n if medians else [customers[0][0]] * n
+            best_sol = {"objective": 10**18, "medians": medians[:p], "assignments": assignments[:n]}
+
+    return best_sol

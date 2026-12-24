@@ -1,0 +1,1 @@
+REJECTED: The header parsing is wrong for the provided instance format. The sample stream encodes the first instance header as `20, 1 713, 50, 5, 120, ...`, i.e. the parser should not treat `1` as `best_known` and `713` as `num_customers`. As written, it misreads the instance metadata and returns the wrong `num_customers`/`capacity` fields for the real data.

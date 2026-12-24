@@ -1,0 +1,10 @@
+{
+  "problem": "aircraft_landing",
+  "model": "gpt-5.4-mini",
+  "reasoning_effort": "low",
+  "max_calls": 40,
+  "full_statement": true,
+  "adopt": true,
+  "example": "job_shop_scheduling",
+  "helpers": 0
+}

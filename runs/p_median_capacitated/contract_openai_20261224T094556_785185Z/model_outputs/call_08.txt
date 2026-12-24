@@ -1,0 +1,74 @@
+```python
+OUTPUT_SCHEMA = (
+    "Return a dict with exactly these keys:\n"
+    "- 'total_cost': int, the sum of floor(Euclidean distance) from each customer to its assigned median;\n"
+    "- 'medians': list[int], exactly p customer_id values chosen from instance['customers'];\n"
+    "- 'assignments': dict[int, int], mapping each customer_id to the customer_id of one selected median.\n\n"
+    "Indexing convention: customer_id values are used exactly as provided in instance['customers']; "
+    "the medians list must contain customer_ids from the instance, and every assignment value must be one of those selected medians."
+)
+
+
+def make_solution(instance):
+    customers = list(instance["customers"])
+    p = int(instance["p"])
+    capacity = int(instance["capacity"])
+
+    # Deterministic median choice: pick the p customers with largest demand,
+    # breaking ties by smaller customer_id.
+    chosen = sorted(
+        customers,
+        key=lambda c: (-int(c["demand"]), int(c["customer_id"]))
+    )[:p]
+    medians = [int(c["customer_id"]) for c in chosen]
+
+    cust_by_id = {int(c["customer_id"]): c for c in customers}
+    residual = {mid: capacity - int(cust_by_id[mid]["demand"]) for mid in medians}
+
+    def dist_floor(c1, c2):
+        dx = int(c1["x"]) - int(c2["x"])
+        dy = int(c1["y"]) - int(c2["y"])
+        return int((dx * dx + dy * dy) ** 0.5)
+
+    assignments = {}
+
+    # Assign median customers to themselves first.
+    for mid in medians:
+        assignments[mid] = mid
+
+    # Assign remaining customers greedily to the nearest feasible median.
+    remaining = [c for c in customers if int(c["customer_id"]) not in assignments]
+    remaining.sort(key=lambda c: (-int(c["demand"]), int(c["customer_id"])))
+
+    feasible = True
+    for c in remaining:
+        cid = int(c["customer_id"])
+        feasible_medians = []
+        for mid in medians:
+            if residual[mid] >= int(c["demand"]):
+                feasible_medians.append((dist_floor(c, cust_by_id[mid]), mid))
+        if not feasible_medians:
+            feasible = False
+            break
+        feasible_medians.sort(key=lambda t: (t[0], t[1]))
+        _, best_mid = feasible_medians[0]
+        assignments[cid] = best_mid
+        residual[best_mid] -= int(c["demand"])
+
+    total_cost = 0
+    if feasible:
+        for c in customers:
+            cid = int(c["customer_id"])
+            mid = int(assignments[cid])
+            total_cost += dist_floor(c, cust_by_id[mid])
+    else:
+        # Fallback: return a structurally valid dict; feasibility is not guaranteed
+        # if the greedy construction cannot pack all customers.
+        total_cost = 0
+
+    return {
+        "total_cost": total_cost,
+        "medians": medians,
+        "assignments": assignments,
+    }
+```

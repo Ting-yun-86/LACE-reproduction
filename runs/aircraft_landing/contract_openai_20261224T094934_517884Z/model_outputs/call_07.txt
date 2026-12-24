@@ -1,0 +1,40 @@
+```python
+def schedule_feasibility(instance, landing_times, runways):
+    """Check whether a complete schedule satisfies all time-window and runway-separation constraints."""
+    num_planes = instance["num_planes"]
+    num_runways = instance["num_runways"]
+    planes = instance["planes"]
+    separation = instance["separation"]
+
+    if not isinstance(landing_times, list) or not isinstance(runways, list):
+        return False
+    if len(landing_times) != num_planes or len(runways) != num_planes:
+        return False
+
+    for i, r in enumerate(runways):
+        if not isinstance(r, int) or r < 1 or r > num_runways:
+            return False
+
+    for i, t in enumerate(landing_times):
+        if not isinstance(t, (int, float)):
+            return False
+        p = planes[i]
+        if t < p["appearance"] or t < p["earliest"] or t > p["latest"]:
+            return False
+
+    for i in range(num_planes):
+        ri = runways[i]
+        ti = landing_times[i]
+        for j in range(i + 1, num_planes):
+            if runways[j] != ri:
+                continue
+            tj = landing_times[j]
+            if ti <= tj:
+                if tj - ti < separation[i][j]:
+                    return False
+            else:
+                if ti - tj < separation[j][i]:
+                    return False
+
+    return True
+```

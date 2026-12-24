@@ -1,0 +1,87 @@
+```python
+# Input schema:
+# - instance_id: int
+# - best_known: int
+# - num_customers: int
+# - p: int
+# - capacity: int
+# - customers: list[dict] with fields:
+#     - customer_id: int
+#     - x: int
+#     - y: int
+#     - demand: int
+
+DESCRIPTION = (
+    "Capacitated P-Median Problem. For each instance, choose exactly p customers to act as medians "
+    "(facility locations). Every customer must be assigned to one selected median, and the total demand "
+    "assigned to any median cannot exceed the given capacity Q. The cost of assigning a customer to a median "
+    "is the Euclidean distance between their coordinates, rounded down to the nearest integer. The objective "
+    "is to minimize the sum of these assignment costs. If any capacity constraint is violated, the solution is infeasible."
+)
+
+def load_data(path):
+    """
+    Parse the raw instance file format shown in the prompt.
+
+    The file is a concatenation of one or more cases. Each case has:
+      1) A header line with 2 integers:
+           instance_id best_known
+      2) A line with 3 integers:
+           num_customers p capacity
+      3) Exactly num_customers customer records, each with 4 integers:
+           customer_id x y demand
+
+    Records may wrap across physical lines, so parsing is done from the flat token stream.
+    """
+    with open(path, "r", encoding="utf-8") as f:
+        tokens = []
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            if line.startswith("#"):
+                continue
+            tokens.extend(line.split())
+
+    idx = 0
+    n_tokens = len(tokens)
+    cases = []
+
+    while idx < n_tokens:
+        if idx + 1 >= n_tokens:
+            break
+        instance_id = int(tokens[idx]); idx += 1
+        best_known = int(tokens[idx]); idx += 1
+
+        if idx + 2 >= n_tokens:
+            raise ValueError("Incomplete case header: expected num_customers, p, capacity.")
+        num_customers = int(tokens[idx]); idx += 1
+        p = int(tokens[idx]); idx += 1
+        capacity = int(tokens[idx]); idx += 1
+
+        customers = []
+        for _ in range(num_customers):
+            if idx + 3 >= n_tokens:
+                raise ValueError("Incomplete customer record encountered while parsing.")
+            customer_id = int(tokens[idx]); idx += 1
+            x = int(tokens[idx]); idx += 1
+            y = int(tokens[idx]); idx += 1
+            demand = int(tokens[idx]); idx += 1
+            customers.append({
+                "customer_id": customer_id,
+                "x": x,
+                "y": y,
+                "demand": demand,
+            })
+
+        cases.append({
+            "instance_id": instance_id,
+            "best_known": best_known,
+            "num_customers": num_customers,
+            "p": p,
+            "capacity": capacity,
+            "customers": customers,
+        })
+
+    return cases if len(cases) != 1 else cases[0]
+```

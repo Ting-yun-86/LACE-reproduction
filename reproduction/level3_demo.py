@@ -35,7 +35,10 @@ def main():
     parser.add_argument("--check", action="store_true", help="local format check only")
     parser.add_argument("--effort", choices=("none", "low", "medium"), default="low")
     parser.add_argument("--max-calls", type=int, choices=range(1, 21), default=20)
+    parser.add_argument("--problem", default="aircraft_landing",
+                        help="problem slug; all other demo settings stay the same")
     args = parser.parse_args()
+    command = ["--problem", args.problem, *DEMO[2:]]
     direct = args.provider == "openai"
     variable = "OPENAI_API_KEY" if direct else "OPENROUTER_API_KEY"
     key = read_key(variable)
@@ -43,7 +46,7 @@ def main():
     configured = bool(prefix_ok and len(key) > 20 and key.isascii()
                       and not any(c.isspace() for c in key))
     model = "gpt-5.4-mini" if direct else os.getenv("LACE_MODEL") or run_lace.DEFAULT_MODEL
-    print("Official Level 3 demo:", " ".join(DEMO))
+    print("Official Level 3 demo:", " ".join(command))
     print("Model:", model)
     print(variable, "present and format plausible:", configured, flush=True)
     if args.check:
@@ -51,11 +54,11 @@ def main():
     if not configured:
         raise SystemExit(f"Set {variable} in the environment or the project .env first.")
     tag = "level3_" + args.provider + "_" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
-    out = ROOT / "runs" / "aircraft_landing" / tag
+    out = ROOT / "runs" / args.problem / tag
     out.mkdir(parents=True, exist_ok=False)
     print("Output:", out, flush=True)
     max_calls = args.max_calls if direct else 300
-    (out / "demo_args.json").write_text(json.dumps(dict(args=DEMO, model=model, run_tag=tag,
+    (out / "demo_args.json").write_text(json.dumps(dict(args=command, model=model, run_tag=tag,
         provider=args.provider, max_calls=max_calls, reasoning_effort=args.effort if direct else None),
                                                   indent=2), encoding="utf-8")
     # Upstream computes the test matrix and CPI but prints only feasibility.
@@ -91,7 +94,7 @@ def main():
         run_lace.evaluate_on_test = save_test
         run_lace.OpenRouterClient = client_factory
         # Upstream requires a nonempty CLI key. Only the factory receives the real key.
-        sys.argv = ["scripts/run_lace.py", *DEMO, "--run-tag", tag,
+        sys.argv = ["scripts/run_lace.py", *command, "--run-tag", tag,
                     "--model", model, "--max-calls", str(max_calls), "--api-key", "in-memory"]
         run_lace.main()
     finally:

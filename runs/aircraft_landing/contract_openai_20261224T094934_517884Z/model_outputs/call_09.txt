@@ -1,0 +1,125 @@
+```python
+def local_move_delta(instance, solution, plane_index, new_time=None, new_runway=None):
+    """Evaluate penalty delta and feasibility impact of changing one plane's landing time or runway."""
+    import math
+
+    num_planes = instance["num_planes"]
+    num_runways = instance["num_runways"]
+    planes = instance["planes"]
+    separation = instance["separation"]
+
+    if not isinstance(solution, dict):
+        return {
+            "feasible": False,
+            "delta_penalty": math.inf,
+            "violations": ["solution must be a dict"],
+        }
+
+    landing_times = solution.get("landing_times")
+    runways = solution.get("runways")
+
+    if not isinstance(landing_times, list) or not isinstance(runways, list):
+        return {
+            "feasible": False,
+            "delta_penalty": math.inf,
+            "violations": ["solution must contain landing_times and runways lists"],
+        }
+    if len(landing_times) != num_planes or len(runways) != num_planes:
+        return {
+            "feasible": False,
+            "delta_penalty": math.inf,
+            "violations": ["solution lengths do not match num_planes"],
+        }
+    if not isinstance(plane_index, int) or plane_index < 0 or plane_index >= num_planes:
+        return {
+            "feasible": False,
+            "delta_penalty": math.inf,
+            "violations": ["plane_index out of range"],
+        }
+
+    old_t = landing_times[plane_index]
+    old_r = runways[plane_index]
+    p = planes[plane_index]
+
+    t = old_t if new_time is None else new_time
+    r = old_r if new_runway is None else new_runway
+
+    violations = []
+
+    # Basic type/range checks for the proposed move
+    if not isinstance(t, (int, float)):
+        violations.append(f"proposed landing time for plane {plane_index + 1} must be numeric")
+    if not isinstance(r, int):
+        violations.append(f"proposed runway for plane {plane_index + 1} must be an int")
+    elif r < 1 or r > num_runways:
+        violations.append(f"proposed runway for plane {plane_index + 1} out of range")
+
+    if not violations and t < p["appearance"]:
+        violations.append(f"plane {plane_index + 1} lands before appearance time")
+    if not violations and t < p["earliest"]:
+        violations.append(f"plane {plane_index + 1} lands before earliest time")
+    if not violations and t > p["latest"]:
+        violations.append(f"plane {plane_index + 1} lands after latest time")
+
+    # Compute objective delta for this plane
+    def plane_penalty(time_value):
+        if time_value < p["target"]:
+            return (p["target"] - time_value) * p["penalty_early"]
+        return (time_value - p["target"]) * p["penalty_late"]
+
+    if not violations:
+        delta_penalty = float(plane_penalty(t) - plane_penalty(old_t))
+    else:
+        delta_penalty = math.inf
+
+    # Check pairwise separation impacts only for pairs involving the moved plane
+    if not violations:
+        for j in range(num_planes):
+            if j == plane_index:
+                continue
+            if runways[j] != r:
+                continue
+
+            tj = landing_times[j]
+            if plane_index < j:
+                req_old = separation[plane_index][j] if old_r == runways[j] else None
+                # New runway relation is same as j by construction here
+                if t <= tj:
+                    req = separation[plane_index][j]
+                    if tj - t < req:
+                        violations.append(
+                            f"insufficient separation between planes {plane_index + 1} and {j + 1} on runway {r}"
+                        )
+                else:
+                    req = separation[j][plane_index]
+                    if t - tj < req:
+                        violations.append(
+                            f"insufficient separation between planes {j + 1} and {plane_index + 1} on runway {r}"
+                        )
+            else:
+                # j < plane_index, same logic but keep indexing consistent
+                if tj <= t:
+                    req = separation[j][plane_index]
+                    if t - tj < req:
+                        violations.append(
+                            f"insufficient separation between planes {j + 1} and {plane_index + 1} on runway {r}"
+                        )
+                else:
+                    req = separation[plane_index][j]
+                    if tj - t < req:
+                        violations.append(
+                            f"insufficient separation between planes {plane_index + 1} and {j + 1} on runway {r}"
+                        )
+
+            if violations:
+                break
+
+    feasible = len(violations) == 0
+    return {
+        "feasible": feasible,
+        "delta_penalty": delta_penalty,
+        "old": {"time": old_t, "runway": old_r},
+        "new": {"time": t, "runway": r},
+        "violations": violations,
+    }
+```

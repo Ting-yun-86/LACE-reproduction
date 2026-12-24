@@ -1,0 +1,5 @@
+```python
+HELPERS_PLAN = [
+    dict(name="greedy_capacity_feasible_assignment", purpose="Given a chosen set of medians, assign every customer to a median with remaining capacity using a cost-aware greedy rule, or report infeasibility."),
+]
+```

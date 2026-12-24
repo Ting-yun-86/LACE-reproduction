@@ -1,0 +1,16 @@
+```python
+HELPERS_PLAN = [
+    dict(
+        name="is_feasible_schedule",
+        purpose="Check whether all landing times lie within each plane’s time window and every required separation constraint holds on the assigned runways.",
+    ),
+    dict(
+        name="total_penalty",
+        purpose="Compute the total earliness/lateness penalty of a complete landing schedule from the planes’ target times and penalty rates.",
+    ),
+    dict(
+        name="local_move_delta",
+        purpose="Evaluate the penalty change and constraint impact of a local edit such as shifting one plane’s landing time or changing its runway.",
+    ),
+]
+```

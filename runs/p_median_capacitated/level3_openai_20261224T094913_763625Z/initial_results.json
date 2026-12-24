@@ -1,0 +1,68 @@
+{
+  "development_paths": [
+    "problems\\p_median_capacitated\\instances\\pmedcap1.txt",
+    "problems\\p_median_capacitated\\instances\\pmedcap1.txt::1",
+    "problems\\p_median_capacitated\\instances\\pmedcap1.txt::2"
+  ],
+  "F_initial": [
+    [
+      0.9999999999989999,
+      0.9999999999989999,
+      0.9999999999989999
+    ],
+    [
+      0.9999999999989999,
+      0.9999999999989999,
+      0.9999999999989999
+    ],
+    [
+      0.9999999999989999,
+      0.9999999999989999,
+      0.9999999999989999
+    ]
+  ],
+  "infos": [
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.6898183822631836
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.6937925815582275
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.8870944976806641
+      }
+    ],
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.35231804847717285
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.36063432693481445
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.5374610424041748
+      }
+    ],
+    [
+      {
+        "status": "ok",
+        "elapsed": 0.5744450092315674
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.5831248760223389
+      },
+      {
+        "status": "ok",
+        "elapsed": 0.7936663627624512
+      }
+    ]
+  ]
+}

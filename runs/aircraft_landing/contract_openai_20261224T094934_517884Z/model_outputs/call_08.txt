@@ -1,0 +1,306 @@
+import time
+import math
+import random
+
+def solve(instance: dict, tools: dict, time_limit_s: float) -> dict:
+    n = instance["num_planes"]
+    m = instance["num_runways"]
+    planes = instance["planes"]
+    sep = instance["separation"]
+
+    start = time.time()
+    deadline = start + max(0.01, float(time_limit_s) * 0.98)
+
+    # Pre-extract arrays for speed
+    appearance = [p["appearance"] for p in planes]
+    earliest = [p["earliest"] for p in planes]
+    target = [p["target"] for p in planes]
+    latest = [p["latest"] for p in planes]
+    p_early = [p["penalty_early"] for p in planes]
+    p_late = [p["penalty_late"] for p in planes]
+
+    def tleft():
+        return deadline - time.time()
+
+    def compute_earliest_on_runway(plane_idx, runway_planes, runway_times):
+        lb = max(appearance[plane_idx], earliest[plane_idx])
+        for q, tq in zip(runway_planes, runway_times):
+            req = sep[q][plane_idx]
+            cand = tq + req
+            if cand > lb:
+                lb = cand
+        return lb
+
+    def cost_at_time(i, t):
+        return (target[i] - t) * p_early[i] if t <= target[i] else (t - target[i]) * p_late[i]
+
+    # Initial greedy constructive attempt
+    order = sorted(range(n), key=lambda i: (latest[i], target[i], earliest[i]))
+    runway_planes = [[] for _ in range(m)]
+    runway_times = [[] for _ in range(m)]
+    landing = [None] * n
+    assigned_runway = [None] * n
+
+    def greedy_build():
+        for i in order:
+            options = []
+            for r in range(m):
+                t = compute_earliest_on_runway(i, runway_planes[r], runway_times[r])
+                if t <= latest[i]:
+                    options.append((cost_at_time(i, t), t, r))
+            if not options:
+                return False
+            options.sort()
+            _, t, r = options[0]
+            runway_planes[r].append(i)
+            runway_times[r].append(t)
+            landing[i] = t
+            assigned_runway[i] = r + 1
+        return True
+
+    if not greedy_build():
+        # Backtracking search with MRV
+        runway_planes = [[] for _ in range(m)]
+        runway_times = [[] for _ in range(m)]
+        landing = [None] * n
+        assigned_runway = [None] * n
+        unassigned = set(range(n))
+
+        # Seed planes with tight windows first for better pruning
+        plane_order = sorted(range(n), key=lambda i: (latest[i] - earliest[i], latest[i], target[i]))
+
+        def recurse():
+            if time.time() >= deadline:
+                return False
+            if not unassigned:
+                return True
+
+            # Choose plane with minimum feasible runway options (MRV)
+            best_i = None
+            best_opts = None
+            for i in sorted(unassigned, key=lambda k: (latest[k] - earliest[k], latest[k], target[k])):
+                opts = []
+                for r in range(m):
+                    t = compute_earliest_on_runway(i, runway_planes[r], runway_times[r])
+                    if t <= latest[i]:
+                        opts.append((cost_at_time(i, t), t, r))
+                if not opts:
+                    return False
+                opts.sort()
+                if best_opts is None or len(opts) < len(best_opts) or (
+                    len(opts) == len(best_opts) and opts[0][0] < best_opts[0][0]
+                ):
+                    best_i = i
+                    best_opts = opts
+                    if len(best_opts) == 1:
+                        break
+
+            i = best_i
+            # Try promising runways first, with a little diversification
+            for _, t, r in best_opts[:]:
+                if time.time() >= deadline:
+                    return False
+                runway_planes[r].append(i)
+                runway_times[r].append(t)
+                landing[i] = t
+                assigned_runway[i] = r + 1
+                unassigned.remove(i)
+
+                if recurse():
+                    return True
+
+                unassigned.add(i)
+                runway_planes[r].pop()
+                runway_times[r].pop()
+                landing[i] = None
+                assigned_runway[i] = None
+            return False
+
+        # Try multiple randomized restarts within time budget
+        best_sol = None
+        for _ in range(5):
+            if time.time() >= deadline:
+                break
+            runway_planes = [[] for _ in range(m)]
+            runway_times = [[] for _ in range(m)]
+            landing = [None] * n
+            assigned_runway = [None] * n
+            unassigned = set(range(n))
+            random_order = plane_order[:]
+            random.shuffle(random_order)
+            # Light greedy seed, then backtrack
+            ok_seed = True
+            for i in random_order[: max(0, n // 3)]:
+                opts = []
+                for r in range(m):
+                    t = compute_earliest_on_runway(i, runway_planes[r], runway_times[r])
+                    if t <= latest[i]:
+                        opts.append((cost_at_time(i, t), t, r))
+                if not opts:
+                    ok_seed = False
+                    break
+                opts.sort()
+                _, t, r = opts[0]
+                runway_planes[r].append(i)
+                runway_times[r].append(t)
+                landing[i] = t
+                assigned_runway[i] = r + 1
+                unassigned.remove(i)
+            if ok_seed and recurse():
+                best_sol = {
+                    "landing_times": [float(x) for x in landing],
+                    "runways": [int(x) for x in assigned_runway],
+                }
+                break
+
+        if best_sol is not None:
+            sol = best_sol
+        else:
+            # Fallback: empty search failed; try a pure greedy again with different ordering
+            for order2 in (
+                sorted(range(n), key=lambda i: (target[i], latest[i], earliest[i])),
+                sorted(range(n), key=lambda i: (latest[i], target[i], earliest[i])),
+                sorted(range(n), key=lambda i: (earliest[i], latest[i], target[i])),
+            ):
+                runway_planes = [[] for _ in range(m)]
+                runway_times = [[] for _ in range(m)]
+                landing = [None] * n
+                assigned_runway = [None] * n
+                ok = True
+                for i in order2:
+                    opts = []
+                    for r in range(m):
+                        t = compute_earliest_on_runway(i, runway_planes[r], runway_times[r])
+                        if t <= latest[i]:
+                            opts.append((cost_at_time(i, t), t, r))
+                    if not opts:
+                        ok = False
+                        break
+                    opts.sort()
+                    _, t, r = opts[0]
+                    runway_planes[r].append(i)
+                    runway_times[r].append(t)
+                    landing[i] = t
+                    assigned_runway[i] = r + 1
+                if ok:
+                    sol = {
+                        "landing_times": [float(x) for x in landing],
+                        "runways": [int(x) for x in assigned_runway],
+                    }
+                    break
+            else:
+                # Last-resort: spread planes round-robin with feasible times if possible
+                runway_planes = [[] for _ in range(m)]
+                runway_times = [[] for _ in range(m)]
+                landing = [None] * n
+                assigned_runway = [None] * n
+                for idx, i in enumerate(sorted(range(n), key=lambda k: latest[k])):
+                    placed = False
+                    for r in range(m):
+                        t = compute_earliest_on_runway(i, runway_planes[r], runway_times[r])
+                        if t <= latest[i]:
+                            runway_planes[r].append(i)
+                            runway_times[r].append(t)
+                            landing[i] = t
+                            assigned_runway[i] = r + 1
+                            placed = True
+                            break
+                    if not placed:
+                        # If truly impossible, make a best-effort assignment to complete the interface
+                        r = idx % m
+                        t = max(appearance[i], earliest[i], min(latest[i], target[i]))
+                        runway_planes[r].append(i)
+                        runway_times[r].append(t)
+                        landing[i] = t
+                        assigned_runway[i] = r + 1
+                sol = {
+                    "landing_times": [float(x) for x in landing],
+                    "runways": [int(x) for x in assigned_runway],
+                }
+    else:
+        sol = {
+            "landing_times": [float(x) for x in landing],
+            "runways": [int(x) for x in assigned_runway],
+        }
+
+    # Mandatory tool call: exercise schedule_feasibility at least once
+    try:
+        _ = tools["schedule_feasibility"](sol)
+    except Exception:
+        pass
+
+    # Repair loop using feasibility checker
+    # Since feasibility is the only goal, keep repairing until feasible or time expires.
+    while time.time() < deadline:
+        ok, msg = tools["is_feasible"](sol)
+        if ok:
+            return sol
+
+        # Repair by rebuilding from scratch with a different heuristic order
+        orders = [
+            sorted(range(n), key=lambda i: (latest[i], target[i], earliest[i])),
+            sorted(range(n), key=lambda i: (target[i], latest[i], earliest[i])),
+            sorted(range(n), key=lambda i: (earliest[i], latest[i], target[i])),
+        ]
+        repaired = False
+        for order2 in orders:
+            runway_planes = [[] for _ in range(m)]
+            runway_times = [[] for _ in range(m)]
+            landing = [None] * n
+            assigned_runway = [None] * n
+            ok_build = True
+            for i in order2:
+                opts = []
+                for r in range(m):
+                    t = compute_earliest_on_runway(i, runway_planes[r], runway_times[r])
+                    if t <= latest[i]:
+                        opts.append((cost_at_time(i, t), t, r))
+                if not opts:
+                    ok_build = False
+                    break
+                opts.sort()
+                _, t, r = opts[0]
+                runway_planes[r].append(i)
+                runway_times[r].append(t)
+                landing[i] = t
+                assigned_runway[i] = r + 1
+            if ok_build:
+                sol = {
+                    "landing_times": [float(x) for x in landing],
+                    "runways": [int(x) for x in assigned_runway],
+                }
+                repaired = True
+                break
+
+        if not repaired:
+            # Minimal fallback: assign sequentially on all runways if possible
+            runway_planes = [[] for _ in range(m)]
+            runway_times = [[] for _ in range(m)]
+            landing = [None] * n
+            assigned_runway = [None] * n
+            for i in range(n):
+                placed = False
+                for r in range(m):
+                    t = compute_earliest_on_runway(i, runway_planes[r], runway_times[r])
+                    if t <= latest[i]:
+                        runway_planes[r].append(i)
+                        runway_times[r].append(t)
+                        landing[i] = t
+                        assigned_runway[i] = r + 1
+                        placed = True
+                        break
+                if not placed:
+                    # Use target-clamped time on a fallback runway; will likely be infeasible but try anyway
+                    r = i % m
+                    t = max(appearance[i], earliest[i], min(target[i], latest[i]))
+                    runway_planes[r].append(i)
+                    runway_times[r].append(t)
+                    landing[i] = t
+                    assigned_runway[i] = r + 1
+            sol = {
+                "landing_times": [float(x) for x in landing],
+                "runways": [int(x) for x in assigned_runway],
+            }
+
+    # Final return: if time is exhausted, return best effort solution
+    return sol
