@@ -1,0 +1,11 @@
+﻿split,size,events,severe,lost,pools,files,cases,single_runway,unseen,band,cal_safe,objective,tied,outside,clean_band,clean_cal_safe,clean_objective,clean_tied
+blind,11,32,32,0,6,6,6,32,32,0,0,0,32,0,6,6,6,6
+blind,20,8,8,0,2,8,8,8,8,0,0,0,8,0,2,2,2,2
+shift,11,30,30,0,5,6,6,30,30,0,0,0,30,0,5,5,5,5
+shift,20,7,7,0,5,5,5,7,5,0,0,0,7,0,5,5,5,5
+official,11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+official,20,1,1,0,1,1,1,1,0,0,0,0,1,0,1,1,1,1
+repeat,11,10,10,0,5,2,2,10,10,0,0,0,10,0,5,5,5,5
+repeat,20,2,2,0,2,2,2,2,1,0,1,0,1,0,2,2,1,1
+large,11,10,10,0,5,2,2,10,10,0,0,0,10,0,5,5,5,5
+large,20,6,6,0,1,6,6,6,6,0,0,0,6,0,1,1,1,1
